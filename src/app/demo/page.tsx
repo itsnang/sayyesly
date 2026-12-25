@@ -38,7 +38,8 @@ const DEMO_OVERRIDES = {
 
 export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
   const { theme: requested } = await searchParams;
-  const theme = getTheme(typeof requested === "string" && hasTheme(requested) ? requested : DEFAULT_THEME_ID);
+  const resolvedId = typeof requested === "string" && hasTheme(requested) ? requested : DEFAULT_THEME_ID;
+  const theme = getTheme(resolvedId) ?? getTheme(DEFAULT_THEME_ID);
   if (!theme) notFound();
   // A Theme with several Stops shows its own example Stops; a plain activity would stand in for them instead.
   const overrides = theme.content.stops ? { recipientName: DEMO_OVERRIDES.recipientName, ...DEMO_SONG } : DEMO_OVERRIDES;

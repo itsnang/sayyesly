@@ -18,7 +18,7 @@ export default async function Home() {
   await connection();
   const prices = await landingThemePrices();
 
-  const paidOffers = [prices["christmas-cat"], prices.envelope, prices.binder].filter((p) => p !== undefined);
+  const paidOffers = [prices["love-notes"], prices["christmas-cat"], prices.envelope, prices.binder].filter((p) => p !== undefined);
   const lowestPaidCents = paidOffers.length > 0 ? Math.min(...paidOffers.map((p) => p.priceCents)) : null;
 
   const jsonLd = {

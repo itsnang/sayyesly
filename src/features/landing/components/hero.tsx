@@ -41,10 +41,24 @@ function DoodleArc() {
 }
 
 export function Hero({ prices }: { prices: LandingThemePrices }) {
+  const loveNotesPrice = prices["love-notes"];
   const christmasPrice = prices["christmas-cat"];
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
   const previewCards = [
+    ...(loveNotesPrice !== undefined
+      ? [
+          {
+            id: "love-notes",
+            name: "Love Notes",
+            src: "/themes/love-notes.png",
+            alt: "Love Notes Valentine invite theme preview",
+            badge: isOnSale(loveNotesPrice) ? `${percentOff(loveNotesPrice)}% off` : "valentine",
+            price: <SalePrice price={loveNotesPrice} />,
+            tilt: "-rotate-2",
+          },
+        ]
+      : []),
     ...(christmasPrice !== undefined
       ? [
           {
@@ -54,7 +68,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             alt: "Christmas Cat invite theme preview",
             badge: isOnSale(christmasPrice) ? `${percentOff(christmasPrice)}% off` : "holiday",
             price: <SalePrice price={christmasPrice} />,
-            tilt: "-rotate-2",
+            tilt: "rotate-1",
           },
         ]
       : []),
@@ -65,7 +79,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
       alt: "Kitten Soft invite theme preview",
       badge: "free",
       price: "Free",
-      tilt: "rotate-1",
+      tilt: "-rotate-1",
     },
     ...(envelopePrice !== undefined
       ? [
@@ -76,7 +90,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             alt: "Envelope invite theme preview",
             badge: isOnSale(envelopePrice) ? `${percentOff(envelopePrice)}% off` : undefined,
             price: <SalePrice price={envelopePrice} />,
-            tilt: "-rotate-1",
+            tilt: "rotate-1",
           },
         ]
       : []),
@@ -89,11 +103,17 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             alt: "Binder invite theme preview",
             badge: isOnSale(binderPrice) ? `${percentOff(binderPrice)}% off` : undefined,
             price: <SalePrice price={binderPrice} />,
-            tilt: "rotate-2",
+            tilt: "-rotate-1",
           },
         ]
       : []),
   ];
+  const heroDemoHref =
+    loveNotesPrice !== undefined
+      ? "/demo?theme=love-notes"
+      : christmasPrice !== undefined
+        ? "/demo?theme=christmas-cat"
+        : "/demo";
 
   return (
     <section className="relative mx-auto max-w-6xl px-5 sm:px-8">
@@ -113,7 +133,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
                 Make an invite
               </InkButton>
             </span>
-            <Link href={christmasPrice !== undefined ? "/demo?theme=christmas-cat" : "/demo"} className={buttonClass("secondary", "md", "px-5")}>
+            <Link href={heroDemoHref} className={buttonClass("secondary", "md", "px-5")}>
               Try the demo
             </Link>
           </div>
@@ -125,8 +145,8 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
         </div>
 
         {/* Above-the-fold visual Theme preview cards so cold visitors see the product immediately on frame 0 */}
-        <div className="relative mx-auto mt-7 max-w-3xl sm:mt-8">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div className={`relative mx-auto mt-7 sm:mt-8 ${previewCards.length >= 5 ? "max-w-4xl" : "max-w-3xl"}`}>
+          <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${previewCards.length >= 5 ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}>
             {previewCards.map((card, idx) => (
               <Link
                 key={card.id}

@@ -56,6 +56,7 @@ function Polaroid({
 }
 
 export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
+  const loveNotesPrice = prices["love-notes"];
   const christmasPrice = prices["christmas-cat"];
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
@@ -73,6 +74,18 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
 
       <ThemesMotion>
       <div className="relative mt-14 flex flex-wrap items-start justify-center gap-x-10 gap-y-14">
+        {loveNotesPrice !== undefined && (
+          <Polaroid
+            src="/themes/love-notes.png"
+            alt="the Love Notes Theme: a burgundy wax-sealed Valentine love letter"
+            caption="love notes"
+            price={<SalePrice price={loveNotesPrice} />}
+            note="Burgundy wax-sealed love letter with your question, a song and a keepsake card."
+            href="/demo?theme=love-notes"
+            stamp={isOnSale(loveNotesPrice) ? `${percentOff(loveNotesPrice)}% off` : "valentine"}
+            className="-rotate-2"
+          />
+        )}
         {christmasPrice !== undefined && (
           <Polaroid
             src="/themes/christmas-cat.png"
@@ -82,7 +95,7 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
             note="Snowy holiday card with a kitten in a Santa hat and a cozy plan."
             href="/demo?theme=christmas-cat"
             stamp={isOnSale(christmasPrice) ? `${percentOff(christmasPrice)}% off` : "holiday"}
-            className="-rotate-2"
+            className="rotate-1 sm:mt-2"
           />
         )}
         <Polaroid

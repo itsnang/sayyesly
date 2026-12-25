@@ -42,7 +42,8 @@ function Receipt({ title, number, children, className }: { title: string; number
   );
 }
 
-const PAID_THEME_LABELS: Array<{ id: "christmas-cat" | "envelope" | "binder"; label: string }> = [
+const PAID_THEME_LABELS: Array<{ id: "love-notes" | "christmas-cat" | "envelope" | "binder"; label: string }> = [
+  { id: "love-notes", label: "love notes" },
   { id: "christmas-cat", label: "christmas cat" },
   { id: "envelope", label: "envelope" },
   { id: "binder", label: "binder" },
@@ -58,7 +59,12 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
   const free = samplePaid?.priceCents === 0;
   const lowestPaidCents = paidThemes.length > 0 ? Math.min(...paidThemes.map((t) => t.price.priceCents)) : 0;
   const samePrice = paidThemes.every((t) => t.price.priceCents === lowestPaidCents);
-  const demoHref = prices["christmas-cat"] !== undefined ? "/demo?theme=christmas-cat" : "/demo?theme=envelope";
+  const demoHref =
+    prices["love-notes"] !== undefined
+      ? "/demo?theme=love-notes"
+      : prices["christmas-cat"] !== undefined
+        ? "/demo?theme=christmas-cat"
+        : "/demo?theme=envelope";
 
   return (
     <section id="pricing" aria-labelledby="pricing-title" className="relative mx-auto mt-28 max-w-6xl scroll-mt-24 px-5 sm:mt-36 sm:px-8">

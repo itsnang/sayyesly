@@ -2,6 +2,8 @@ import { TimeOfDay, type EnumValue } from "@/lib/enums";
 import type { InviteFormValues, StopFormValues } from "../schemas";
 
 export const OccasionPresetId = {
+  Valentine: "valentine",
+  ValentineChapters: "valentine-chapters",
   Christmas: "christmas",
   Coffee: "coffee",
   Dinner: "dinner",
@@ -28,6 +30,62 @@ export type OccasionPreset = {
 };
 
 export const OCCASION_PRESETS: readonly OccasionPreset[] = [
+  {
+    id: OccasionPresetId.Valentine,
+    label: "Be My Valentine 💌",
+    themeId: "love-notes",
+    question: "Will you be my *valentine*?",
+    message: "I saved a table and a playlist — just say when",
+    timeOfDay: TimeOfDay.Evening,
+    planPlace: "a candlelit dinner spot",
+    planActivity: "dinner, dessert & a slow walk after",
+    planDressCode: "something you feel amazing in",
+    planNotes: "flowers & everything else are on me",
+    planTitle: "",
+    planStops: [],
+  },
+  {
+    id: OccasionPresetId.ValentineChapters,
+    label: "Valentine's Chapters",
+    themeId: "binder",
+    question: "spend *valentine's* day with me?",
+    message: "three little chapters from afternoon to night",
+    timeOfDay: TimeOfDay.Afternoon,
+    planPlace: "our favourite café",
+    planActivity: "coffee, sunset stroll & candlelit dinner",
+    planDressCode: "cute & comfy",
+    planNotes: "no rush — every stop is planned for you",
+    planTitle: "Our Valentine's Day",
+    planStops: [
+      {
+        title: "Sweet Start",
+        line: "coffee & pastries",
+        time: "3:00pm",
+        description: "Warm drinks, something sweet, and catching up without checking the clock.",
+        place: "a quiet corner café",
+        mapUrl: "",
+        photos: [],
+      },
+      {
+        title: "Golden Hour",
+        line: "flowers & a slow walk",
+        time: "5:30pm",
+        description: "Picking out a bouquet and wandering while the sky turns pink.",
+        place: "the riverside walk",
+        mapUrl: "",
+        photos: [],
+      },
+      {
+        title: "Candlelit Dinner",
+        line: "table for two",
+        time: "7:30pm",
+        description: "Good food, dessert to share, and our song on the way home.",
+        place: "a cozy dinner spot",
+        mapUrl: "",
+        photos: [],
+      },
+    ],
+  },
   {
     id: OccasionPresetId.Christmas,
     label: "Christmas 🎄",

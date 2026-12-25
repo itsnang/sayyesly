@@ -6,7 +6,7 @@ import { themes } from "@/lib/db/schema";
 import { currentThemeId, formerThemeIds } from "@/lib/theme-ids";
 
 /** The Themes the landing page shows. */
-export const LANDING_THEME_IDS = ["christmas-cat", "kitten-soft", "envelope", "binder"] as const;
+export const LANDING_THEME_IDS = ["love-notes", "christmas-cat", "kitten-soft", "envelope", "binder"] as const;
 export type LandingThemeId = (typeof LANDING_THEME_IDS)[number];
 export type LandingThemePrices = Partial<Record<LandingThemeId, ThemePrice>>;
 

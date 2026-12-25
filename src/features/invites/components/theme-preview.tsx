@@ -14,6 +14,7 @@ import { DEFAULT_TIME_OF_DAY } from "../utils/time-of-day";
 import { PREVIEW_MESSAGE, PREVIEW_READY } from "./theme-preview-protocol";
 
 const DEMO_THEMES = [
+  { id: "love-notes", label: "Love Notes" },
   { id: "christmas-cat", label: "Christmas Cat" },
   { id: "kitten-soft", label: "Kitten Soft" },
   { id: "envelope", label: "Envelope" },

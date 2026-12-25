@@ -9,8 +9,10 @@ const byId = (id: OccasionPresetId) => {
 };
 
 describe("occasionPresetPatch", () => {
-  test("includes all six expected occasion preset chips", () => {
+  test("includes all eight expected occasion preset chips with Valentine presets first", () => {
     expect(OCCASION_PRESETS.map((p) => p.label)).toEqual([
+      "Be My Valentine 💌",
+      "Valentine's Chapters",
       "Christmas 🎄",
       "Coffee / Matcha",
       "Dinner Date",
@@ -18,6 +20,26 @@ describe("occasionPresetPatch", () => {
       "Forgive Me 🥺",
       "Movie Night",
     ]);
+  });
+
+  test("Be My Valentine preset switches to love-notes only when offered", () => {
+    const preset = byId(OccasionPresetId.Valentine);
+    const patchWithTheme = occasionPresetPatch(preset, ["kitten-soft", "love-notes"]);
+    expect(patchWithTheme.themeId).toBe("love-notes");
+    expect(patchWithTheme.question).toBe("Will you be my *valentine*?");
+    expect(patchWithTheme.timeOfDay).toBe(TimeOfDay.Evening);
+    expect(patchWithTheme.planStops).toEqual([]);
+    expect(occasionPresetPatch(preset, ["kitten-soft"]).themeId).toBeUndefined();
+  });
+
+  test("Valentine's Chapters preset switches to binder when offered and fills three stops", () => {
+    const preset = byId(OccasionPresetId.ValentineChapters);
+    const patch = occasionPresetPatch(preset, ["kitten-soft", "binder"]);
+    expect(patch.themeId).toBe("binder");
+    expect(patch.timeOfDay).toBe(TimeOfDay.Afternoon);
+    expect(patch.planTitle).toBe("Our Valentine's Day");
+    expect(patch.planStops).toHaveLength(3);
+    expect(occasionPresetPatch(preset, ["kitten-soft"]).themeId).toBeUndefined();
   });
 
   test("Christmas preset switches to christmas-cat only when offered", () => {
