@@ -269,17 +269,68 @@ export function Pad({ pages, render }: { pages: PadPage[]; render: (index: numbe
         <Spiral />
       </div>
 
-      <div style={{ textAlign: "center", marginTop: 18, fontFamily: FONT.hand, fontSize: 20, color: COLORS.ink }}>
-        <span aria-hidden="true">{last ? "→ swipe right to look back" : page === 0 ? "swipe ← to open" : "← next · back →"}</span>
-        <span style={{ display: "block", fontFamily: FONT.marker, fontSize: 13, marginTop: 2 }}>
-          {page + 1} / {count}
+      <div style={{ textAlign: "center", marginTop: 16, color: COLORS.ink }}>
+        <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 14 }}>
+          <button
+            type="button"
+            aria-label="Previous page"
+            onClick={() => turn(TurnDir.Back, page - 1)}
+            disabled={page === 0}
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: "50%",
+              border: `1.5px solid ${COLORS.ink}`,
+              background: "rgba(255, 253, 248, 0.88)",
+              color: COLORS.ink,
+              fontFamily: FONT.typed,
+              fontSize: 22,
+              lineHeight: 1,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: page === 0 ? "default" : "pointer",
+              opacity: page === 0 ? 0.3 : 1,
+              boxShadow: page === 0 ? "none" : "0 2px 6px rgba(0,0,0,0.12)",
+            }}
+          >
+            ‹
+          </button>
+          <span style={{ fontFamily: FONT.marker, fontSize: 15, minWidth: 54 }}>
+            {page + 1} / {count}
+          </span>
+          <button
+            type="button"
+            aria-label="Next page"
+            onClick={() => turn(TurnDir.Forward, page + 1)}
+            disabled={last}
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: "50%",
+              border: `1.5px solid ${COLORS.ink}`,
+              background: "rgba(255, 253, 248, 0.88)",
+              color: COLORS.ink,
+              fontFamily: FONT.typed,
+              fontSize: 22,
+              lineHeight: 1,
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: last ? "default" : "pointer",
+              opacity: last ? 0.3 : 1,
+              boxShadow: last ? "none" : "0 2px 6px rgba(0,0,0,0.12)",
+            }}
+          >
+            ›
+          </button>
+        </div>
+        <span
+          aria-hidden="true"
+          style={{ display: "block", fontFamily: FONT.hand, fontSize: 17, marginTop: 4, opacity: 0.78 }}
+        >
+          {last ? "tap ‹ or swipe right to look back" : page === 0 ? "tap › or swipe to open" : "swipe or tap arrows"}
         </span>
-        <button type="button" className="sr-only focus:not-sr-only" onClick={() => turn(TurnDir.Back, page - 1)} disabled={page === 0}>
-          Previous page
-        </button>
-        <button type="button" className="sr-only focus:not-sr-only" onClick={() => turn(TurnDir.Forward, page + 1)} disabled={last}>
-          Next page
-        </button>
       </div>
     </div>
   );

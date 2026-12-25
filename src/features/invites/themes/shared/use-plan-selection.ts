@@ -15,16 +15,24 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /** `YYYY-MM-DD` for a year, 0-based month and day. */
 export const isoDate = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 
-/** Today's year, month (0-based) and day in the Invite's time zone, not the viewer's. */
-function todayIn(timeZone: string) {
+/** Current year, 0-based month, day and 24-hour `HH:mm` clock in the Invite's time zone. */
+function nowIn(timeZone: string) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone,
+    hourCycle: "h23",
     year: "numeric",
     month: "numeric",
     day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   }).formatToParts(new Date());
-  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value);
-  return { year: get("year"), month: get("month") - 1, day: get("day") };
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
+  return {
+    year: Number(get("year")),
+    month: Number(get("month")) - 1,
+    day: Number(get("day")),
+    time: `${get("hour").padStart(2, "0")}:${get("minute").padStart(2, "0")}`,
+  };
 }
 
 /**
@@ -39,13 +47,21 @@ export function usePlanSelection(invite: PublicInvite) {
   // What's typed in the "another time" box, kept apart so tapping a suggestion can empty it.
   const [otherTime, setOtherTime] = useState("");
 
-  const pickTime = (value: string | null) => setSel((prev) => ({ slotId: null, date: prev.slotId ? null : prev.date, time: value }));
+  const setCustomTime = (value: string | null) =>
+    setSel((prev) => ({ slotId: null, date: prev.slotId ? null : prev.date, time: value }));
 
-  const today = todayIn(invite.timezone);
-  const viewMonth = (today.month + monthOffset) % 12;
-  const viewYear = today.year + Math.floor((today.month + monthOffset) / 12);
+  const now = nowIn(invite.timezone);
+  const todayIso = isoDate(now.year, now.month, now.day);
+  const viewMonth = (now.month + monthOffset) % 12;
+  const viewYear = now.year + Math.floor((now.month + monthOffset) / 12);
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
   const firstWeekday = new Date(viewYear, viewMonth, 1).getDay();
+
+  const isTodaySelected = sel.date === todayIso;
+  /** True when `hhmm` (`HH:mm`) has already passed on today's date in the Invite's time zone. */
+  const isTimePast = (hhmm: string) => isTodaySelected && hhmm <= now.time;
+  const minTime = isTodaySelected ? now.time : undefined;
+  const otherTimePast = isTodaySelected && otherTime !== "" && otherTime <= now.time;
 
   const choice: PlanChoice | null = sel.slotId
     ? { kind: TimeChoiceKind.Slot, timeSlotId: sel.slotId }
@@ -59,23 +75,42 @@ export function usePlanSelection(invite: PublicInvite) {
     time: sel.time,
     slot: invite.timeSlots.find((s) => s.id === sel.slotId) ?? null,
     choice,
+    isTimePast,
+    minTime,
+    otherTimePast,
     pickSlot: (id: string) => setSel({ slotId: id, date: null, time: null }),
-    pickDate: (iso: string) => setSel((prev) => ({ slotId: null, date: iso, time: prev.slotId ? null : prev.time })),
+    pickDate: (iso: string) => {
+      const movingToTodayWithPastTime = iso === todayIso && sel.time !== null && sel.time <= now.time;
+      if (movingToTodayWithPastTime) setOtherTime("");
+      setSel((prev) => {
+        if (prev.slotId) return { slotId: null, date: iso, time: null };
+        if (iso === todayIso && prev.time !== null && prev.time <= now.time) {
+          return { slotId: null, date: iso, time: null };
+        }
+        // If they typed a time while today was selected (rejected as past), restore it on a future day.
+        if (iso !== todayIso && prev.time === null && otherTime !== "") {
+          return { slotId: null, date: iso, time: otherTime };
+        }
+        return { slotId: null, date: iso, time: prev.time };
+      });
+    },
     /** A suggested time was tapped: it replaces anything typed in "another time". */
     pickTime: (value: string) => {
+      if (isTimePast(value)) return;
       setOtherTime("");
-      pickTime(value);
+      setCustomTime(value);
     },
     otherTime,
-    /** "Another time" was typed (empty clears the time). */
+    /** "Another time" was typed (empty or already-passed today clears the picked time). */
     typeOtherTime: (value: string) => {
       setOtherTime(value);
-      pickTime(value || null);
+      const valid = value && !isTimePast(value);
+      setCustomTime(valid ? value : null);
     },
     calendar: {
       year: viewYear,
       month: viewMonth,
-      todayIso: isoDate(today.year, today.month, today.day),
+      todayIso,
       /** Leading nulls pad the first week to its weekday; then each day of the month. */
       cells: [
         ...Array.from({ length: firstWeekday }, () => null),

@@ -2,9 +2,9 @@
 
 import type { PublicInvite } from "../../types";
 import { timesFor } from "../../utils/time-of-day";
-import { MONTHS, parseIsoDate, timeLabel as sharedTimeLabel } from "../shared/format";
+import { MONTHS, parseIsoDate, timeLabel as sharedTimeLabel, timezoneLabel } from "../shared/format";
 import { isoDate, type PlanSelection } from "../shared/use-plan-selection";
-import { formatInZone, PillButton, Prompt } from "./shared";
+import { formatInZone, PillButton, Prompt, WobblyBorder } from "./shared";
 
 const DAYS_OF_WEEK = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
@@ -20,11 +20,16 @@ export function dateLabel(iso: string) {
 
 /** Picking when: the Creator's Time slots as pills, and with Custom time a calendar and times. */
 export function PlanWhen({ invite, selection }: { invite: PublicInvite; selection: PlanSelection }) {
+  const tzLabel = timezoneLabel(invite.timezone);
+
   return (
     <>
       {invite.timeSlots.length > 0 && (
         <>
           <Prompt>which one works?</Prompt>
+          <p style={{ textAlign: "center", fontFamily: "var(--marker)", fontSize: 12, color: "var(--ink-faint)", margin: "-6px 0 12px" }}>
+            times in {tzLabel}
+          </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
             {invite.timeSlots.map((s) => {
               const { date, time, weekday } = formatInZone(s.startsAt, invite.timezone);
@@ -44,12 +49,44 @@ export function PlanWhen({ invite, selection }: { invite: PublicInvite; selectio
           <PlanCalendar selection={selection} />
 
           <Prompt>what time?</Prompt>
+          <p style={{ textAlign: "center", fontFamily: "var(--marker)", fontSize: 12, color: "var(--ink-faint)", margin: "-6px 0 12px" }}>
+            times in {tzLabel}
+          </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
-            {timesFor(invite.timeOfDay).map((value) => (
-              <PillButton key={value} selected={!selection.slotId && selection.time === value} onClick={() => selection.pickTime(value)}>
-                {timeLabel(value)}
-              </PillButton>
-            ))}
+            {timesFor(invite.timeOfDay).map((value) => {
+              const past = selection.isTimePast(value);
+              if (past) {
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    style={{
+                      fontFamily: "var(--marker)",
+                      cursor: "not-allowed",
+                      background: "var(--paper)",
+                      border: "none",
+                      padding: "9px 18px",
+                      fontSize: 15,
+                      color: "var(--ink-faint)",
+                      textDecoration: "line-through",
+                      opacity: 0.5,
+                      position: "relative",
+                      borderRadius: 11,
+                    }}
+                  >
+                    <WobblyBorder color="var(--ink-faint)" shadow="none" />
+                    {timeLabel(value)}
+                  </button>
+                );
+              }
+              return (
+                <PillButton key={value} selected={!selection.slotId && selection.time === value} onClick={() => selection.pickTime(value)}>
+                  {timeLabel(value)}
+                </PillButton>
+              );
+            })}
           </div>
           <label
             style={{
@@ -66,6 +103,7 @@ export function PlanWhen({ invite, selection }: { invite: PublicInvite; selectio
             or another time:
             <input
               type="time"
+              min={selection.minTime}
               value={selection.otherTime}
               onChange={(e) => selection.typeOtherTime(e.target.value)}
               style={{
@@ -79,6 +117,11 @@ export function PlanWhen({ invite, selection }: { invite: PublicInvite; selectio
               }}
             />
           </label>
+          {selection.otherTimePast && (
+            <p role="status" style={{ textAlign: "center", fontFamily: "var(--hand)", fontSize: 14, color: "var(--accent)", marginTop: 6 }}>
+              that time has already passed today — pick a later one
+            </p>
+          )}
         </>
       )}
     </>

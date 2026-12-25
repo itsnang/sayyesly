@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type { PublicInvite } from "../../types";
 import { timesFor } from "../../utils/time-of-day";
-import { formatInZone, MONTHS, timeLabel } from "../shared/format";
+import { formatInZone, MONTHS, timeLabel, timezoneLabel } from "../shared/format";
 import { isoDate, type PlanSelection } from "../shared/use-plan-selection";
 import { Label, penStyle } from "./lettering";
 import { InkCircle } from "./ornaments";
@@ -15,6 +15,9 @@ export function LetterWhen({ invite, selection }: { invite: PublicInvite; select
   return (
     <section style={{ textAlign: "center" }}>
       <h2 style={{ fontFamily: "var(--env-marker)", fontWeight: 400, fontSize: 34, color: "var(--env-ink)" }}>when works for you?</h2>
+      <div style={{ marginTop: 6 }}>
+        <Label align="center">times in {timezoneLabel(invite.timezone)}</Label>
+      </div>
 
       {invite.timeSlots.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18, marginTop: 22 }}>
@@ -35,7 +38,12 @@ export function LetterWhen({ invite, selection }: { invite: PublicInvite; select
           <LetterCalendar selection={selection} />
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "14px 24px", marginTop: 26 }}>
             {timesFor(invite.timeOfDay).map((t) => (
-              <CircledChoice key={t} selected={!selection.slotId && selection.time === t} onClick={() => selection.pickTime(t)}>
+              <CircledChoice
+                key={t}
+                selected={!selection.slotId && selection.time === t}
+                disabled={selection.isTimePast(t)}
+                onClick={() => selection.pickTime(t)}
+              >
                 {timeLabel(t)}
               </CircledChoice>
             ))}
@@ -44,6 +52,7 @@ export function LetterWhen({ invite, selection }: { invite: PublicInvite; select
             or another time
             <input
               type="time"
+              min={selection.minTime}
               value={selection.otherTime}
               onChange={(e) => selection.typeOtherTime(e.target.value)}
               style={{
@@ -57,6 +66,11 @@ export function LetterWhen({ invite, selection }: { invite: PublicInvite; select
               }}
             />
           </label>
+          {selection.otherTimePast && (
+            <p role="status" style={{ ...penStyle, fontSize: 18, color: "var(--env-graphite)", marginTop: 6 }}>
+              that time has already passed today — pick a later one
+            </p>
+          )}
         </>
       )}
     </section>
@@ -121,16 +135,38 @@ function LetterCalendar({ selection }: { selection: PlanSelection }) {
   );
 }
 
-function CircledChoice({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
+function CircledChoice({
+  selected,
+  disabled = false,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
+      disabled={disabled}
       aria-pressed={selected}
       onClick={onClick}
-      style={{ ...penStyle, position: "relative", border: "none", background: "none", padding: "2px 6px", cursor: "pointer", textTransform: "lowercase" }}
+      style={{
+        ...penStyle,
+        position: "relative",
+        border: "none",
+        background: "none",
+        padding: "2px 6px",
+        cursor: disabled ? "not-allowed" : "pointer",
+        textTransform: "lowercase",
+        color: disabled ? "var(--env-faint)" : "var(--env-ink)",
+        textDecoration: disabled ? "line-through" : undefined,
+        opacity: disabled ? 0.65 : 1,
+      }}
     >
       {children}
-      {selected && <InkCircle pad={7} />}
+      {selected && !disabled && <InkCircle pad={7} />}
     </button>
   );
 }

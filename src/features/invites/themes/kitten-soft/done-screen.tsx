@@ -71,7 +71,7 @@ export function DoneScreen({ answer, plan, timezone }: DoneScreenProps) {
                 marginBottom: 14,
               }}
             >
-              it&apos;s a date ✓
+              it&apos;s a plan ✓
             </div>
             {(plan.activity ?? plan.place) && (
               <div style={{ fontFamily: "var(--hand)", fontWeight: 700, fontSize: 30, color: "var(--accent)", lineHeight: 1.05 }}>
@@ -181,9 +181,9 @@ export function DoneScreen({ answer, plan, timezone }: DoneScreenProps) {
           }}
           className="note"
         >
-          {"// it's official"}
+          it&apos;s official
           <br />
-          🌷
+          ✦
         </div>
         {plan.place && (
           <div
@@ -201,7 +201,7 @@ export function DoneScreen({ answer, plan, timezone }: DoneScreenProps) {
             }}
             className="note"
           >
-            {"// see you there"}
+            see you there
             <br />
             {plan.place}
           </div>

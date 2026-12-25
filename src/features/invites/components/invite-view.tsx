@@ -5,6 +5,7 @@ import { submitAnswer } from "../actions";
 import { getInviteCreatorId, getPublicInvite } from "../server/data";
 import { getTheme } from "../themes";
 import { ExpiredScreen } from "./expired-screen";
+import { InviteViewClient } from "./post-answer-bar";
 import { PreviewBanner } from "./preview-banner";
 
 /** Server-renders an Invite in its Theme, or the not-found page when it doesn't exist. */
@@ -25,7 +26,7 @@ export async function InviteView({ slug }: { slug: string }) {
       {invite.expired ? (
         <ExpiredScreen />
       ) : (
-        <theme.Invite invite={invite} submitAnswer={submitAnswer.bind(null, invite.slug)} />
+        <InviteViewClient invite={invite} isPreview={isPreview} submitAnswer={submitAnswer.bind(null, invite.slug)} />
       )}
     </>
   );

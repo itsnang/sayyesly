@@ -15,18 +15,18 @@ type Paw = { id: number; left: number; top: number; rotate: number };
 let pawId = 0;
 
 const NO_LINES = [
-  "// hmm, are you sure?",
-  "// that button's a placeholder ;)",
-  "// error: 'no' not in spec",
-  "// please reconsider",
-  "// nope. try the other one",
-  "// this option got deprecated",
-  "// the no button is shy",
-  "// 404: no not found",
-  "// you can't catch it!",
-  "// one more try → say yes",
-  "// resubmitting as YES…",
-  "// my hopes need this",
+  "hmm, are you sure?",
+  "wait, think about it again…",
+  "that button is literally running away",
+  "nice try, almost had it",
+  "wrong button, try the pink one ;)",
+  "the no button is feeling shy",
+  "nope, it's too fast for you",
+  "okay but what if… yes?",
+  "you can't catch it!",
+  "pretty please?",
+  "it really wants you to say yes",
+  "one more tap → say yes",
 ];
 
 type AskScreenProps = {
@@ -41,7 +41,7 @@ type AskScreenProps = {
 };
 
 export function AskScreen({ question, message, imageUrl, busy, error, onYes, onDodge, onMaybeLater }: AskScreenProps) {
-  const [promptText, setPromptText] = useState("// awaiting your answer…");
+  const [promptText, setPromptText] = useState("take your pick…");
   const lineIdx = useRef(0);
   // The next line fades in shortly after a dodge; never after the screen has gone.
   const nextLine = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -72,8 +72,7 @@ export function AskScreen({ question, message, imageUrl, busy, error, onYes, onD
   const onNoDodge = useCallback(
     (n: number, from: DOMRect | null) => {
       onDodge(n);
-      // The first dodge only pins it in place; paw prints once it actually runs.
-      if (from && n > 1) leavePaws(from);
+      if (from) leavePaws(from);
       setPromptText("");
       clearTimeout(nextLine.current);
       nextLine.current = setTimeout(() => {
@@ -289,7 +288,7 @@ export function AskScreen({ question, message, imageUrl, busy, error, onYes, onD
           )}
           {error && (
             <p role="alert" style={{ marginTop: 8, fontSize: 13, color: "var(--accent)" }}>
-              {`// ${error}`}
+              {error}
             </p>
           )}
         </div>
@@ -310,9 +309,9 @@ export function AskScreen({ question, message, imageUrl, busy, error, onYes, onD
           }}
           className="note"
         >
-          {"// "}the &ldquo;no&rdquo; button
+          the &ldquo;no&rdquo; button
           <br />
-          has trust issues
+          is a little shy
         </div>
         <div
           style={{
@@ -329,9 +328,9 @@ export function AskScreen({ question, message, imageUrl, busy, error, onYes, onD
           }}
           className="note"
         >
-          {"// "}pick &ldquo;yes&rdquo; and
+          pick &ldquo;yes&rdquo; and
           <br />
-          i&apos;ll bring flowers 🌷
+          i&apos;ll bring good vibes ✦
         </div>
       </div>
 
