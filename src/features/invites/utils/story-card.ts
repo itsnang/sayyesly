@@ -71,7 +71,7 @@ const PALETTES: Record<string, CardPalette> = {
     inkSoft: "#6d645b",
     pattern: CardPattern.Notebook,
   },
-  "christmas-chat": {
+  "christmas-cat": {
     bgTop: "#132a20",
     bgBottom: "#0c1b15",
     cardBg: "#fffdf8",
@@ -217,7 +217,7 @@ export async function renderStoryCardBlob(invite: PublicInvite, answer: PublicAn
   if (!ctx) throw new Error("Canvas 2D context is unavailable.");
 
   const palette = PALETTES[invite.themeId] ?? FALLBACK_PALETTE;
-  const isDarkBg = invite.themeId === "kitten-night" || invite.themeId === "christmas-chat";
+  const isDarkBg = invite.themeId === "kitten-night" || invite.themeId === "christmas-cat";
   const headerInk = isDarkBg ? "#fbf6ef" : palette.ink;
   const headerSubInk = isDarkBg ? "rgba(251, 246, 239, 0.72)" : palette.inkSoft;
   const sansFont = '"Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif';
