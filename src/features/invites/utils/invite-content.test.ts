@@ -1,8 +1,21 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import { AnswerKind, TimeOfDay } from "@/lib/enums";
 import { InviteStatus } from "../enums";
 import type { InviteFormValues } from "../schemas";
+import { withExample } from "./example";
 import { blankInviteForm, copyOfInvite, formToSaved, inviteState, placeToNotify, previewInvite, savedToForm, startingStops, toPublicInvite, type SavedInvite } from "./invite-content";
+
+// Next.js server/font runtime markers don't run under bun:test; stub only those boundaries
+// so we can exercise the real Theme and OG-image registries below.
+const stubFont = () => ({ variable: "", className: "" });
+mock.module("server-only", () => ({}));
+mock.module("next/font/google", () => ({
+  Abril_Fatface: stubFont,
+  Geist: stubFont,
+  Mansalva: stubFont,
+  Nanum_Pen_Script: stubFont,
+  Permanent_Marker: stubFont,
+}));
 
 const NOW = new Date("2026-10-01T12:00:00Z");
 const slot = (id: string, iso: string) => ({ id, startsAt: new Date(iso) });
@@ -369,5 +382,49 @@ describe("placeToNotify", () => {
 
   test("a first Stop without a place names none", () => {
     expect(placeToNotify({ ...STOPS_SAVED, planStops: [THRIFT] }, true)).toEqual({ place: null, mapUrl: null });
+  });
+});
+
+describe("christmas-cat theme", () => {
+  test("is registered in the Theme registry with single-place Plan, note, optional picture, plan photos, and Song enabled", async () => {
+    const { getTheme, hasTheme, listThemes } = await import("../themes");
+    expect(hasTheme("christmas-cat")).toBe(true);
+    const theme = getTheme("christmas-cat");
+    expect(theme).not.toBeNull();
+    expect(theme?.id).toBe("christmas-cat");
+    expect(theme?.name).toBe("Christmas Cat");
+    expect(theme?.thumbnail).toBe("/themes/christmas-cat.png");
+    expect(theme?.content.note).toBe(true);
+    expect(theme?.content.planPhotos).toBe(true);
+    expect(theme?.content.picture).not.toBe(false);
+    expect(theme?.content.stops).toBe(false);
+    expect(theme?.content.song).toBe(true);
+    expect(listThemes().map((t) => t.id)).toContain("christmas-cat");
+  });
+
+  test("maps blank form + example values cleanly through previewInvite and formToSaved", async () => {
+    const { getTheme } = await import("../themes");
+    const theme = getTheme("christmas-cat");
+    expect(theme).not.toBeNull();
+    const blank = blankInviteForm("christmas-cat", { recipientName: "Mina", planPlace: "Winter Market" });
+    const { values } = withExample(blank, theme!.content, NOW.getTime());
+    const preview = previewInvite(values, NOW);
+    expect(preview.themeId).toBe("christmas-cat");
+    expect(preview.recipientName).toBe("Mina");
+    expect(preview.question.some((s) => s.emphasis)).toBe(true);
+    expect(preview.message).toBe(theme!.content.example.note);
+    expect(preview.imageUrl).toBeNull();
+    expect(preview.plan.place).toBe("Winter Market");
+    expect(preview.plan.photos.length).toBeGreaterThan(0);
+
+    const saved = formToSaved(values);
+    expect(saved.lockable.themeId).toBe("christmas-cat");
+    expect(saved.content.planPlace).toBe("Winter Market");
+  });
+
+  test("registers an OG image renderer for christmas-cat", async () => {
+    const { getOgImageRenderer } = await import("../themes/og-images");
+    const renderer = getOgImageRenderer("christmas-cat");
+    expect(typeof renderer).toBe("function");
   });
 });

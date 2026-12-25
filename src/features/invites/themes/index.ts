@@ -1,5 +1,6 @@
 import { currentThemeId } from "@/lib/theme-ids";
 import { binder } from "./binder";
+import { christmasCat } from "./christmas-cat";
 import { envelope } from "./envelope";
 import { kittenNight } from "./kitten-night";
 import { kittenSoft } from "./kitten-soft";
@@ -14,6 +15,7 @@ const registry: Record<string, ThemeDefinition> = {
   [kittenNight.id]: kittenNight,
   [envelope.id]: envelope,
   [binder.id]: binder,
+  [christmasCat.id]: christmasCat,
 };
 
 export const DEFAULT_THEME_ID = kittenSoft.id;

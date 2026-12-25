@@ -27,8 +27,8 @@ if (!SEED_OWNER_TELEGRAM_ID || !/^\d+$/.test(SEED_OWNER_TELEGRAM_ID)) {
 const client = postgres(DATABASE_URL, { max: 1 });
 const db = drizzle(client, { schema });
 
-// Every Paid theme is free for now, its usual $1.99 shown crossed out (migration 0008).
-const ON_SALE = { priceCents: 0, regularPriceCents: 199 };
+// Every Paid theme is 50% off for now ($0.99, its usual $1.99 shown crossed out; migration 0009).
+const ON_SALE = { priceCents: 99, regularPriceCents: 199 };
 
 async function main() {
   await db
@@ -59,6 +59,13 @@ async function main() {
     .onConflictDoUpdate({
       target: schema.themes.id,
       set: { name: "Binder", ...ON_SALE, isActive: true, sortOrder: 3 },
+    });
+  await db
+    .insert(schema.themes)
+    .values({ id: "christmas-cat", name: "Christmas Cat", ...ON_SALE, isActive: true, sortOrder: 4 })
+    .onConflictDoUpdate({
+      target: schema.themes.id,
+      set: { name: "Christmas Cat", ...ON_SALE, isActive: true, sortOrder: 4 },
     });
 
   const telegramId = BigInt(SEED_OWNER_TELEGRAM_ID!);

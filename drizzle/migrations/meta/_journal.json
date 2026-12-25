@@ -64,6 +64,13 @@
       "when": 1792418584993,
       "tag": "0008_theme-sale",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798183600000,
+      "tag": "0009_christmas-cat-and-sale-99c",
+      "breakpoints": true
     }
   ]
 }
