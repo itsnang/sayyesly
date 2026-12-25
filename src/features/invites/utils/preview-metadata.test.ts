@@ -129,8 +129,35 @@ describe("buildInviteMetadata", () => {
     expect(blank.title).toEqual({ absolute: "someone has a question for you" });
   });
 
+  test("love-notes uses a spoiler-free romantic wax-seal tease with sayyesly siteName", () => {
+    const meta = buildInviteMetadata({
+      invite: {
+        themeId: "love-notes",
+        question: parseQuestion("will you be my *valentine* at rooftop?"),
+      },
+      path: "/invite/ln1",
+      siteName: "sayyesly",
+    });
+
+    expect(meta.title).toEqual({ absolute: "A sealed love note for you" });
+    expect(meta.description).toBe("Someone sealed a love note just for you — tap to break the wax seal.");
+    expect(meta.openGraph).toEqual({
+      type: "website",
+      siteName: "sayyesly",
+      url: "/invite/ln1",
+      title: "A sealed love note for you",
+      description: "Someone sealed a love note just for you — tap to break the wax seal.",
+    });
+    expect(meta.twitter).toEqual({
+      card: "summary_large_image",
+      title: "A sealed love note for you",
+      description: "Someone sealed a love note just for you — tap to break the wax seal.",
+    });
+    expect(JSON.stringify(meta)).not.toContain("rooftop");
+  });
+
   test("never leaks recipientName across any Theme even when a full Invite object is passed", () => {
-    for (const themeId of ["kitten-soft", "kitten-night", "envelope", "binder", "christmas-cat"]) {
+    for (const themeId of ["kitten-soft", "kitten-night", "envelope", "binder", "christmas-cat", "love-notes"]) {
       const inviteWithName = {
         themeId,
         recipientName: "Sreyneang",

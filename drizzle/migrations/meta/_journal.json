@@ -71,6 +71,13 @@
       "when": 1798183600000,
       "tag": "0009_christmas-cat-and-sale-99c",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798188000000,
+      "tag": "0010_love-notes-theme",
+      "breakpoints": true
     }
   ]
 }

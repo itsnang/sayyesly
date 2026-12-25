@@ -11,6 +11,8 @@ const stubFont = () => ({ variable: "", className: "" });
 mock.module("server-only", () => ({}));
 mock.module("next/font/google", () => ({
   Abril_Fatface: stubFont,
+  Cormorant_Garamond: stubFont,
+  Dancing_Script: stubFont,
   Geist: stubFont,
   Mansalva: stubFont,
   Nanum_Pen_Script: stubFont,
@@ -425,6 +427,50 @@ describe("christmas-cat theme", () => {
   test("registers an OG image renderer for christmas-cat", async () => {
     const { getOgImageRenderer } = await import("../themes/og-images");
     const renderer = getOgImageRenderer("christmas-cat");
+    expect(typeof renderer).toBe("function");
+  });
+});
+
+describe("love-notes theme", () => {
+  test("is registered in the Theme registry with photo-booth picture, note, plan photos, and Song enabled", async () => {
+    const { getTheme, hasTheme, listThemes } = await import("../themes");
+    expect(hasTheme("love-notes")).toBe(true);
+    const theme = getTheme("love-notes");
+    expect(theme).not.toBeNull();
+    expect(theme?.id).toBe("love-notes");
+    expect(theme?.name).toBe("Love Notes");
+    expect(theme?.thumbnail).toBe("/themes/love-notes.png");
+    expect(theme?.content.note).toBe(true);
+    expect(theme?.content.planPhotos).toBe(true);
+    expect(theme?.content.picture).not.toBe(false);
+    expect(theme?.content.stops).toBe(false);
+    expect(theme?.content.song).toBe(true);
+    expect(listThemes().map((t) => t.id)).toContain("love-notes");
+  });
+
+  test("maps blank form + example values cleanly through previewInvite and formToSaved", async () => {
+    const { getTheme } = await import("../themes");
+    const theme = getTheme("love-notes");
+    expect(theme).not.toBeNull();
+    const blank = blankInviteForm("love-notes", { recipientName: "Sora", planPlace: "Matcha Bar" });
+    const { values } = withExample(blank, theme!.content, NOW.getTime());
+    const preview = previewInvite(values, NOW);
+    expect(preview.themeId).toBe("love-notes");
+    expect(preview.recipientName).toBe("Sora");
+    expect(preview.question.some((s) => s.emphasis)).toBe(true);
+    expect(preview.message).toBe(theme!.content.example.note);
+    expect(preview.imageUrl).toBe(theme!.content.example.picture);
+    expect(preview.plan.place).toBe("Matcha Bar");
+    expect(preview.plan.photos.length).toBeGreaterThan(0);
+
+    const saved = formToSaved(values);
+    expect(saved.lockable.themeId).toBe("love-notes");
+    expect(saved.content.planPlace).toBe("Matcha Bar");
+  });
+
+  test("registers an OG image renderer for love-notes", async () => {
+    const { getOgImageRenderer } = await import("../themes/og-images");
+    const renderer = getOgImageRenderer("love-notes");
     expect(typeof renderer).toBe("function");
   });
 });

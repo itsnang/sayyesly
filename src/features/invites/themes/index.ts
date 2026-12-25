@@ -4,6 +4,7 @@ import { christmasCat } from "./christmas-cat";
 import { envelope } from "./envelope";
 import { kittenNight } from "./kitten-night";
 import { kittenSoft } from "./kitten-soft";
+import { loveNotes } from "./love-notes";
 import type { ThemeDefinition } from "./types";
 
 // Adding a Theme: build it under themes/<id>/ (component + `content`, which tells the
@@ -12,6 +13,7 @@ import type { ThemeDefinition } from "./types";
 // same id (price, availability). Nothing else changes.
 const registry: Record<string, ThemeDefinition> = {
   [kittenSoft.id]: kittenSoft,
+  [loveNotes.id]: loveNotes,
   [kittenNight.id]: kittenNight,
   [envelope.id]: envelope,
   [binder.id]: binder,

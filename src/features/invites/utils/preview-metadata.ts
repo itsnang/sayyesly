@@ -22,6 +22,10 @@ const THEME_TEASERS: Record<string, TeaserCopy> = {
     title: "Chapters planned for you",
     description: "Someone put together a little notebook plan for you — flip inside.",
   },
+  "love-notes": {
+    title: "A sealed love note for you",
+    description: "Someone sealed a love note just for you — tap to break the wax seal.",
+  },
 };
 
 // Question-first Themes that keep the question title with a Theme-matched description.

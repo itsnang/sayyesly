@@ -82,6 +82,17 @@ const PALETTES: Record<string, CardPalette> = {
     inkSoft: "#5d6a63",
     pattern: CardPattern.Snow,
   },
+  "love-notes": {
+    bgTop: "#59111b",
+    bgBottom: "#380910",
+    cardBg: "#faf4ec",
+    cardBorder: "#e6c7c9",
+    accent: "#8a111d",
+    accentSoft: "#f7e4e6",
+    ink: "#2b1719",
+    inkSoft: "#754b50",
+    pattern: CardPattern.Frame,
+  },
 };
 
 const FALLBACK_PALETTE: CardPalette = {
@@ -217,7 +228,7 @@ export async function renderStoryCardBlob(invite: PublicInvite, answer: PublicAn
   if (!ctx) throw new Error("Canvas 2D context is unavailable.");
 
   const palette = PALETTES[invite.themeId] ?? FALLBACK_PALETTE;
-  const isDarkBg = invite.themeId === "kitten-night" || invite.themeId === "christmas-cat";
+  const isDarkBg = invite.themeId === "kitten-night" || invite.themeId === "christmas-cat" || invite.themeId === "love-notes";
   const headerInk = isDarkBg ? "#fbf6ef" : palette.ink;
   const headerSubInk = isDarkBg ? "rgba(251, 246, 239, 0.72)" : palette.inkSoft;
   const sansFont = '"Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif';
