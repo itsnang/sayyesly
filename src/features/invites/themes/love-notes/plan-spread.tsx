@@ -2,13 +2,13 @@
 
 import type { PublicInvite } from "../../types";
 import { GRAIN } from "../shared/paper";
-import { ScallopedStampFrame, SketchHeart, VinylSleeve } from "./ornaments";
+import { ScallopedStampFrame, SketchHeart, VinylSleeve, WavyHeartThread } from "./ornaments";
 import { COLORS } from "./palette";
 
 /**
- * Spread 2: Deep burgundy "THIS REMINDS ME OF You" spread showcasing the
- * attached Song card + Plan details (single place or multi-stop itinerary)
- * framed in scalloped vintage postage stamps.
+ * Page 03 — Editorial Split Magazine Spread (Ref #3, #4, #5):
+ * Top crimson band: "THIS REMINDS ME OF You" with large spinning vinyl record peeking out of its sleeve.
+ * Bottom cream magazine sheet: asymmetric postage-stamp Plan collage linked by a wavy heart thread.
  */
 export function PlanSpread({ invite }: { invite: PublicInvite }) {
   const { plan, song } = invite;
@@ -21,347 +21,373 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
     <article
       style={{
         position: "relative",
-        backgroundColor: COLORS.burgundy,
-        backgroundImage: `${GRAIN}, linear-gradient(160deg, #641520 0%, ${COLORS.burgundy} 52%, ${COLORS.burgundyDeep} 100%)`,
-        color: COLORS.creamText,
-        borderRadius: 4,
-        padding: "26px 22px 26px",
-        boxShadow: "0 18px 42px rgba(24, 3, 7, 0.48), inset 0 0 0 1px rgba(250, 244, 236, 0.14)",
+        borderRadius: "2px 6px 6px 2px",
         overflow: "hidden",
+        backgroundColor: COLORS.cream,
+        boxShadow: "0 18px 42px rgba(24, 3, 7, 0.48)",
       }}
     >
-      {/* Top header: THIS REMINDS ME OF You */}
-      <div style={{ textAlign: "center" }}>
+      {/* TOP BAND: Deep crimson "THIS REMINDS ME OF You" + Spinning Vinyl Sleeve */}
+      <div
+        style={{
+          position: "relative",
+          backgroundColor: "#75101c",
+          backgroundImage: `${GRAIN}, linear-gradient(150deg, #861321 0%, #5b0c16 100%)`,
+          color: COLORS.creamText,
+          padding: "22px 22px 24px 26px",
+        }}
+      >
+        {/* Subtle book spine crease */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 12,
+            background: "linear-gradient(90deg, rgba(20,2,5,0.4) 0%, transparent 100%)",
+          }}
+        />
+
         <div
           style={{
-            display: "inline-flex",
-            alignItems: "baseline",
-            justifyContent: "center",
-            flexWrap: "wrap",
-            gap: "0 8px",
+            display: "flex",
+            justifyContent: "space-between",
+            fontFamily: "var(--ln-mono)",
+            fontSize: 10,
+            letterSpacing: "0.16em",
+            textTransform: "uppercase",
+            color: "rgba(250, 244, 236, 0.7)",
+            marginBottom: 10,
           }}
         >
+          <span>SIDE A · 02.14</span>
+          <span>OUR SOUNDTRACK</span>
+        </div>
+
+        <div style={{ textAlign: "center" }}>
           <span
             style={{
               fontFamily: "var(--ln-serif)",
-              fontSize: "clamp(16px, 4.4vw, 20px)",
-              letterSpacing: "0.14em",
+              fontSize: "clamp(15px, 4.2vw, 18px)",
+              letterSpacing: "0.15em",
               textTransform: "uppercase",
               color: COLORS.creamText,
             }}
           >
-            THIS REMINDS ME OF
+            THIS REMINDS ME OF{" "}
           </span>
           <span
             style={{
               fontFamily: "var(--ln-script)",
               fontSize: "clamp(34px, 9.5vw, 44px)",
-              lineHeight: 0.9,
-              color: COLORS.blushText,
+              lineHeight: 0.85,
+              color: "#f5d7b8",
             }}
           >
             You
           </span>
         </div>
-      </div>
 
-      {/* Song card with peeking spinning vinyl disc (when Creator attached a Song) */}
-      {song && (
-        <div
-          style={{
-            marginTop: 20,
-            padding: "14px 16px",
-            borderRadius: 10,
-            background: "rgba(38, 6, 11, 0.45)",
-            border: `1px solid ${COLORS.borderBurgundy}`,
-            display: "flex",
-            alignItems: "center",
-            gap: 14,
-          }}
-        >
-          <VinylSleeve coverUrl={`https://i.ytimg.com/vi/${song.id}/hqdefault.jpg`} />
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <div
-              style={{
-                fontFamily: "var(--ln-mono)",
-                fontSize: 10.5,
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                color: COLORS.blushText,
-              }}
-            >
-              ♪ our song · playing
-            </div>
-            <p
-              style={{
-                margin: "4px 0 0",
-                fontFamily: "var(--ln-serif)",
-                fontStyle: "italic",
-                fontSize: 18,
-                lineHeight: 1.25,
-                color: COLORS.creamText,
-              }}
-            >
-              the song I picked for us
-            </p>
-            <a
-              href={song.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-block",
-                marginTop: 5,
-                fontFamily: "var(--ln-sans)",
-                fontSize: 12,
-                color: COLORS.creamTextSoft,
-                textDecoration: "underline",
-                textUnderlineOffset: 3,
-              }}
-            >
-              listen on YouTube ↗
-            </a>
-          </div>
-        </div>
-      )}
-
-      {/* Divider */}
-      <div
-        aria-hidden="true"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          margin: "22px 0 18px",
-        }}
-      >
-        <span style={{ flex: 1, height: 1, background: COLORS.borderBurgundy }} />
-        <SketchHeart size={18} color={COLORS.blushText} />
-        <span style={{ flex: 1, height: 1, background: COLORS.borderBurgundy }} />
-      </div>
-
-      {/* Plan details: Multi-stop itinerary OR single-place date */}
-      {hasMultipleStops ? (
-        <div>
+        {song ? (
           <div
             style={{
-              textAlign: "center",
-              fontFamily: "var(--ln-mono)",
-              fontSize: 11,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-              color: COLORS.blushText,
-              marginBottom: 14,
+              marginTop: 18,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 18,
             }}
           >
-            {plan.title || "our little itinerary"}
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {plan.stops.map((stop, idx) => (
+            <VinylSleeve coverUrl={`https://i.ytimg.com/vi/${song.id}/hqdefault.jpg`} size={88} />
+            <div style={{ minWidth: 0, textAlign: "left" }}>
               <div
-                key={`${stop.title}-${idx}`}
                 style={{
-                  padding: "14px 16px",
-                  borderRadius: 8,
-                  background: "rgba(38, 6, 11, 0.34)",
-                  border: `1px solid ${COLORS.borderBurgundy}`,
+                  fontFamily: "var(--ln-mono)",
+                  fontSize: 10,
+                  letterSpacing: "0.16em",
+                  textTransform: "uppercase",
+                  color: COLORS.blushText,
                 }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-                  <span style={{ fontFamily: "var(--ln-serif)", fontSize: 21, fontWeight: 600, color: COLORS.creamText }}>
-                    <span style={{ fontFamily: "var(--ln-mono)", fontSize: 12, color: COLORS.blushText, marginRight: 8 }}>
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                    {stop.title}
-                  </span>
-                  {stop.time && (
-                    <span style={{ fontFamily: "var(--ln-mono)", fontSize: 11.5, color: COLORS.blushText }}>
-                      {stop.time}
-                    </span>
-                  )}
-                </div>
-                {stop.description && (
-                  <p style={{ margin: "6px 0 0", fontFamily: "var(--ln-sans)", fontSize: 13.5, lineHeight: 1.5, color: COLORS.creamTextSoft }}>
-                    {stop.description}
-                  </p>
-                )}
-                {(stop.place || stop.mapUrl) && (
-                  <div style={{ marginTop: 8, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 12px" }}>
-                    {stop.place && (
-                      <span style={{ fontFamily: "var(--ln-sans)", fontSize: 13, color: COLORS.blushText }}>
-                        📍 {stop.place}
-                      </span>
-                    )}
-                    {stop.mapUrl && (
-                      <a
-                        href={stop.mapUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                          fontFamily: "var(--ln-mono)",
-                          fontSize: 11.5,
-                          color: COLORS.creamText,
-                          textDecoration: "underline",
-                          textUnderlineOffset: 3,
-                        }}
-                      >
-                        open map ↗
-                      </a>
-                    )}
-                  </div>
-                )}
-                {stop.photos.length > 0 && (
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: stop.photos.length === 1 ? "1fr" : "repeat(2, minmax(0, 1fr))",
-                      gap: 12,
-                      marginTop: 14,
-                    }}
-                  >
-                    {stop.photos.slice(0, 2).map((photo, pIdx) => (
-                      <ScallopedStampFrame key={pIdx} caption={photo.caption || undefined}>
-                        <img
-                          src={photo.url}
-                          alt={photo.alt || stop.title}
-                          style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", display: "block" }}
-                        />
-                      </ScallopedStampFrame>
-                    ))}
-                  </div>
-                )}
+                ♪ NOW SPINNING
               </div>
-            ))}
+              <p
+                style={{
+                  margin: "4px 0 0",
+                  fontFamily: "var(--ln-serif)",
+                  fontStyle: "italic",
+                  fontSize: 19,
+                  lineHeight: 1.2,
+                  color: COLORS.creamText,
+                }}
+              >
+                the track I picked for us
+              </p>
+              <a
+                href={song.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "inline-block",
+                  marginTop: 6,
+                  fontFamily: "var(--ln-mono)",
+                  fontSize: 11,
+                  color: "#f5d7b8",
+                  textDecoration: "underline",
+                  textUnderlineOffset: 3,
+                }}
+              >
+                open on YouTube ↗
+              </a>
+            </div>
           </div>
-        </div>
-      ) : hasSingleDetails ? (
-        <div style={{ textAlign: "center" }}>
-          <div
+        ) : (
+          <p
             style={{
-              fontFamily: "var(--ln-mono)",
-              fontSize: 11,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
+              margin: "12px 0 0",
+              textAlign: "center",
+              fontFamily: "var(--ln-serif)",
+              fontStyle: "italic",
+              fontSize: 16,
               color: COLORS.blushText,
             }}
           >
-            what i have in mind
-          </div>
+            every good night starts with a little plan.
+          </p>
+        )}
+      </div>
 
-          {(plan.activity || plan.place) && (
-            <h3
+      {/* BOTTOM BAND: Warm cream editorial Plan collage */}
+      <div
+        style={{
+          position: "relative",
+          backgroundColor: COLORS.cream,
+          backgroundImage: GRAIN,
+          color: COLORS.ink,
+          padding: "20px 22px 26px 26px",
+        }}
+      >
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: 12,
+            background: "linear-gradient(90deg, rgba(60,20,24,0.14) 0%, transparent 100%)",
+          }}
+        />
+
+        {hasMultipleStops ? (
+          <div>
+            <div
               style={{
-                margin: "10px 0 0",
-                fontFamily: "var(--ln-serif)",
-                fontWeight: 600,
-                fontSize: "clamp(26px, 7vw, 32px)",
-                lineHeight: 1.15,
-                color: COLORS.creamText,
-              }}
-            >
-              {plan.activity || plan.place}
-            </h3>
-          )}
-
-          {plan.activity && plan.place && (
-            <p style={{ margin: "6px 0 0", fontFamily: "var(--ln-sans)", fontSize: 15, color: COLORS.blushText }}>
-              📍 {plan.place}
-            </p>
-          )}
-
-          {plan.mapUrl && (
-            <a
-              href={plan.mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-block",
-                marginTop: 10,
-                padding: "6px 14px",
-                borderRadius: 999,
-                border: `1px solid ${COLORS.borderBurgundy}`,
-                background: "rgba(250, 244, 236, 0.08)",
+                textAlign: "center",
                 fontFamily: "var(--ln-mono)",
-                fontSize: 12,
-                color: COLORS.creamText,
-                textDecoration: "none",
+                fontSize: 10.5,
+                letterSpacing: "0.18em",
+                textTransform: "uppercase",
+                color: COLORS.burgundyBright,
+                marginBottom: 12,
               }}
             >
-              open in maps ↗
-            </a>
-          )}
-
-          {(plan.dressCode || plan.notes) && (
-            <div
-              style={{
-                marginTop: 16,
-                padding: "12px 14px",
-                borderRadius: 8,
-                background: "rgba(38, 6, 11, 0.34)",
-                border: `1px solid ${COLORS.borderBurgundy}`,
-                display: "flex",
-                flexDirection: "column",
-                gap: 6,
-                fontFamily: "var(--ln-sans)",
-                fontSize: 13.5,
-                lineHeight: 1.45,
-                color: COLORS.creamTextSoft,
-              }}
-            >
-              {plan.dressCode && (
-                <div>
-                  <strong style={{ color: COLORS.blushText, fontWeight: 600 }}>Wear:</strong> {plan.dressCode}
-                </div>
-              )}
-              {plan.notes && <div style={{ whiteSpace: "pre-line" }}>{plan.notes}</div>}
+              {plan.title || "our little itinerary"}
             </div>
-          )}
 
-          {plan.photos.length > 0 && (
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: plan.photos.length === 1 ? "minmax(0, 230px)" : "repeat(2, minmax(0, 1fr))",
-                justifyContent: "center",
-                gap: 14,
-                marginTop: 20,
-              }}
-            >
-              {plan.photos.slice(0, 4).map((photo, idx) => (
-                <ScallopedStampFrame
-                  key={idx}
-                  caption={photo.caption || undefined}
-                  style={{ transform: idx % 2 === 0 ? "rotate(-1.5deg)" : "rotate(1.5deg)" }}
-                >
-                  <img
-                    src={photo.url}
-                    alt={photo.alt || "plan photo"}
-                    style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", display: "block" }}
-                  />
-                </ScallopedStampFrame>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {plan.stops.map((stop, idx) => (
+                <div key={`${stop.title}-${idx}`}>
+                  <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+                    <h3 style={{ margin: 0, fontFamily: "var(--ln-serif)", fontSize: 21, fontWeight: 600, color: COLORS.burgundyDeep }}>
+                      <span style={{ fontFamily: "var(--ln-script)", fontSize: 26, color: COLORS.burgundyBright, marginRight: 8 }}>
+                        {idx + 1}.
+                      </span>
+                      {stop.title}
+                    </h3>
+                    {stop.time && (
+                      <span style={{ fontFamily: "var(--ln-mono)", fontSize: 11, color: COLORS.inkSoft }}>{stop.time}</span>
+                    )}
+                  </div>
+                  {stop.description && (
+                    <p style={{ margin: "4px 0 0", fontFamily: "var(--ln-sans)", fontSize: 13.5, lineHeight: 1.5, color: COLORS.inkSoft }}>
+                      {stop.description}
+                    </p>
+                  )}
+                  {(stop.place || stop.mapUrl) && (
+                    <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: "4px 12px", fontSize: 12.5 }}>
+                      {stop.place && <span style={{ color: COLORS.burgundy }}>{stop.place}</span>}
+                      {stop.mapUrl && (
+                        <a
+                          href={stop.mapUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ fontFamily: "var(--ln-mono)", color: COLORS.burgundyBright, textDecoration: "underline" }}
+                        >
+                          open map ↗
+                        </a>
+                      )}
+                    </div>
+                  )}
+                  {stop.photos.length > 0 && (
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: stop.photos.length === 1 ? "1fr" : "repeat(2, minmax(0, 1fr))",
+                        gap: 12,
+                        marginTop: 10,
+                      }}
+                    >
+                      {stop.photos.slice(0, 2).map((photo, pIdx) => (
+                        <ScallopedStampFrame
+                          key={pIdx}
+                          caption={photo.caption || undefined}
+                          style={{ transform: pIdx % 2 === 0 ? "rotate(-1.6deg)" : "rotate(1.6deg)" }}
+                        >
+                          <img
+                            src={photo.url}
+                            alt={photo.alt || stop.title}
+                            style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", display: "block" }}
+                          />
+                        </ScallopedStampFrame>
+                      ))}
+                    </div>
+                  )}
+                  {idx < plan.stops.length - 1 && <WavyHeartThread style={{ marginTop: 10 }} />}
+                </div>
               ))}
             </div>
-          )}
-        </div>
-      ) : (
-        <div style={{ textAlign: "center", padding: "18px 8px" }}>
-          <p
-            style={{
-              fontFamily: "var(--ln-serif)",
-              fontStyle: "italic",
-              fontSize: 22,
-              lineHeight: 1.35,
-              color: COLORS.creamText,
-              margin: 0,
-            }}
-          >
-            Just you, me, and nowhere else to be.
-          </p>
-          <p style={{ marginTop: 8, fontFamily: "var(--ln-sans)", fontSize: 13, color: COLORS.creamTextSoft }}>
-            Flip to the next page to pick our date.
-          </p>
-        </div>
-      )}
+          </div>
+        ) : hasSingleDetails ? (
+          <div>
+            <div style={{ textAlign: "center" }}>
+              <div
+                style={{
+                  fontFamily: "var(--ln-mono)",
+                  fontSize: 10.5,
+                  letterSpacing: "0.2em",
+                  textTransform: "uppercase",
+                  color: COLORS.inkSoft,
+                }}
+              >
+                feature story · the plan
+              </div>
+
+              {(plan.activity || plan.place) && (
+                <h3
+                  style={{
+                    margin: "6px 0 0",
+                    fontFamily: "var(--ln-serif)",
+                    fontWeight: 700,
+                    fontSize: "clamp(26px, 7.2vw, 33px)",
+                    lineHeight: 1.1,
+                    color: COLORS.burgundyDeep,
+                  }}
+                >
+                  {plan.activity || plan.place}
+                </h3>
+              )}
+
+              {plan.activity && plan.place && (
+                <p style={{ margin: "5px 0 0", fontFamily: "var(--ln-serif)", fontStyle: "italic", fontSize: 17, color: COLORS.burgundyBright }}>
+                  {plan.place}
+                </p>
+              )}
+
+              {plan.mapUrl && (
+                <a
+                  href={plan.mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: "inline-block",
+                    marginTop: 8,
+                    fontFamily: "var(--ln-mono)",
+                    fontSize: 11.5,
+                    color: COLORS.burgundy,
+                    borderBottom: "1px solid rgba(125, 20, 33, 0.45)",
+                    paddingBottom: 2,
+                    textDecoration: "none",
+                  }}
+                >
+                  view on map ↗
+                </a>
+              )}
+            </div>
+
+            <WavyHeartThread style={{ margin: "12px 0 14px" }} />
+
+            {/* Asymmetric editorial postage-stamp collage */}
+            {plan.photos.length > 0 && (
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: plan.photos.length === 1 ? "minmax(0, 240px)" : "repeat(2, minmax(0, 1fr))",
+                  justifyContent: "center",
+                  gap: 14,
+                  alignItems: "start",
+                }}
+              >
+                {plan.photos.slice(0, 3).map((photo, idx) => (
+                  <ScallopedStampFrame
+                    key={idx}
+                    caption={photo.caption || undefined}
+                    style={{
+                      transform: idx === 0 ? "rotate(-2.2deg)" : idx === 1 ? "rotate(2.4deg) translateY(10px)" : "rotate(-1deg)",
+                      gridColumn: plan.photos.length === 3 && idx === 2 ? "1 / -1" : undefined,
+                      maxWidth: plan.photos.length === 3 && idx === 2 ? 220 : undefined,
+                      marginInline: plan.photos.length === 3 && idx === 2 ? "auto" : undefined,
+                    }}
+                  >
+                    <img
+                      src={photo.url}
+                      alt={photo.alt || "plan photo"}
+                      style={{ width: "100%", aspectRatio: "4 / 3", objectFit: "cover", display: "block" }}
+                    />
+                  </ScallopedStampFrame>
+                ))}
+              </div>
+            )}
+
+            {(plan.dressCode || plan.notes) && (
+              <div
+                style={{
+                  marginTop: 18,
+                  paddingTop: 12,
+                  borderTop: "1px dashed rgba(107, 71, 75, 0.25)",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 6,
+                  fontFamily: "var(--ln-sans)",
+                  fontSize: 13.5,
+                  lineHeight: 1.5,
+                  color: COLORS.inkSoft,
+                  textAlign: "center",
+                }}
+              >
+                {plan.dressCode && (
+                  <div>
+                    <span style={{ fontFamily: "var(--ln-mono)", fontSize: 11, textTransform: "uppercase", color: COLORS.burgundyBright }}>
+                      wear ·{" "}
+                    </span>
+                    {plan.dressCode}
+                  </div>
+                )}
+                {plan.notes && <div style={{ whiteSpace: "pre-line" }}>{plan.notes}</div>}
+              </div>
+            )}
+          </div>
+        ) : (
+          <div style={{ textAlign: "center", padding: "24px 8px" }}>
+            <SketchHeart size={24} style={{ margin: "0 auto 10px" }} />
+            <p style={{ fontFamily: "var(--ln-serif)", fontStyle: "italic", fontSize: 22, color: COLORS.burgundyDeep, margin: 0 }}>
+              Just you, me, and nowhere else to be.
+            </p>
+          </div>
+        )}
+      </div>
     </article>
   );
 }

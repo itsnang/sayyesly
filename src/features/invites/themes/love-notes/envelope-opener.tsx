@@ -42,6 +42,35 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
         overflow: "hidden",
       }}
     >
+      {/* Faint vintage postmark stamp on the tabletop */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          top: 26,
+          right: "max(18px, 8vw)",
+          border: "1px solid rgba(125, 20, 33, 0.16)",
+          borderRadius: "50%",
+          width: 78,
+          height: 78,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          transform: "rotate(12deg)",
+          fontFamily: "var(--ln-mono)",
+          fontSize: 8.5,
+          letterSpacing: "0.14em",
+          color: "rgba(125, 20, 33, 0.28)",
+          textTransform: "uppercase",
+          pointerEvents: "none",
+        }}
+      >
+        <span>PAR AVION</span>
+        <span style={{ fontSize: 11, fontWeight: 700, margin: "2px 0" }}>02·14</span>
+        <span>FOR YOU</span>
+      </div>
+
       {/* Editorial eyebrow */}
       <div
         style={{
@@ -131,8 +160,21 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
             </svg>
           </div>
 
-          {/* Cream Valentine card sliding out of the pocket */}
+          {/* Cream Valentine card sliding out of the pocket (clicking it opens the magazine) */}
           <div
+            role={unsealed ? "button" : undefined}
+            tabIndex={unsealed ? 0 : undefined}
+            onClick={unsealed ? onEnterZine : undefined}
+            onKeyDown={
+              unsealed
+                ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onEnterZine();
+                    }
+                  }
+                : undefined
+            }
             style={{
               position: "absolute",
               left: "6%",
@@ -149,6 +191,7 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
               opacity: unsealed ? 1 : 0.94,
               transition: "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease",
               zIndex: 2,
+              cursor: unsealed ? "pointer" : "default",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",

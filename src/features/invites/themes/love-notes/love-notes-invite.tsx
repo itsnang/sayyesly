@@ -8,6 +8,7 @@ import { GRAIN } from "../shared/paper";
 import { usePlanSelection } from "../shared/use-plan-selection";
 import type { InviteThemeProps } from "../types";
 import { MaybeLaterScreen, YesScreen } from "./answered-screens";
+import { CoverSpread } from "./cover-spread";
 import { EnvelopeOpener } from "./envelope-opener";
 import { scriptFont, serifFont } from "./fonts";
 import { NotesSpread } from "./notes-spread";
@@ -15,38 +16,34 @@ import { CSS_VARIABLES, COLORS } from "./palette";
 import { PlanSpread } from "./plan-spread";
 import { RsvpSpread } from "./rsvp-spread";
 
-const SPREADS = [
-  { id: "notes", label: "01 · notes" },
-  { id: "plan", label: "02 · plan" },
-  { id: "rsvp", label: "03 · rsvp" },
-] as const;
-
-const SWIPE_THRESHOLD_PX = 48;
+const PAGES = ["cover", "notes", "plan", "rsvp"] as const;
+const SWIPE_THRESHOLD_PX = 46;
 
 /**
- * Love Notes: a Valentine's Day wax-seal envelope opener that unfolds into a
- * 3-spread romantic zine ([LOVE NOTES] photo-booth strip, deep burgundy
- * "THIS REMINDS ME OF You" Song + Plan spread, and heart-circled Calendar RSVP).
+ * Love Notes: a rose-velvet wax-seal envelope that opens into a physical
+ * 4-page editorial couple's magazine (OUR LOVE cover, [LOVE NOTES] scrapbook
+ * photo-booth sheet, spinning-vinyl Song & Plan spread, and crimson heart-circled
+ * calendar RSVP). No SaaS tabs — pure tactile stationery & 3D page turns.
  */
 export function LoveNotesInvite(props: InviteThemeProps) {
   const { invite } = props;
   const answering = useInviteAnswer(props);
   const selection = usePlanSelection(invite);
 
-  // `sealBroken` starts BackgroundSong on the first wax-seal tap; `inZine` enters the 3-spread zine.
   const [sealBroken, setSealBroken] = useState(false);
-  const [inZine, setInZine] = useState(false);
-  const [spreadIndex, setSpreadIndex] = useState(0);
+  const [inBooklet, setInBooklet] = useState(false);
+  const [pageIndex, setPageIndex] = useState(0);
+  const [turnDir, setTurnDir] = useState<"next" | "prev">("next");
   const [note, setNote] = useState("");
   const [justAnswered, setJustAnswered] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
-  // Stay quiet if the Invite was already answered before this visit.
   const song = invite.answer ? null : invite.song;
 
   const goTo = (next: number) => {
-    const clamped = Math.max(0, Math.min(SPREADS.length - 1, next));
-    setSpreadIndex(clamped);
+    const clamped = Math.max(0, Math.min(PAGES.length - 1, next));
+    setTurnDir(clamped >= pageIndex ? "next" : "prev");
+    setPageIndex(clamped);
     if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -62,8 +59,8 @@ export function LoveNotesInvite(props: InviteThemeProps) {
     if (startX === null || !touch) return;
     const delta = touch.clientX - startX;
     if (Math.abs(delta) < SWIPE_THRESHOLD_PX) return;
-    if (delta < 0 && spreadIndex < SPREADS.length - 1) goTo(spreadIndex + 1);
-    if (delta > 0 && spreadIndex > 0) goTo(spreadIndex - 1);
+    if (delta < 0 && pageIndex < PAGES.length - 1) goTo(pageIndex + 1);
+    if (delta > 0 && pageIndex > 0) goTo(pageIndex - 1);
   };
 
   let screen;
@@ -78,19 +75,21 @@ export function LoveNotesInvite(props: InviteThemeProps) {
     );
   } else if (answering.answer?.answer === AnswerKind.MaybeLater) {
     screen = <MaybeLaterScreen justAnswered={justAnswered} />;
-  } else if (!inZine) {
+  } else if (!inBooklet) {
     screen = (
       <EnvelopeOpener
         invite={invite}
         onBreakSeal={() => setSealBroken(true)}
         onEnterZine={() => {
           setSealBroken(true);
-          setInZine(true);
+          setInBooklet(true);
+          setPageIndex(0);
           if (typeof window !== "undefined") window.scrollTo(0, 0);
         }}
       />
     );
   } else {
+    const remainingPages = PAGES.length - 1 - pageIndex;
     screen = (
       <div
         onTouchStart={onTouchStart}
@@ -98,144 +97,152 @@ export function LoveNotesInvite(props: InviteThemeProps) {
         style={{
           minHeight: "100svh",
           width: "100%",
-          backgroundColor: COLORS.burgundyDeep,
-          backgroundImage: `${GRAIN}, radial-gradient(circle at 50% 0%, #5b121c 0%, ${COLORS.burgundyDeep} 68%)`,
+          backgroundColor: "#26070c",
+          backgroundImage: `${GRAIN}, radial-gradient(circle at 50% 18%, #4d1019 0%, #24060b 72%)`,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          padding: "22px 14px 36px",
+          justifyContent: "center",
+          padding: "26px 18px 34px",
         }}
       >
-        {/* Top zine page switcher pills */}
-        <nav
-          aria-label="Love Notes pages"
-          style={{
-            width: "min(430px, 100%)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 6,
-            marginBottom: 16,
-          }}
-        >
-          {SPREADS.map((spread, idx) => {
-            const active = idx === spreadIndex;
-            return (
-              <button
-                key={spread.id}
-                type="button"
-                aria-current={active ? "page" : undefined}
-                onClick={() => goTo(idx)}
-                style={{
-                  flex: 1,
-                  padding: "8px 6px",
-                  borderRadius: 999,
-                  border: active ? "1px solid rgba(250, 244, 236, 0.45)" : "1px solid rgba(250, 244, 236, 0.14)",
-                  background: active ? "rgba(250, 244, 236, 0.14)" : "rgba(24, 3, 7, 0.25)",
-                  color: active ? COLORS.creamText : "rgba(250, 244, 236, 0.65)",
-                  fontFamily: "var(--ln-mono)",
-                  fontSize: 11,
-                  letterSpacing: "0.06em",
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {spread.label}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Active spread */}
-        <div key={SPREADS[spreadIndex]?.id} className="ln-rise" style={{ width: "min(430px, 100%)", flex: 1 }}>
-          {spreadIndex === 0 && <NotesSpread invite={invite} />}
-          {spreadIndex === 1 && <PlanSpread invite={invite} />}
-          {spreadIndex === 2 && (
-            <RsvpSpread
-              invite={invite}
-              selection={selection}
-              note={note}
-              onNoteChange={setNote}
-              busy={answering.busy}
-              error={answering.error}
-              onYes={async () => {
-                if (!selection.choice) return;
-                if (await answering.sayYes(selection.choice, note)) {
-                  setJustAnswered(true);
-                  if (typeof window !== "undefined") window.scrollTo(0, 0);
-                }
-              }}
-              onMaybeLater={async () => {
-                if (await answering.sayMaybeLater()) {
-                  setJustAnswered(true);
-                  if (typeof window !== "undefined") window.scrollTo(0, 0);
-                }
-              }}
-            />
-          )}
-        </div>
-
-        {/* Visible bottom tap arrows */}
+        {/* Physical Magazine Book Container with stacked page edges */}
         <div
           style={{
-            width: "min(430px, 100%)",
+            position: "relative",
+            width: "min(416px, 100%)",
+            perspective: "1400px",
+          }}
+        >
+          {/* Stacked cream paper thickness visible on the right edge */}
+          {remainingPages > 0 && (
+            <>
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  top: 6,
+                  bottom: 6,
+                  right: -5,
+                  width: 10,
+                  borderRadius: "0 4px 4px 0",
+                  background: "repeating-linear-gradient(90deg, #f3ebdf 0 1.5px, #d9cbb8 1.5px 3px)",
+                  boxShadow: "4px 8px 18px rgba(0, 0, 0, 0.45)",
+                }}
+              />
+              {remainingPages > 1 && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    top: 10,
+                    bottom: 10,
+                    right: -9,
+                    width: 8,
+                    borderRadius: "0 4px 4px 0",
+                    background: "repeating-linear-gradient(90deg, #e9dfd0 0 1.5px, #cbbba6 1.5px 3px)",
+                    boxShadow: "4px 10px 20px rgba(0, 0, 0, 0.38)",
+                  }}
+                />
+              )}
+            </>
+          )}
+
+          {/* Active animated magazine page */}
+          <div
+            key={PAGES[pageIndex]}
+            className={turnDir === "next" ? "ln-page-next" : "ln-page-prev"}
+            style={{ position: "relative", zIndex: 2, transformOrigin: "left center" }}
+          >
+            {pageIndex === 0 && <CoverSpread invite={invite} onTurnNext={() => goTo(1)} />}
+            {pageIndex === 1 && <NotesSpread invite={invite} />}
+            {pageIndex === 2 && <PlanSpread invite={invite} />}
+            {pageIndex === 3 && (
+              <RsvpSpread
+                invite={invite}
+                selection={selection}
+                note={note}
+                onNoteChange={setNote}
+                busy={answering.busy}
+                error={answering.error}
+                onYes={async () => {
+                  if (!selection.choice) return;
+                  if (await answering.sayYes(selection.choice, note)) {
+                    setJustAnswered(true);
+                    if (typeof window !== "undefined") window.scrollTo(0, 0);
+                  }
+                }}
+                onMaybeLater={async () => {
+                  if (await answering.sayMaybeLater()) {
+                    setJustAnswered(true);
+                    if (typeof window !== "undefined") window.scrollTo(0, 0);
+                  }
+                }}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Minimal printed-magazine folio navigation (no SaaS buttons) */}
+        <div
+          style={{
+            width: "min(416px, 100%)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             marginTop: 18,
-            gap: 12,
+            paddingInline: 4,
           }}
         >
           <button
             type="button"
-            onClick={() => (spreadIndex === 0 ? setInZine(false) : goTo(spreadIndex - 1))}
+            onClick={() => (pageIndex === 0 ? setInBooklet(false) : goTo(pageIndex - 1))}
             style={{
-              padding: "10px 16px",
-              borderRadius: 999,
-              border: "1px solid rgba(250, 244, 236, 0.22)",
-              background: "rgba(24, 3, 7, 0.35)",
-              color: COLORS.creamText,
-              fontFamily: "var(--ln-sans)",
-              fontSize: 13.5,
-              fontWeight: 500,
+              background: "none",
+              border: "none",
+              padding: "6px 4px",
+              color: "rgba(250, 244, 236, 0.8)",
+              fontFamily: "var(--ln-serif)",
+              fontStyle: "italic",
+              fontSize: 16,
               cursor: "pointer",
             }}
           >
-            {spreadIndex === 0 ? "← envelope" : "← prev"}
+            {pageIndex === 0 ? "← envelope" : "← back"}
           </button>
 
           <span
             style={{
               fontFamily: "var(--ln-mono)",
-              fontSize: 11,
-              letterSpacing: "0.14em",
-              color: "rgba(250, 244, 236, 0.65)",
+              fontSize: 10.5,
+              letterSpacing: "0.18em",
+              textTransform: "uppercase",
+              color: "rgba(250, 244, 236, 0.56)",
             }}
           >
-            {spreadIndex + 1} / {SPREADS.length}
+            page 0{pageIndex + 1} / 0{PAGES.length}
           </span>
 
-          {spreadIndex < SPREADS.length - 1 ? (
+          {pageIndex < PAGES.length - 1 ? (
             <button
               type="button"
-              onClick={() => goTo(spreadIndex + 1)}
+              onClick={() => goTo(pageIndex + 1)}
               style={{
-                padding: "10px 18px",
-                borderRadius: 999,
-                border: "1px solid rgba(250, 244, 236, 0.3)",
-                background: COLORS.cream,
-                color: COLORS.burgundyDeep,
-                fontFamily: "var(--ln-sans)",
-                fontSize: 13.5,
-                fontWeight: 600,
+                background: "none",
+                border: "none",
+                borderBottom: "1px solid rgba(245, 215, 184, 0.65)",
+                padding: "4px 2px",
+                color: "#f5d7b8",
+                fontFamily: "var(--ln-serif)",
+                fontStyle: "italic",
+                fontSize: 16.5,
                 cursor: "pointer",
-                boxShadow: "0 6px 16px rgba(14, 2, 4, 0.3)",
               }}
             >
-              {spreadIndex === 0 ? "our plan →" : "save the date →"}
+              turn page →
             </button>
           ) : (
-            <span style={{ width: 92 }} />
+            <span style={{ width: 76 }} />
           )}
         </div>
       </div>
@@ -261,6 +268,14 @@ export function LoveNotesInvite(props: InviteThemeProps) {
           from { opacity: 0; transform: translateY(10px); }
           to { opacity: 1; transform: none; }
         }
+        @keyframes ln-page-next {
+          from { opacity: 0; transform: rotateY(-16deg) translateX(18px); }
+          to { opacity: 1; transform: rotateY(0deg) translateX(0); }
+        }
+        @keyframes ln-page-prev {
+          from { opacity: 0; transform: rotateY(14deg) translateX(-18px); }
+          to { opacity: 1; transform: rotateY(0deg) translateX(0); }
+        }
         @keyframes ln-seal-pulse {
           0%, 100% { transform: translate(-50%, -50%) scale(1); }
           50% { transform: translate(-50%, -50%) scale(1.055); }
@@ -274,11 +289,13 @@ export function LoveNotesInvite(props: InviteThemeProps) {
           to { transform: rotate(360deg); }
         }
         .ln-rise { animation: ln-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .ln-page-next { animation: ln-page-next 0.46s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .ln-page-prev { animation: ln-page-prev 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
         .ln-seal-pulse { animation: ln-seal-pulse 2.6s ease-in-out infinite; }
         .ln-heart-draw { animation: ln-heart-draw 0.42s ease-out both; }
-        .ln-vinyl-spin { animation: ln-vinyl-spin 12s linear infinite; }
+        .ln-vinyl-spin { animation: ln-vinyl-spin 11s linear infinite; }
         @media (prefers-reduced-motion: reduce) {
-          .ln-rise, .ln-seal-pulse, .ln-heart-draw, .ln-vinyl-spin { animation: none !important; }
+          .ln-rise, .ln-page-next, .ln-page-prev, .ln-seal-pulse, .ln-heart-draw, .ln-vinyl-spin { animation: none !important; }
         }
       `}</style>
     </div>

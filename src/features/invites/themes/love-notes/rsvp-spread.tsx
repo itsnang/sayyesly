@@ -5,7 +5,7 @@ import { timesFor } from "../../utils/time-of-day";
 import { formatInZone, MONTHS, parseIsoDate, timeLabel, timezoneLabel, WEEKDAYS } from "../shared/format";
 import { GRAIN } from "../shared/paper";
 import { isoDate, type PlanSelection } from "../shared/use-plan-selection";
-import { HeartDateCircle, Rosebud } from "./ornaments";
+import { HeartDateCircle, KissMark, SketchHeart } from "./ornaments";
 import { COLORS } from "./palette";
 
 const DAY_HEADERS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
@@ -31,14 +31,15 @@ function selectionSummary(selection: PlanSelection, timezone: string): string {
     return `${WEEKDAYS[weekday]}, ${MONTHS[month]} ${day} at ${timeLabel(selection.time)}`;
   }
   if (selection.date) return "Now pick a time below ♥";
-  if (selection.time) return "Now pick a day on the calendar ♥";
+  if (selection.time) return "Now circle a day on the calendar ♥";
   return "";
 }
 
 /**
- * Spread 3: Cream RSVP page with a lined calendar grid where tapping a day
- * circles it in a hand-drawn red heart, Time slots & Custom time with timezone
- * label and disabled past times today, optional note, and Yes / Maybe later.
+ * Page 04 — Crimson Editorial Calendar & Keepsake RSVP (inspired by Ref #5 bottom-left):
+ * Deep crimson velvet page with gold-cream script corners, overlapping Polaroid snapshot,
+ * cream calendar card with red-header month & animated hand-drawn heart circling the date,
+ * lipstick kiss stamp, and tactile RSVP stamp button.
  */
 export function RsvpSpread({
   invite,
@@ -52,446 +53,454 @@ export function RsvpSpread({
 }: RsvpSpreadProps) {
   const { calendar } = selection;
   const summary = selectionSummary(selection, invite.timezone);
+  const polaroidPhoto = invite.imageUrl || invite.plan.photos[0]?.url || invite.plan.stops[0]?.photos[0]?.url || null;
 
   return (
     <article
       style={{
-        backgroundColor: COLORS.cream,
-        backgroundImage: GRAIN,
-        color: COLORS.ink,
-        borderRadius: 4,
-        padding: "24px 20px 26px",
-        boxShadow: "0 18px 42px rgba(24, 3, 7, 0.42)",
+        position: "relative",
+        backgroundColor: "#931220",
+        backgroundImage: `${GRAIN}, linear-gradient(160deg, #a61727 0%, #7d0e1b 55%, #5b0913 100%)`,
+        color: COLORS.creamText,
+        borderRadius: "2px 6px 6px 2px",
+        padding: "20px 18px 26px 22px",
+        boxShadow: "0 18px 42px rgba(24, 3, 7, 0.48)",
+        overflow: "hidden",
       }}
     >
-      {/* Header */}
-      <div style={{ textAlign: "center" }}>
-        <div style={{ display: "flex", justifyContent: "center" }}>
-          <Rosebud width={46} />
+      {/* Left book spine crease */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          bottom: 0,
+          width: 12,
+          background: "linear-gradient(90deg, rgba(20,2,5,0.42) 0%, transparent 100%)",
+        }}
+      />
+
+      {/* Top row: gold-cream script "save the date" + floating mini hearts */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
+        <div>
+          <p
+            style={{
+              margin: 0,
+              fontFamily: "var(--ln-script)",
+              fontSize: 30,
+              lineHeight: 0.96,
+              color: "#f5d7b8",
+              transform: "rotate(-3deg)",
+            }}
+          >
+            say yes
+            <br />
+            to this day
+          </p>
         </div>
+
+        <div aria-hidden="true" style={{ display: "flex", gap: 4, paddingTop: 4 }}>
+          <SketchHeart size={18} color="#f5d7b8" rotate={-14} />
+          <SketchHeart size={22} color="#f8e3ca" rotate={12} style={{ marginTop: 8 }} />
+          <SketchHeart size={15} color="#f5d7b8" rotate={-6} />
+        </div>
+      </div>
+
+      {/* Overlapping tilted Polaroid above the calendar card (Ref #5 bottom-left!) */}
+      {polaroidPhoto && (
         <div
           style={{
-            marginTop: 6,
-            fontFamily: "var(--ln-mono)",
-            fontSize: 11,
-            letterSpacing: "0.2em",
-            textTransform: "uppercase",
-            color: COLORS.inkSoft,
+            position: "relative",
+            zIndex: 3,
+            width: "76%",
+            margin: "6px auto -18px",
+            background: "#fffdf9",
+            padding: "8px 8px 18px",
+            boxShadow: "0 10px 24px rgba(28, 3, 7, 0.4)",
+            transform: "rotate(-1.8deg)",
           }}
         >
-          save the date
+          <img
+            src={polaroidPhoto}
+            alt="Our date"
+            style={{ width: "100%", aspectRatio: "16 / 9.5", objectFit: "cover", display: "block" }}
+          />
         </div>
-        <h2
-          style={{
-            margin: "6px 0 0",
-            fontFamily: "var(--ln-serif)",
-            fontWeight: 600,
-            fontSize: "clamp(26px, 7.2vw, 32px)",
-            lineHeight: 1.12,
-            color: COLORS.burgundyDeep,
-          }}
-        >
-          when works for you?
-        </h2>
+      )}
+
+      {/* Crisp cream calendar & time sheet sitting on the crimson velvet page */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 2,
+          backgroundColor: "#fffdf9",
+          backgroundImage: GRAIN,
+          color: COLORS.ink,
+          borderRadius: 3,
+          padding: polaroidPhoto ? "28px 14px 18px" : "18px 14px 18px",
+          boxShadow: "0 14px 32px rgba(24, 3, 7, 0.42)",
+        }}
+      >
         <p
           style={{
-            margin: "6px 0 0",
+            margin: "0 0 12px",
+            textAlign: "center",
             fontFamily: "var(--ln-mono)",
-            fontSize: 11.5,
+            fontSize: 10.5,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
             color: COLORS.inkSoft,
           }}
         >
           times in {timezoneLabel(invite.timezone)}
         </p>
-      </div>
 
-      {/* Creator's preset Time slots */}
-      {invite.timeSlots.length > 0 && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 18 }}>
-          {invite.timeSlots.map((slot) => {
-            const w = formatInZone(slot.startsAt, invite.timezone);
-            const selected = selection.slotId === slot.id;
-            return (
-              <button
-                key={slot.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => selection.pickSlot(slot.id)}
-                style={{
-                  width: "100%",
-                  padding: "12px 14px",
-                  borderRadius: 8,
-                  border: selected ? `2px solid ${COLORS.burgundyBright}` : `1px solid ${COLORS.border}`,
-                  background: selected ? "rgba(125, 20, 33, 0.08)" : "#ffffff",
-                  color: COLORS.ink,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 8,
-                  cursor: "pointer",
-                  fontFamily: "var(--ln-sans)",
-                  fontSize: 14,
-                  fontWeight: selected ? 600 : 500,
-                }}
-              >
-                <span>
-                  {w.weekday}, {w.date} · {w.time}
-                </span>
-                <span aria-hidden="true" style={{ color: selected ? COLORS.burgundyBright : COLORS.inkFaint, fontSize: 16 }}>
-                  {selected ? "♥" : "♡"}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Heart-circled Calendar + Time choices (when Custom time is allowed) */}
-      {invite.allowCustomTime && (
-        <div style={{ marginTop: invite.timeSlots.length > 0 ? 22 : 18 }}>
-          {invite.timeSlots.length > 0 && (
-            <p
-              style={{
-                textAlign: "center",
-                fontFamily: "var(--ln-serif)",
-                fontStyle: "italic",
-                fontSize: 16,
-                color: COLORS.inkSoft,
-                margin: "0 0 12px",
-              }}
-            >
-              or pick another day:
-            </p>
-          )}
-
-          {/* Month pager */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-            <button
-              type="button"
-              aria-label="Previous month"
-              disabled={!calendar.canGoBack}
-              onClick={() => calendar.page(-1)}
-              style={{
-                background: "none",
-                border: "none",
-                padding: "4px 10px",
-                fontSize: 22,
-                color: COLORS.burgundy,
-                cursor: calendar.canGoBack ? "pointer" : "default",
-                visibility: calendar.canGoBack ? "visible" : "hidden",
-              }}
-            >
-              ‹
-            </button>
-            <span
-              style={{
-                fontFamily: "var(--ln-serif)",
-                fontWeight: 600,
-                fontSize: 20,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                color: COLORS.burgundyDeep,
-              }}
-            >
-              {MONTHS[calendar.month]} {calendar.year}
-            </span>
-            <button
-              type="button"
-              aria-label="Next month"
-              disabled={!calendar.canGoForward}
-              onClick={() => calendar.page(1)}
-              style={{
-                background: "none",
-                border: "none",
-                padding: "4px 10px",
-                fontSize: 22,
-                color: COLORS.burgundy,
-                cursor: calendar.canGoForward ? "pointer" : "default",
-                visibility: calendar.canGoForward ? "visible" : "hidden",
-              }}
-            >
-              ›
-            </button>
-          </div>
-
-          {/* Crisp lined 7-column calendar grid with crimson weekday header bar */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-              borderRadius: 6,
-              overflow: "hidden",
-              border: `1px solid ${COLORS.border}`,
-              background: "#fffdf9",
-              boxShadow: "0 6px 18px rgba(89, 17, 27, 0.08)",
-            }}
-          >
-            {DAY_HEADERS.map((d) => (
-              <div
-                key={d}
-                style={{
-                  textAlign: "center",
-                  padding: "7px 2px",
-                  fontFamily: "var(--ln-mono)",
-                  fontSize: 10,
-                  fontWeight: 700,
-                  letterSpacing: "0.06em",
-                  color: COLORS.creamText,
-                  background: COLORS.burgundyBright,
-                }}
-              >
-                {d}
-              </div>
-            ))}
-
-            {calendar.cells.map((day, idx) => {
-              if (day === null) {
-                return (
-                  <div
-                    key={`empty-${idx}`}
-                    style={{
-                      height: 38,
-                      borderRight: `1px solid ${COLORS.border}`,
-                      borderBottom: `1px solid ${COLORS.border}`,
-                      background: "rgba(238, 229, 216, 0.35)",
-                    }}
-                  />
-                );
-              }
-              const iso = isoDate(calendar.year, calendar.month, day);
-              const past = iso < calendar.todayIso;
-              const today = iso === calendar.todayIso;
-              const selected = selection.date === iso;
-
+        {/* Creator's preset Time slots */}
+        {invite.timeSlots.length > 0 && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: invite.allowCustomTime ? 14 : 0 }}>
+            {invite.timeSlots.map((slot) => {
+              const w = formatInZone(slot.startsAt, invite.timezone);
+              const selected = selection.slotId === slot.id;
               return (
                 <button
-                  key={iso}
+                  key={slot.id}
                   type="button"
-                  disabled={past}
                   aria-pressed={selected}
-                  aria-label={`${MONTHS[calendar.month]} ${day}`}
-                  onClick={() => selection.pickDate(iso)}
+                  onClick={() => selection.pickSlot(slot.id)}
                   style={{
-                    position: "relative",
-                    height: 38,
-                    border: "none",
-                    borderRight: `1px solid ${COLORS.border}`,
-                    borderBottom: `1px solid ${COLORS.border}`,
-                    background: "transparent",
+                    width: "100%",
+                    padding: "11px 12px",
+                    borderRadius: 3,
+                    border: selected ? `2px solid ${COLORS.burgundyBright}` : `1px solid ${COLORS.border}`,
+                    background: selected ? "rgba(125, 20, 33, 0.08)" : "#ffffff",
+                    color: COLORS.ink,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 8,
+                    cursor: "pointer",
                     fontFamily: "var(--ln-sans)",
                     fontSize: 13.5,
-                    fontWeight: selected ? 700 : 500,
-                    color: past ? COLORS.inkFaint : selected ? COLORS.burgundyBright : COLORS.ink,
-                    cursor: past ? "default" : "pointer",
-                    textDecoration: today ? "underline" : undefined,
-                    textUnderlineOffset: 3,
-                    padding: 0,
-                  }}
-                >
-                  {day}
-                  {selected && <HeartDateCircle />}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Suggested times for the Invite's timeOfDay */}
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8, marginTop: 16 }}>
-            {timesFor(invite.timeOfDay).map((t) => {
-              const past = selection.isTimePast(t);
-              const selected = !selection.slotId && selection.time === t;
-              return (
-                <button
-                  key={t}
-                  type="button"
-                  disabled={past}
-                  aria-pressed={selected}
-                  onClick={() => selection.pickTime(t)}
-                  style={{
-                    padding: "8px 13px",
-                    borderRadius: 999,
-                    border: selected ? `1.5px solid ${COLORS.burgundyBright}` : `1px solid ${COLORS.border}`,
-                    background: selected ? COLORS.burgundy : "#ffffff",
-                    color: past ? COLORS.inkFaint : selected ? COLORS.creamText : COLORS.ink,
-                    fontFamily: "var(--ln-sans)",
-                    fontSize: 13,
                     fontWeight: selected ? 600 : 500,
-                    cursor: past ? "not-allowed" : "pointer",
-                    textDecoration: past ? "line-through" : undefined,
-                    opacity: past ? 0.6 : 1,
                   }}
                 >
-                  {timeLabel(t)}
+                  <span>
+                    {w.weekday}, {w.date} · {w.time}
+                  </span>
+                  <span aria-hidden="true" style={{ color: selected ? COLORS.burgundyBright : COLORS.inkFaint, fontSize: 16 }}>
+                    {selected ? "♥" : "♡"}
+                  </span>
                 </button>
               );
             })}
           </div>
+        )}
 
-          {/* Custom "another time" input */}
-          <label
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 10,
-              marginTop: 14,
-              fontFamily: "var(--ln-sans)",
-              fontSize: 13,
-              color: COLORS.inkSoft,
-            }}
-          >
-            <span>or another time</span>
-            <input
-              type="time"
-              min={selection.minTime}
-              value={selection.otherTime}
-              onChange={(e) => selection.typeOtherTime(e.target.value)}
+        {/* Heart-circled Calendar + Time choices */}
+        {invite.allowCustomTime && (
+          <div>
+            {/* Month pager */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
+              <button
+                type="button"
+                aria-label="Previous month"
+                disabled={!calendar.canGoBack}
+                onClick={() => calendar.page(-1)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: "2px 8px",
+                  fontSize: 20,
+                  color: COLORS.burgundy,
+                  cursor: calendar.canGoBack ? "pointer" : "default",
+                  visibility: calendar.canGoBack ? "visible" : "hidden",
+                }}
+              >
+                ‹
+              </button>
+              <span
+                style={{
+                  fontFamily: "var(--ln-serif)",
+                  fontWeight: 700,
+                  fontSize: 18,
+                  letterSpacing: "0.1em",
+                  textTransform: "uppercase",
+                  color: COLORS.burgundyDeep,
+                }}
+              >
+                {MONTHS[calendar.month]} {calendar.year}
+              </span>
+              <button
+                type="button"
+                aria-label="Next month"
+                disabled={!calendar.canGoForward}
+                onClick={() => calendar.page(1)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  padding: "2px 8px",
+                  fontSize: 20,
+                  color: COLORS.burgundy,
+                  cursor: calendar.canGoForward ? "pointer" : "default",
+                  visibility: calendar.canGoForward ? "visible" : "hidden",
+                }}
+              >
+                ›
+              </button>
+            </div>
+
+            {/* Lined 7-column calendar with crimson weekday header */}
+            <div
               style={{
-                fontFamily: "var(--ln-mono)",
-                fontSize: 13.5,
-                color: COLORS.ink,
-                background: "#ffffff",
+                display: "grid",
+                gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
                 border: `1px solid ${COLORS.border}`,
-                borderRadius: 6,
-                padding: "4px 8px",
-              }}
-            />
-          </label>
-
-          {selection.otherTimePast && (
-            <p
-              role="status"
-              style={{
-                marginTop: 8,
-                textAlign: "center",
-                fontFamily: "var(--ln-sans)",
-                fontSize: 12.5,
-                color: COLORS.burgundyBright,
+                background: "#fffdf9",
               }}
             >
-              That time has already passed today — pick a later one.
-            </p>
-          )}
-        </div>
-      )}
+              {DAY_HEADERS.map((d) => (
+                <div
+                  key={d}
+                  style={{
+                    textAlign: "center",
+                    padding: "6px 2px",
+                    fontFamily: "var(--ln-mono)",
+                    fontSize: 9.5,
+                    fontWeight: 700,
+                    letterSpacing: "0.06em",
+                    color: COLORS.creamText,
+                    background: "#931220",
+                  }}
+                >
+                  {d}
+                </div>
+              ))}
 
-      {/* Selected summary pill */}
-      {summary && (
-        <div
-          style={{
-            marginTop: 16,
-            padding: "9px 12px",
-            borderRadius: 8,
-            background: "rgba(125, 20, 33, 0.07)",
-            border: "1px dashed rgba(125, 20, 33, 0.3)",
-            textAlign: "center",
-            fontFamily: "var(--ln-serif)",
-            fontStyle: "italic",
-            fontSize: 17,
-            color: COLORS.burgundy,
-          }}
-        >
-          {summary}
-        </div>
-      )}
+              {calendar.cells.map((day, idx) => {
+                if (day === null) {
+                  return (
+                    <div
+                      key={`empty-${idx}`}
+                      style={{
+                        height: 36,
+                        borderRight: `1px solid ${COLORS.border}`,
+                        borderBottom: `1px solid ${COLORS.border}`,
+                        background: "rgba(238, 229, 216, 0.25)",
+                      }}
+                    />
+                  );
+                }
+                const iso = isoDate(calendar.year, calendar.month, day);
+                const past = iso < calendar.todayIso;
+                const today = iso === calendar.todayIso;
+                const selected = selection.date === iso;
 
-      {/* Optional reply note */}
-      <div style={{ marginTop: 16 }}>
-        <label
-          htmlFor="ln-reply-note"
-          style={{
-            display: "block",
-            fontFamily: "var(--ln-mono)",
-            fontSize: 11,
-            letterSpacing: "0.1em",
-            textTransform: "uppercase",
-            color: COLORS.inkSoft,
-            marginBottom: 6,
-          }}
-        >
-          leave a little note back (optional)
-        </label>
-        <textarea
-          id="ln-reply-note"
-          rows={2}
-          maxLength={400}
-          value={note}
-          onChange={(e) => onNoteChange(e.target.value)}
-          placeholder="can’t wait…"
-          style={{
-            width: "100%",
-            resize: "vertical",
-            borderRadius: 8,
-            border: `1px solid ${COLORS.border}`,
-            background: "#fffdf9",
-            padding: "10px 12px",
-            fontFamily: "var(--ln-sans)",
-            fontSize: 14,
-            color: COLORS.ink,
-          }}
-        />
+                return (
+                  <button
+                    key={iso}
+                    type="button"
+                    disabled={past}
+                    aria-pressed={selected}
+                    aria-label={`${MONTHS[calendar.month]} ${day}`}
+                    onClick={() => selection.pickDate(iso)}
+                    style={{
+                      position: "relative",
+                      height: 36,
+                      border: "none",
+                      borderRight: `1px solid ${COLORS.border}`,
+                      borderBottom: `1px solid ${COLORS.border}`,
+                      background: "transparent",
+                      fontFamily: "var(--ln-sans)",
+                      fontSize: 13,
+                      fontWeight: selected ? 700 : 500,
+                      color: past ? COLORS.inkFaint : selected ? "#931220" : COLORS.ink,
+                      cursor: past ? "default" : "pointer",
+                      textDecoration: today ? "underline" : undefined,
+                      textUnderlineOffset: 3,
+                      padding: 0,
+                    }}
+                  >
+                    {day}
+                    {selected && <HeartDateCircle color="#a81324" />}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Clean stationery time slots */}
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 14 }}>
+              {timesFor(invite.timeOfDay).map((t) => {
+                const past = selection.isTimePast(t);
+                const selected = !selection.slotId && selection.time === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    disabled={past}
+                    aria-pressed={selected}
+                    onClick={() => selection.pickTime(t)}
+                    style={{
+                      padding: "6px 11px",
+                      borderRadius: 2,
+                      border: selected ? "1.5px solid #931220" : `1px solid ${COLORS.border}`,
+                      background: selected ? "#931220" : "#fffdf9",
+                      color: past ? COLORS.inkFaint : selected ? COLORS.creamText : COLORS.ink,
+                      fontFamily: "var(--ln-mono)",
+                      fontSize: 12,
+                      fontWeight: selected ? 700 : 400,
+                      cursor: past ? "not-allowed" : "pointer",
+                      textDecoration: past ? "line-through" : undefined,
+                      opacity: past ? 0.55 : 1,
+                    }}
+                  >
+                    {timeLabel(t)}
+                  </button>
+                );
+              })}
+            </div>
+
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                marginTop: 12,
+                fontFamily: "var(--ln-sans)",
+                fontSize: 12.5,
+                color: COLORS.inkSoft,
+              }}
+            >
+              <span>or another time</span>
+              <input
+                type="time"
+                min={selection.minTime}
+                value={selection.otherTime}
+                onChange={(e) => selection.typeOtherTime(e.target.value)}
+                style={{
+                  fontFamily: "var(--ln-mono)",
+                  fontSize: 12.5,
+                  color: COLORS.ink,
+                  background: "#ffffff",
+                  border: `1px solid ${COLORS.border}`,
+                  borderRadius: 2,
+                  padding: "3px 6px",
+                }}
+              />
+            </label>
+
+            {selection.otherTimePast && (
+              <p role="status" style={{ marginTop: 6, textAlign: "center", fontSize: 12, color: COLORS.burgundyBright }}>
+                That time has already passed today — pick a later one.
+              </p>
+            )}
+          </div>
+        )}
+
+        {summary && (
+          <p
+            style={{
+              margin: "12px 0 0",
+              textAlign: "center",
+              fontFamily: "var(--ln-serif)",
+              fontStyle: "italic",
+              fontSize: 16.5,
+              color: "#931220",
+            }}
+          >
+            {summary}
+          </p>
+        )}
+
+        {/* Lined stationery reply note */}
+        <div style={{ marginTop: 12 }}>
+          <input
+            id="ln-reply-note"
+            type="text"
+            maxLength={400}
+            value={note}
+            onChange={(e) => onNoteChange(e.target.value)}
+            placeholder="write a little note back (optional)…"
+            aria-label="Leave a note back (optional)"
+            style={{
+              width: "100%",
+              border: "none",
+              borderBottom: `1px dashed ${COLORS.border}`,
+              background: "transparent",
+              padding: "8px 2px",
+              fontFamily: "var(--ln-hand)",
+              fontSize: 19,
+              color: COLORS.ink,
+              textAlign: "center",
+              outline: "none",
+            }}
+          />
+        </div>
       </div>
 
-      {/* Submission error */}
       {error && (
-        <p
-          role="alert"
-          style={{
-            marginTop: 10,
-            textAlign: "center",
-            fontFamily: "var(--ln-sans)",
-            fontSize: 13,
-            color: COLORS.burgundyBright,
-          }}
-        >
+        <p role="alert" style={{ marginTop: 10, textAlign: "center", fontSize: 13, color: "#ffd2d7" }}>
           {error}
         </p>
       )}
 
-      {/* Primary & secondary actions */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 18 }}>
+      {/* Tactile crimson-page RSVP footer with kiss stamp & cream button */}
+      <div style={{ marginTop: 18, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
         <button
           type="button"
           disabled={!selection.choice || busy}
           onClick={onYes}
           style={{
             width: "100%",
-            padding: "14px 20px",
-            borderRadius: 999,
-            border: "none",
-            background: selection.choice ? COLORS.burgundy : "#bfa9ab",
-            color: COLORS.creamText,
-            fontFamily: "var(--ln-sans)",
-            fontSize: 15,
-            fontWeight: 600,
-            letterSpacing: "0.02em",
+            padding: "13px 20px",
+            borderRadius: 3,
+            border: "1.5px solid #f5d7b8",
+            background: selection.choice ? COLORS.cream : "rgba(248, 243, 235, 0.25)",
+            color: selection.choice ? "#7d0e1b" : "rgba(250, 244, 236, 0.65)",
+            fontFamily: "var(--ln-serif)",
+            fontWeight: 700,
+            fontSize: 17,
+            letterSpacing: "0.03em",
             cursor: selection.choice && !busy ? "pointer" : "not-allowed",
-            boxShadow: selection.choice ? "0 10px 24px rgba(89, 17, 27, 0.28)" : "none",
+            boxShadow: selection.choice ? "0 10px 22px rgba(20, 2, 5, 0.35)" : "none",
           }}
         >
           {busy ? "sealing your answer…" : "Yes, be my valentine ♥"}
         </button>
 
-        <button
-          type="button"
-          disabled={busy}
-          onClick={onMaybeLater}
-          style={{
-            width: "100%",
-            padding: "10px 16px",
-            borderRadius: 999,
-            border: "none",
-            background: "transparent",
-            color: COLORS.inkSoft,
-            fontFamily: "var(--ln-sans)",
-            fontSize: 13.5,
-            cursor: busy ? "not-allowed" : "pointer",
-            textDecoration: "underline",
-            textUnderlineOffset: 4,
-          }}
-        >
-          Maybe later
-        </button>
+        <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 2 }}>
+          <KissMark size={38} />
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onMaybeLater}
+            style={{
+              background: "none",
+              border: "none",
+              color: "rgba(250, 244, 236, 0.78)",
+              fontFamily: "var(--ln-serif)",
+              fontStyle: "italic",
+              fontSize: 14.5,
+              cursor: busy ? "not-allowed" : "pointer",
+              textDecoration: "underline",
+              textUnderlineOffset: 4,
+            }}
+          >
+            maybe another time
+          </button>
+          <span
+            aria-hidden="true"
+            style={{
+              fontFamily: "var(--ln-script)",
+              fontSize: 21,
+              color: "#f5d7b8",
+              transform: "rotate(-4deg)",
+            }}
+          >
+            xoxo
+          </span>
+        </div>
       </div>
     </article>
   );
