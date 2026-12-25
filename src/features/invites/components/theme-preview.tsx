@@ -86,7 +86,7 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
   }
 
   return (
-    <div className={demoMode ? "pb-24" : undefined}>
+    <>
       {/* Remount when the theme or replay counter changes so each demo starts from its first screen. */}
       <theme.Invite key={`${invite.themeId}-${replayKey}`} invite={invite} submitAnswer={submitAnswer} />
 
@@ -153,6 +153,6 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
