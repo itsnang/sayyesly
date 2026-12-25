@@ -31,7 +31,12 @@ export function useInviteAnswer({ invite, submitAnswer }: InviteThemeProps) {
       // Previews (the studio, /demo, a Creator opening their own Invite) save nothing, so they don't count.
       if (!result.preview) {
         recorded.current = true;
-        track("invite_answered", { kind: result.answer.answer });
+        track("invite_answered", {
+          kind: result.answer.answer,
+          theme: invite.themeId,
+          noDodges: input.noDodges,
+          hasSong: Boolean(invite.song),
+        });
       }
       return result.answer;
     },

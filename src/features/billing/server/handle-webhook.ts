@@ -1,6 +1,7 @@
 import "server-only";
 import { and, eq, ne } from "drizzle-orm";
 import { z } from "zod";
+import { captureServerEvent } from "@/lib/analytics/server";
 import { CutluyEvent, CutluyPaymentStatus, cutluyPaymentSchema } from "@/lib/cutluy/client";
 import { db } from "@/lib/db";
 import { purchases } from "@/lib/db/schema";
@@ -46,10 +47,15 @@ export async function handleCutluyEvent(body: unknown): Promise<WebhookOutcome> 
         return { status: 200, message: "amount mismatch; not unlocked" };
       }
       try {
-        await db
+        const updated = await db
           .update(purchases)
           .set({ status: PurchaseStatus.Paid, paidAt: new Date(), cutluyPaymentId: payment.id, updatedAt: new Date() })
-          .where(and(eq(purchases.id, purchase.id), ne(purchases.status, PurchaseStatus.Paid)));
+          .where(and(eq(purchases.id, purchase.id), ne(purchases.status, PurchaseStatus.Paid)))
+          .returning({ id: purchases.id });
+        // Emit once when the webhook actually unlocks the Theme (not on retries or duplicate-purchase failures).
+        if (updated.length > 0) {
+          await captureServerEvent("theme_paid", { theme: purchase.themeId });
+        }
       } catch (error) {
         // The one-paid-purchase-per-theme index: this Creator already owns the Theme (paid twice).
         logger.error("cutluy_webhook.paid_update_failed", error, { purchaseId: purchase.id });

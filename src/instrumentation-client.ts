@@ -1,9 +1,19 @@
-// Anonymous product analytics (PostHog, US cloud), loaded only after the page has
-// finished loading so it never delays what the visitor sees. Off unless
+// Anonymous product analytics (PostHog, US cloud). Boots via microtask right
+// after instrumentation runs so early top-of-funnel clicks don't vanish behind
+// an idle timeout, while keeping synchronous startup lightweight. Off unless
 // NEXT_PUBLIC_POSTHOG_KEY is set. See docs: spec itsnang/sayyesly#94.
 import { posthogHosts } from "@/lib/analytics/posthog-host";
 import { sanitizeEvent } from "@/lib/analytics/sanitize";
-import { analyticsEnabled, attachAnalytics, onTrackedClick, reportError } from "@/lib/analytics/track";
+import { analyticsEnabled, attachAnalytics, flushPendingAnalytics, onTrackedClick, reportError } from "@/lib/analytics/track";
+import { captureUtmFromLocation, captureUtmFromUrl } from "@/lib/analytics/utm";
+
+// Capture clean UTM tags immediately on entry so they survive internal redirects
+// and the round trip through Telegram OIDC login.
+captureUtmFromLocation();
+
+export function onRouterTransitionStart(url: string) {
+  captureUtmFromUrl(url);
+}
 
 async function startAnalytics() {
   const { default: posthog } = await import("posthog-js");
@@ -11,9 +21,13 @@ async function startAnalytics() {
     // Same-origin: next.config.ts forwards /ingest to PostHog's US hosts.
     api_host: "/ingest",
     ui_host: posthogHosts(process.env.NEXT_PUBLIC_POSTHOG_HOST).app,
+    // Modern fetch transport (keepalive) by default; navigation clicks use sendBeacon explicitly.
+    api_transport: "fetch",
     // No cookies or storage, and nobody is ever identified.
     persistence: "memory",
     person_profiles: "identified_only",
+    // Our own UTM helper attaches only clean utm_source/medium/campaign tags; don't auto-scrape query strings.
+    save_campaign_params: false,
     // Page views (including client-side navigation) and our own events only.
     capture_pageview: "history_change",
     capture_pageleave: false,
@@ -39,17 +53,17 @@ async function startAnalytics() {
 
 if (analyticsEnabled) {
   document.addEventListener("click", onTrackedClick, { capture: true });
+  // If the visitor navigates away (e.g. clicking Telegram login) before posthog-js
+  // finishes loading, flush queued clicks immediately via sendBeacon.
+  window.addEventListener("pagehide", flushPendingAnalytics);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushPendingAnalytics();
+  });
   // Unhandled errors and rejections (error boundaries report their own); the message is dropped by sanitizeEvent.
   window.addEventListener("error", (e) => {
     // A cross-origin script's error has no details to send.
     if (e.error) reportError(e.error);
   });
   window.addEventListener("unhandledrejection", (e) => reportError(e.reason));
-  const later = () => {
-    const run = () => void startAnalytics().catch(() => {});
-    if ("requestIdleCallback" in window) window.requestIdleCallback(run, { timeout: 3000 });
-    else setTimeout(run, 1000);
-  };
-  if (document.readyState === "complete") later();
-  else window.addEventListener("load", later, { once: true });
+  queueMicrotask(() => void startAnalytics().catch(() => {}));
 }
