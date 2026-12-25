@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CalendarProvider } from "@/lib/analytics/events";
+import { track } from "@/lib/analytics/track";
 import { AnswerKind, type EnumValue } from "@/lib/enums";
 import { getTheme } from "../themes";
 import type { AnswerInput, PublicAnswer, PublicInvite, SubmitAnswerResult } from "../types";
@@ -65,6 +67,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
         return;
       }
       setCardState(CardState.Saved);
+      track("story_card_saved", { theme: invite.themeId });
       resetTimer.current = setTimeout(() => setCardState(CardState.Idle), 2600);
     } catch {
       setCardState(CardState.Error);
@@ -156,7 +159,10 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                           href={googleUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => setCalendarOpen(false)}
+                          onClick={() => {
+                            track("calendar_added", { theme: invite.themeId, provider: CalendarProvider.Google });
+                            setCalendarOpen(false);
+                          }}
                           style={{
                             display: "flex",
                             alignItems: "center",
@@ -178,7 +184,10 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                           role="menuitem"
                           href={icsHref}
                           download={calendarFilename(invite)}
-                          onClick={() => setCalendarOpen(false)}
+                          onClick={() => {
+                            track("calendar_added", { theme: invite.themeId, provider: CalendarProvider.Ics });
+                            setCalendarOpen(false);
+                          }}
                           style={{
                             display: "flex",
                             alignItems: "center",
@@ -240,6 +249,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
           <div style={{ textAlign: "center", marginTop: isYes ? 8 : 0 }}>
             <Link
               href="/?utm_source=recipient_invite"
+              onClick={() => track("make_your_own_clicked", { theme: invite.themeId })}
               style={{
                 display: "inline-block",
                 fontSize: 12,

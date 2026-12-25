@@ -9,7 +9,10 @@ import type { ShareState } from "../types";
  * comes back into view: pressing Start on the bot or linking a group happens
  * in Telegram, and the drawer should reflect it on return without a reload.
  */
-export function useShareState(inviteId: string, initial: ShareState): ShareState {
+export function useShareState(
+  inviteId: string,
+  initial: ShareState,
+): ShareState & { refetch: () => void; isFetching: boolean } {
   const query = useQuery({
     queryKey: ["share-state", inviteId],
     queryFn: async (): Promise<ShareState> => {
@@ -22,5 +25,11 @@ export function useShareState(inviteId: string, initial: ShareState): ShareState
     refetchOnMount: false,
     refetchOnWindowFocus: "always",
   });
-  return query.data;
+  return {
+    ...query.data,
+    refetch: () => {
+      void query.refetch();
+    },
+    isFetching: query.isFetching,
+  };
 }

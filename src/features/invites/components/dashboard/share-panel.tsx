@@ -1,20 +1,35 @@
 "use client";
 
-import { buttonClass, inputClass, Note } from "@/components/shared/ui";
+import { useSyncExternalStore } from "react";
+import { Button, buttonClass, inputClass, Note } from "@/components/shared/ui";
+import { ShareChannel } from "@/lib/analytics/events";
+import { track } from "@/lib/analytics/track";
 import { useShareState } from "../../hooks/use-share-state";
 import type { ShareState } from "../../types";
 import { CopyButton } from "./copy-button";
+
+const SHARE_TEASER = "I made you a little invite 💌";
+
+const subscribe = () => () => {};
+const getNativeShareSupport = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
+const getServerNativeShareSupport = () => false;
+
+function slugFromShareUrl(shareUrl: string): string | null {
+  try {
+    const match = /^\/invite\/([A-Za-z0-9_-]{1,60})\/?$/.exec(new URL(shareUrl).pathname);
+    return match?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /**
  * The Share drawer's content: the invite link, ready to send, and one tap to
  * tell a group chat. `justCreated` adds the "it's ready" line after creating.
  *
- * The send actions (copy / Send in Telegram) are gated on having *somewhere*
- * for the Answer to go: the bot DM'ing the Creator, or at least one Linked
- * group. Sending the link with neither set up means the Answer arrives with
- * nowhere to go, silently. `useShareState` re-reads both when the tab comes
- * back into view, so pressing Start or linking a group unlocks this on return,
- * without a manual reload.
+ * Copy and Share stay usable even when `canDm === false` so mobile Creators are
+ * never blocked; a non-blocking banner prompts them to start the bot (deep
+ * linked via `?start=inv_<slug>`) and lets them re-check immediately.
  */
 export function SharePanel({
   inviteId,
@@ -34,14 +49,33 @@ export function SharePanel({
   initialShareState: ShareState;
   justCreated: boolean;
 }) {
-  const { canDm, linkedGroups } = useShareState(inviteId, initialShareState);
-  const who = recipientName.trim() || "them";
+  const { canDm, linkedGroups, refetch, isFetching } = useShareState(inviteId, initialShareState);
+  const canNativeShare = useSyncExternalStore(subscribe, getNativeShareSupport, getServerNativeShareSupport);
+  const trimmedName = recipientName.trim();
+  const who = trimmedName || "them";
   const hasChannel = canDm || linkedGroups.length > 0;
   const command = `/link ${linkCode}`;
-  const telegramShare = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}`;
+  const slug = slugFromShareUrl(shareUrl);
+  const startPayload = slug ? `inv_${slug}` : "hello";
+  const openBotUrl = botUsername ? `https://t.me/${botUsername}?start=${encodeURIComponent(startPayload)}` : null;
+  const telegramShare = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(SHARE_TEASER)}`;
   // Telegram's group picker; the bot receives `/start <Link code>` in the chosen group and links it.
   // No `admin` parameter: some Telegram apps drop the code when it's there.
   const addToGroup = botUsername ? `https://t.me/${botUsername}?startgroup=${encodeURIComponent(linkCode)}` : null;
+
+  async function onNativeShare() {
+    if (typeof navigator === "undefined" || typeof navigator.share !== "function") return;
+    try {
+      await navigator.share({
+        title: trimmedName ? `Invite for ${trimmedName}` : SHARE_TEASER,
+        url: shareUrl,
+      });
+      track("link_shared", { channel: ShareChannel.Native });
+    } catch (error) {
+      // User cancelling the OS share sheet throws AbortError; ignore it.
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    }
+  }
 
   return (
     <div className="grid gap-8">
@@ -53,34 +87,49 @@ export function SharePanel({
         <p className="mt-0.5 text-[13px] text-muted">Send it to {who}. You&apos;ll hear the answer on Telegram.</p>
         <input readOnly value={shareUrl} aria-label="Invite link" className={`${inputClass} mt-3 text-muted`} />
 
-        {hasChannel ? (
-          <>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              <CopyButton text={shareUrl} variant="primary" size="md" shareLink />
-              <a href={telegramShare} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary")}>
-                Send in Telegram
-              </a>
-            </div>
-            <p className="mt-2 text-[12.5px] text-muted">If you open it while logged in, you see a preview. Nothing you tap there is saved.</p>
-          </>
-        ) : (
+        <div className="mt-2 grid gap-2">
+          {canNativeShare && (
+            <Button variant="primary" size="md" onClick={onNativeShare} className="w-full">
+              Share…
+            </Button>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <CopyButton text={shareUrl} variant={canNativeShare ? "secondary" : "primary"} size="md" shareLink />
+            <a
+              href={telegramShare}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track("link_shared", { channel: ShareChannel.Telegram })}
+              className={buttonClass("secondary")}
+            >
+              Send in Telegram
+            </a>
+          </div>
+          <a href={shareUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("ghost", "sm", "w-full")}>
+            Open preview ↗
+          </a>
+        </div>
+
+        <p className="mt-2 text-[12.5px] text-muted">If you open it while logged in, you see a preview. Nothing you tap there is saved.</p>
+
+        {!hasChannel && (
           <Note tone="warn" className="mt-3">
             <p>
-              <b className="font-semibold">Set up somewhere to hear the answer before sending this</b> — start the bot, or link a group chat
-              below.
+              <b className="font-semibold">Turn on Telegram replies</b> — press <b>Start</b> in the bot (or link a group below) so their
+              answer reaches you.
             </p>
-            {botUsername ? (
-              <a
-                href={`https://t.me/${botUsername}?start=hello`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonClass("telegram", "sm", "mt-2.5 w-full")}
-              >
-                Open @{botUsername}
-              </a>
-            ) : (
-              <p className="mt-1.5 text-[12.5px]">Open the bot in Telegram and press Start.</p>
-            )}
+            <div className="mt-2.5 grid gap-2">
+              {openBotUrl ? (
+                <a href={openBotUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("telegram", "sm", "w-full")}>
+                  Open @{botUsername}
+                </a>
+              ) : (
+                <p className="text-[12.5px]">Open the bot in Telegram and press Start.</p>
+              )}
+              <Button variant="secondary" size="sm" onClick={refetch} disabled={isFetching} className="w-full">
+                {isFetching ? "Checking…" : "I pressed Start — check again"}
+              </Button>
+            </div>
           </Note>
         )}
       </section>

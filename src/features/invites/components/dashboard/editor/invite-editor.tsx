@@ -11,6 +11,7 @@ import { withExample } from "../../../utils/example";
 import { ExtrasSection } from "./extras-section";
 import { PreviewSheet } from "./live-preview";
 import { QuestionFields, ThemeSection } from "./main-fields";
+import { OccasionPresets } from "./occasion-presets";
 import { PlanSection } from "./plan-section";
 import { ShareDrawer } from "./share-drawer";
 import { ExampleTag, StudioCanvas } from "./studio-canvas";
@@ -71,8 +72,9 @@ export function InviteEditor({ inviteId, defaults, answered, themes, uploadsEnab
                 <Note>They&apos;ve answered, so the question, times and theme are locked. You can still change the plan.</Note>
               </div>
             )}
+            {!answered && <OccasionPresets themes={themes} />}
             <QuestionFields content={content} answered={answered} />
-            <ThemeSection themes={themes} savedThemeId={defaults.themeId} answered={answered} onUnlock={unlock} />
+            <ThemeSection themes={themes} savedThemeId={isNew ? "" : defaults.themeId} answered={answered} onUnlock={unlock} />
             {/* Right after the Theme, which decides whether there's a note or picture at all */}
             <ExtrasSection content={content} uploadsEnabled={uploadsEnabled} />
             <PlanSection content={content} uploadsEnabled={uploadsEnabled} />

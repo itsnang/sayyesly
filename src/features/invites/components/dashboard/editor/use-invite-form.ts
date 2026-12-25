@@ -51,7 +51,8 @@ export function useInviteForm({ inviteId, defaults, answered, themes }: Options)
   const selectedTheme = themes.find((t) => t.id === values.themeId);
   const content = selectedTheme?.content ?? ALL_CONTENT;
   // A Paid theme can be tried on the preview before buying; it has to be unlocked to save.
-  const lockedTheme = isThemeLocked(selectedTheme, defaults.themeId) ? selectedTheme! : null;
+  // New invites have no saved Theme yet, so a preselected Paid theme (?theme=...) stays locked until bought.
+  const lockedTheme = isThemeLocked(selectedTheme, isNew ? "" : defaults.themeId) ? selectedTheme! : null;
 
   /** Buys a locked Theme without leaving the form; once it's paid, the Invite switches to it. */
   const unlock = (theme: ThemeChoice) => openCheckout(theme, () => setValue("themeId", theme.id, { shouldDirty: true }));
