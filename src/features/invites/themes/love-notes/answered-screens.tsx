@@ -141,7 +141,7 @@ export function YesScreen({
             <div style={{ fontFamily: "var(--ln-mono)", fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: COLORS.inkSoft }}>
               your note
             </div>
-            <p style={{ margin: "6px 0 0", fontFamily: "var(--ln-serif)", fontStyle: "italic", fontSize: 18, color: COLORS.ink, whiteSpace: "pre-line" }}>
+            <p style={{ margin: "6px 0 0", fontFamily: "var(--ln-pen)", fontSize: 24, color: COLORS.ink, whiteSpace: "pre-line" }}>
               &ldquo;{answer.note}&rdquo;
             </p>
           </div>
@@ -204,9 +204,8 @@ export function MaybeLaterScreen({ justAnswered }: { justAnswered: boolean }) {
         <h1
           style={{
             margin: "10px 0 0",
-            fontFamily: "var(--ln-serif)",
-            fontStyle: "italic",
-            fontWeight: 600,
+            fontFamily: "var(--ln-marker)",
+            fontWeight: 400,
             fontSize: "clamp(30px, 8.5vw, 38px)",
             color: COLORS.burgundyDeep,
           }}

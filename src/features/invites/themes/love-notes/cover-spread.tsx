@@ -10,7 +10,7 @@ import { COLORS } from "./palette";
  * Opens the physical Love Notes booklet with a bold Vogue/couple's magazine masthead,
  * framed hero cover photo, and a tactile corner invite to flip inside.
  */
-export function CoverSpread({ invite, onTurnNext }: { invite: PublicInvite; onTurnNext: () => void }) {
+export function CoverSpread({ invite }: { invite: PublicInvite }) {
   const heroPhoto = invite.imageUrl || invite.plan.photos[0]?.url || invite.plan.stops[0]?.photos[0]?.url || null;
 
   return (
@@ -64,13 +64,13 @@ export function CoverSpread({ invite, onTurnNext }: { invite: PublicInvite; onTu
         {/* Bold editorial masthead */}
         <h2
           style={{
-            margin: "6px 0 0",
+            margin: "8px 0 0",
             textAlign: "center",
-            fontFamily: "var(--ln-serif)",
+            fontFamily: "var(--ln-print)",
             fontWeight: 700,
-            fontSize: "clamp(46px, 13.5vw, 60px)",
+            fontSize: "clamp(42px, 12.5vw, 54px)",
             lineHeight: 0.94,
-            letterSpacing: "0.06em",
+            letterSpacing: "0.14em",
             color: COLORS.creamText,
             textTransform: "uppercase",
           }}
@@ -159,9 +159,9 @@ export function CoverSpread({ invite, onTurnNext }: { invite: PublicInvite; onTu
             <p
               style={{
                 margin: 0,
-                fontFamily: "var(--ln-script)",
-                fontSize: 24,
-                lineHeight: 1.12,
+                fontFamily: "var(--ln-marker)",
+                fontSize: 26,
+                lineHeight: 1.15,
                 color: COLORS.creamText,
                 textShadow: "0 2px 8px rgba(0,0,0,0.45)",
               }}
@@ -238,24 +238,16 @@ export function CoverSpread({ invite, onTurnNext }: { invite: PublicInvite; onTu
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onTurnNext}
+        <span
           style={{
-            background: "none",
-            border: "none",
-            borderBottom: "1px solid rgba(250, 244, 236, 0.65)",
-            padding: "4px 2px",
-            color: COLORS.creamText,
-            fontFamily: "var(--ln-serif)",
-            fontStyle: "italic",
-            fontSize: 17,
-            cursor: "pointer",
+            color: "rgba(250, 244, 236, 0.82)",
+            fontFamily: "var(--ln-pen)",
+            fontSize: 24,
             whiteSpace: "nowrap",
           }}
         >
-          flip open →
-        </button>
+          scroll down ↓
+        </span>
       </div>
     </article>
   );

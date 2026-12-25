@@ -202,11 +202,11 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
             <Rosebud width={48} />
             <p
               style={{
-                fontFamily: "var(--ln-script)",
-                fontSize: 19,
+                fontFamily: "var(--ln-pen)",
+                fontSize: 24,
                 color: COLORS.inkSoft,
                 marginTop: 8,
-                lineHeight: 1.25,
+                lineHeight: 1.15,
               }}
             >
               Roses are red, violets are blue…
@@ -222,8 +222,8 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
             />
             <h1
               style={{
-                fontFamily: "var(--ln-script)",
-                fontWeight: 600,
+                fontFamily: "var(--ln-marker)",
+                fontWeight: 400,
                 fontSize: "clamp(24px, 6.8vw, 31px)",
                 lineHeight: 1.18,
                 color: COLORS.burgundyDeep,
@@ -285,17 +285,15 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
             aria-hidden="true"
             style={{
               position: "absolute",
-              bottom: 18,
+              bottom: 16,
               left: 0,
               right: 0,
               zIndex: 4,
               textAlign: "center",
               pointerEvents: "none",
-              fontFamily: "var(--ln-serif)",
-              fontStyle: "italic",
-              fontWeight: 600,
-              fontSize: 15,
-              lineHeight: 1.15,
+              fontFamily: "var(--ln-pen)",
+              fontSize: 21,
+              lineHeight: 1.05,
               color: COLORS.burgundyBright,
               opacity: 0.88,
             }}
@@ -365,12 +363,11 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
               background: "none",
               border: "none",
               cursor: "pointer",
-              fontFamily: "var(--ln-serif)",
-              fontStyle: "italic",
-              fontSize: 20,
+              fontFamily: "var(--ln-pen)",
+              fontSize: 26,
               color: COLORS.burgundy,
               padding: "8px 16px",
-              letterSpacing: "0.02em",
+              letterSpacing: "0.01em",
             }}
           >
             tap the wax seal to open ✦

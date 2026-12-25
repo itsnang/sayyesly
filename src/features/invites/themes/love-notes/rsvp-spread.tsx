@@ -87,11 +87,11 @@ export function RsvpSpread({
           <p
             style={{
               margin: 0,
-              fontFamily: "var(--ln-script)",
-              fontSize: 30,
-              lineHeight: 0.96,
+              fontFamily: "var(--ln-marker)",
+              fontSize: 26,
+              lineHeight: 1.08,
               color: "#f5d7b8",
-              transform: "rotate(-3deg)",
+              transform: "rotate(-2.5deg)",
             }}
           >
             say yes
@@ -221,10 +221,10 @@ export function RsvpSpread({
               </button>
               <span
                 style={{
-                  fontFamily: "var(--ln-serif)",
-                  fontWeight: 700,
-                  fontSize: 18,
-                  letterSpacing: "0.1em",
+                  fontFamily: "var(--ln-print)",
+                  fontWeight: 600,
+                  fontSize: 13.5,
+                  letterSpacing: "0.14em",
                   textTransform: "uppercase",
                   color: COLORS.burgundyDeep,
                 }}
@@ -403,9 +403,8 @@ export function RsvpSpread({
             style={{
               margin: "12px 0 0",
               textAlign: "center",
-              fontFamily: "var(--ln-serif)",
-              fontStyle: "italic",
-              fontSize: 16.5,
+              fontFamily: "var(--ln-pen)",
+              fontSize: 23,
               color: "#931220",
             }}
           >
@@ -458,10 +457,10 @@ export function RsvpSpread({
             border: "1.5px solid #f5d7b8",
             background: selection.choice ? COLORS.cream : "rgba(248, 243, 235, 0.25)",
             color: selection.choice ? "#7d0e1b" : "rgba(250, 244, 236, 0.65)",
-            fontFamily: "var(--ln-serif)",
-            fontWeight: 700,
-            fontSize: 17,
-            letterSpacing: "0.03em",
+            fontFamily: "var(--ln-marker)",
+            fontWeight: 400,
+            fontSize: 20,
+            letterSpacing: "0.02em",
             cursor: selection.choice && !busy ? "pointer" : "not-allowed",
             boxShadow: selection.choice ? "0 10px 22px rgba(20, 2, 5, 0.35)" : "none",
           }}
@@ -479,9 +478,8 @@ export function RsvpSpread({
               background: "none",
               border: "none",
               color: "rgba(250, 244, 236, 0.78)",
-              fontFamily: "var(--ln-serif)",
-              fontStyle: "italic",
-              fontSize: 14.5,
+              fontFamily: "var(--ln-pen)",
+              fontSize: 22,
               cursor: busy ? "not-allowed" : "pointer",
               textDecoration: "underline",
               textUnderlineOffset: 4,
@@ -492,8 +490,8 @@ export function RsvpSpread({
           <span
             aria-hidden="true"
             style={{
-              fontFamily: "var(--ln-script)",
-              fontSize: 21,
+              fontFamily: "var(--ln-pen)",
+              fontSize: 26,
               color: "#f5d7b8",
               transform: "rotate(-4deg)",
             }}

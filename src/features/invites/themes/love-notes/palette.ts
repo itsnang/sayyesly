@@ -42,9 +42,14 @@ export const CSS_VARIABLES: Record<string, string> = {
   "--ln-blush-text": COLORS.blushText,
   "--ln-cream-text": COLORS.creamText,
   "--ln-border": COLORS.border,
-  "--ln-serif": 'var(--ln-font-serif), var(--font-fraunces), Georgia, "Times New Roman", var(--font-khmer), serif',
-  "--ln-script": 'var(--ln-font-script), var(--font-caveat), var(--font-khmer), cursive',
-  "--ln-hand": 'var(--font-caveat), var(--font-architects-daughter), var(--font-khmer), cursive',
-  "--ln-mono": 'var(--font-courier-prime), ui-monospace, SFMono-Regular, Menlo, monospace',
-  "--ln-sans": 'var(--font-instrument-sans), var(--font-khmer), ui-sans-serif, system-ui, sans-serif',
+  // Envelope-inspired handmade font trio: Mansalva (marker), Nanum Pen Script (pen), Geist (print)
+  "--ln-marker": 'var(--ln-font-marker), var(--font-khmer), cursive',
+  "--ln-pen": 'var(--ln-font-pen), var(--font-khmer), cursive',
+  "--ln-print": 'var(--ln-font-print), var(--font-khmer), ui-sans-serif, system-ui, sans-serif',
+  // Backwards-compatible aliases mapped cleanly onto the 3 Envelope-inspired fonts
+  "--ln-serif": 'var(--ln-font-marker), var(--font-khmer), cursive',
+  "--ln-script": 'var(--ln-font-pen), var(--font-khmer), cursive',
+  "--ln-hand": 'var(--ln-font-marker), var(--font-khmer), cursive',
+  "--ln-mono": 'var(--ln-font-print), var(--font-khmer), ui-sans-serif, system-ui, sans-serif',
+  "--ln-sans": 'var(--ln-font-print), var(--font-khmer), ui-sans-serif, system-ui, sans-serif',
 };

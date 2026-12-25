@@ -1,16 +1,21 @@
-import { Cormorant_Garamond, Dancing_Script } from "next/font/google";
+import { Geist, Mansalva, Nanum_Pen_Script } from "next/font/google";
 
-// Editorial serif for "THIS REMINDS ME OF", "Secret Admirer Society", and keepsake headings.
-export const serifFont = Cormorant_Garamond({
-  variable: "--ln-font-serif",
+// Inspired by Envelope: handmade marker for headlines, casual pen for notes & captions,
+// and crisp Geist for small printed labels — no generic AI calligraphy fonts.
+export const markerFont = Mansalva({
+  variable: "--ln-font-marker",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
+  weight: "400",
 });
 
-// Romantic calligraphy for the envelope card, wax-seal script, and "You" accents.
-export const scriptFont = Dancing_Script({
-  variable: "--ln-font-script",
+export const penFont = Nanum_Pen_Script({
+  variable: "--ln-font-pen",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: "400",
+});
+
+export const printFont = Geist({
+  variable: "--ln-font-print",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });

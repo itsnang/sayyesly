@@ -69,9 +69,10 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
         <div style={{ textAlign: "center" }}>
           <span
             style={{
-              fontFamily: "var(--ln-serif)",
-              fontSize: "clamp(15px, 4.2vw, 18px)",
-              letterSpacing: "0.15em",
+              fontFamily: "var(--ln-print)",
+              fontWeight: 500,
+              fontSize: 12,
+              letterSpacing: "0.2em",
               textTransform: "uppercase",
               color: COLORS.creamText,
             }}
@@ -80,13 +81,13 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
           </span>
           <span
             style={{
-              fontFamily: "var(--ln-script)",
-              fontSize: "clamp(34px, 9.5vw, 44px)",
-              lineHeight: 0.85,
+              fontFamily: "var(--ln-marker)",
+              fontSize: "clamp(30px, 8.5vw, 38px)",
+              lineHeight: 0.95,
               color: "#f5d7b8",
             }}
           >
-            You
+            you
           </span>
         </div>
 
@@ -116,10 +117,9 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
               <p
                 style={{
                   margin: "4px 0 0",
-                  fontFamily: "var(--ln-serif)",
-                  fontStyle: "italic",
-                  fontSize: 19,
-                  lineHeight: 1.2,
+                  fontFamily: "var(--ln-pen)",
+                  fontSize: 25,
+                  lineHeight: 1.15,
                   color: COLORS.creamText,
                 }}
               >
@@ -148,9 +148,8 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
             style={{
               margin: "12px 0 0",
               textAlign: "center",
-              fontFamily: "var(--ln-serif)",
-              fontStyle: "italic",
-              fontSize: 16,
+              fontFamily: "var(--ln-pen)",
+              fontSize: 22,
               color: COLORS.blushText,
             }}
           >
@@ -291,7 +290,7 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
               )}
 
               {plan.activity && plan.place && (
-                <p style={{ margin: "5px 0 0", fontFamily: "var(--ln-serif)", fontStyle: "italic", fontSize: 17, color: COLORS.burgundyBright }}>
+                <p style={{ margin: "5px 0 0", fontFamily: "var(--ln-pen)", fontSize: 23, color: COLORS.burgundyBright }}>
                   {plan.place}
                 </p>
               )}
@@ -382,7 +381,7 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
         ) : (
           <div style={{ textAlign: "center", padding: "24px 8px" }}>
             <SketchHeart size={24} style={{ margin: "0 auto 10px" }} />
-            <p style={{ fontFamily: "var(--ln-serif)", fontStyle: "italic", fontSize: 22, color: COLORS.burgundyDeep, margin: 0 }}>
+            <p style={{ fontFamily: "var(--ln-pen)", fontSize: 26, color: COLORS.burgundyDeep, margin: 0 }}>
               Just you, me, and nowhere else to be.
             </p>
           </div>

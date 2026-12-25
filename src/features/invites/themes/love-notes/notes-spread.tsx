@@ -174,15 +174,15 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
             [LOVE NOTES]
           </h2>
 
-          {/* Creator's note — shown cleanly once */}
+          {/* Creator's note — Envelope-style pen script */}
           <p
             style={{
               margin: "12px auto 0",
-              maxWidth: 296,
+              maxWidth: 310,
               textAlign: "center",
-              fontFamily: "var(--ln-sans)",
-              fontSize: 13.5,
-              lineHeight: 1.56,
+              fontFamily: "var(--ln-pen)",
+              fontSize: 23,
+              lineHeight: 1.24,
               color: COLORS.ink,
               whiteSpace: "pre-line",
             }}
@@ -255,7 +255,7 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
                     ) : frame.symbol === "heart" ? (
                       <SketchHeart size={18} color={i % 2 === 0 ? COLORS.blushText : COLORS.burgundyBright} />
                     ) : (
-                      <span style={{ fontFamily: "var(--ln-serif)", fontStyle: "italic", fontSize: 16 }}>♥</span>
+                      <span style={{ fontFamily: "var(--ln-pen)", fontSize: 20 }}>♥</span>
                     )}
                     <span style={{ fontFamily: "var(--ln-mono)", fontSize: 8.5, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                       {frame.label}
@@ -332,16 +332,15 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
             <div style={{ textAlign: "right" }}>
               <p
                 style={{
-                  fontFamily: "var(--ln-serif)",
-                  fontStyle: "italic",
-                  fontSize: 14.5,
-                  lineHeight: 1.38,
+                  fontFamily: "var(--ln-pen)",
+                  fontSize: 22,
+                  lineHeight: 1.18,
                   color: COLORS.inkSoft,
                   margin: 0,
                   transform: "rotate(1.4deg)",
                 }}
               >
-                p.s. turn the page — I picked a song &amp; a plan for us.
+                p.s. keep scrolling — I picked a song &amp; a plan for us.
               </p>
               <SketchHeart size={24} rotate={-10} style={{ margin: "8px 0 0 auto" }} />
             </div>
