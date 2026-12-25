@@ -1,9 +1,9 @@
 import { FaqMotion } from "./closing-motion";
 
-const QUESTIONS = [
+export const FAQ_QUESTIONS = [
   {
     q: "Can they say no?",
-    a: "In Kitten Soft, yes: \"maybe another time\" is always there, and you get a kind message either way. Envelope is a letter they answer by picking a time, so it has no way to decline.",
+    a: "In Kitten Soft and Christmas Cat, yes: \"maybe another time\" is always there, and you get a kind message either way. Envelope is a letter they answer by picking a time, so it has no way to decline.",
   },
   {
     q: "Do they need an account or the app?",
@@ -59,7 +59,7 @@ export function Faq() {
       </h2>
       <FaqMotion>
       <div className="mt-10 border-t-[1.5px] border-ink">
-        {QUESTIONS.map(({ q, a }) => (
+        {FAQ_QUESTIONS.map(({ q, a }) => (
           <details key={q} className="group border-b border-ink/15">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[16.5px] text-ink [&::-webkit-details-marker]:hidden">
               {q}

@@ -13,22 +13,21 @@ import { SiteNav } from "./site-nav";
 import { Story } from "./story";
 import { StudioShowcase } from "./studio-showcase";
 import { ThemesBoard } from "./themes-board";
-import type { ThemePrice } from "@/lib/format";
+import type { LandingThemePrices } from "../server/theme-prices";
 
 const CLOSING = "Go on. Ask them.";
 
-/** `envelopePrice` is undefined while Envelope isn't on sale; the page then leaves it out. */
-export function LandingPage({ envelopePrice }: { envelopePrice: ThemePrice | undefined }) {
+export function LandingPage({ prices }: { prices: LandingThemePrices }) {
   return (
     <div className="studio w-full overflow-x-clip">
       <SiteNav />
       <main>
-        <Hero />
+        <Hero prices={prices} />
         <Scrapbook />
         <HowItGoes />
-        <StudioShowcase envelopePrice={envelopePrice} />
-        <ThemesBoard envelopePrice={envelopePrice} />
-        <Pricing envelopePrice={envelopePrice} />
+        <StudioShowcase prices={prices} />
+        <ThemesBoard prices={prices} />
+        <Pricing prices={prices} />
         <Story />
         <Faq />
 

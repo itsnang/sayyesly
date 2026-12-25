@@ -20,12 +20,20 @@ export const metadata: Metadata = {
 };
 
 // A public example invite: the Theme's own example (the same one the studio
-// preview shows) with a plan. Answers stay in the browser: nothing is saved or sent.
+// preview shows) with a plan and a chill embeddable demo song. Answers stay in
+// the browser: nothing is saved or sent.
+const DEMO_SONG = {
+  songUrl: "https://www.youtube.com/watch?v=lTRiuFIWV54",
+  songStart: 42,
+  songLength: 30,
+} as const;
+
 const DEMO_OVERRIDES = {
   recipientName: "you",
   // No real place: the demo shouldn't look like it's promoting a venue. The
   // Theme's example picture and plan photos are drawings, so they stay.
   planActivity: "dinner, then a walk",
+  ...DEMO_SONG,
 };
 
 export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
@@ -33,12 +41,12 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
   const theme = getTheme(typeof requested === "string" && hasTheme(requested) ? requested : DEFAULT_THEME_ID);
   if (!theme) notFound();
   // A Theme with several Stops shows its own example Stops; a plain activity would stand in for them instead.
-  const overrides = theme.content.stops ? { recipientName: DEMO_OVERRIDES.recipientName } : DEMO_OVERRIDES;
+  const overrides = theme.content.stops ? { recipientName: DEMO_OVERRIDES.recipientName, ...DEMO_SONG } : DEMO_OVERRIDES;
   const { values } = withExample(blankInviteForm(theme.id, overrides), theme.content);
   return (
     <>
-      <ThemePreview fixedValues={values} />
-      <TrackOnMount event="demo_opened" props={{ theme: theme.id }} />
+      <ThemePreview key={theme.id} fixedValues={values} demoMode />
+      <TrackOnMount key={theme.id} event="demo_opened" props={{ theme: theme.id }} />
     </>
   );
 }

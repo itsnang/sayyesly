@@ -4,9 +4,9 @@ import { trackClick } from "@/lib/analytics/track";
 import { InkButton } from "@/components/shared/studio";
 import { StudioMock } from "./studio-mock";
 import { StudioMotion } from "./studio-motion";
-import type { ThemePrice } from "@/lib/format";
+import type { LandingThemePrices } from "../server/theme-prices";
 
-export function StudioShowcase({ envelopePrice }: { envelopePrice: ThemePrice | undefined }) {
+export function StudioShowcase({ prices }: { prices: LandingThemePrices }) {
   return (
     <section id="studio" aria-labelledby="studio-title" className="relative mx-auto mt-28 max-w-6xl scroll-mt-24 px-5 sm:mt-36 sm:px-8">
       <div className="text-center">
@@ -20,7 +20,7 @@ export function StudioShowcase({ envelopePrice }: { envelopePrice: ThemePrice | 
 
       <StudioMotion>
       <div className="relative mx-auto mt-14 max-w-[860px]">
-        <StudioMock envelopePrice={envelopePrice} />
+        <StudioMock prices={prices} />
 
         {/* Typewriter notes pointing into the studio, like the scrapbook's */}
         <div aria-hidden="true" className="pointer-events-none max-xl:hidden">

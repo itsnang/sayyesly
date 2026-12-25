@@ -56,9 +56,7 @@ export function HeroMotion({ children }: { children: ReactNode }) {
           .set([...doodles, ...q("[data-hero-envelope]")], { autoAlpha: 1 }, 0)
           .to(strokes, { strokeDashoffset: 0, duration: 0.9, ease: "power2.inOut", stagger: { each: 0.05, from: "random" } }, 0)
           .to(filled, { fillOpacity: 1, duration: 0.45, stagger: 0.05 }, 0.55)
-          .fromTo(q("[data-hero-line]"), { y: 28, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, stagger: 0.14 }, 0.1)
-          .fromTo(q("[data-hero-cta]"), { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6 }, 0.5)
-          .from(envelope, { x: "+=140", rotation: "+=28", duration: 0.8, ease: "back.out(1.7)" }, 0.65)
+          .from(envelope, { x: "+=140", rotation: "+=28", duration: 0.8, ease: "back.out(1.7)" }, 0.45)
           .to(envelope, { rotation: envelopeTilt - 7, duration: 0.1, yoyo: true, repeat: 3, ease: "sine.inOut" });
 
         // After the intro: a gentle float on every doodle, and on a mouse they drift away from the cursor.
