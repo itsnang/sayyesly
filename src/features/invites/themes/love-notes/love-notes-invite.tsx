@@ -8,7 +8,6 @@ import { GRAIN } from "../shared/paper";
 import { usePlanSelection } from "../shared/use-plan-selection";
 import type { InviteThemeProps } from "../types";
 import { MaybeLaterScreen, YesScreen } from "./answered-screens";
-import { CoverSpread } from "./cover-spread";
 import { EnvelopeOpener } from "./envelope-opener";
 import { markerFont, penFont, printFont } from "./fonts";
 import { NotesSpread } from "./notes-spread";
@@ -17,10 +16,9 @@ import { PlanSpread } from "./plan-spread";
 import { RsvpSpread } from "./rsvp-spread";
 
 /**
- * Love Notes: a rose-velvet wax-seal envelope that opens into one continuous
- * vertical-scroll Valentine's magazine (OUR LOVE cover, [LOVE NOTES] scrapbook
- * photo-booth sheet, spinning-vinyl Song & Plan spread, and crimson heart-circled
- * calendar RSVP), using Envelope's handmade Mansalva + Nanum Pen Script + Geist fonts.
+ * Love Notes: a blush-velvet wax-seal envelope opening onto a single airy
+ * vertical-scroll Valentine's sheet (photo-booth strip, burgundy vinyl song
+ * ribbon, postage-stamp Plan, and heart-circled calendar RSVP).
  */
 export function LoveNotesInvite(props: InviteThemeProps) {
   const { invite } = props;
@@ -28,7 +26,7 @@ export function LoveNotesInvite(props: InviteThemeProps) {
   const selection = usePlanSelection(invite);
 
   const [sealBroken, setSealBroken] = useState(false);
-  const [inBooklet, setInBooklet] = useState(false);
+  const [opened, setOpened] = useState(false);
   const [note, setNote] = useState("");
   const [justAnswered, setJustAnswered] = useState(false);
 
@@ -36,52 +34,32 @@ export function LoveNotesInvite(props: InviteThemeProps) {
 
   let screen;
   if (answering.answer?.answer === AnswerKind.Yes) {
-    screen = (
-      <YesScreen
-        answer={answering.answer}
-        plan={invite.plan}
-        timezone={invite.timezone}
-        justAnswered={justAnswered}
-      />
-    );
+    screen = <YesScreen answer={answering.answer} plan={invite.plan} timezone={invite.timezone} justAnswered={justAnswered} />;
   } else if (answering.answer?.answer === AnswerKind.MaybeLater) {
     screen = <MaybeLaterScreen justAnswered={justAnswered} />;
-  } else if (!inBooklet) {
+  } else if (!opened) {
     screen = (
       <EnvelopeOpener
         invite={invite}
         onBreakSeal={() => setSealBroken(true)}
         onEnterZine={() => {
           setSealBroken(true);
-          setInBooklet(true);
+          setOpened(true);
           if (typeof window !== "undefined") window.scrollTo(0, 0);
         }}
       />
     );
   } else {
     screen = (
-      <div
-        style={{
-          minHeight: "100svh",
-          width: "100%",
-          backgroundColor: "#26070c",
-          backgroundImage: `${GRAIN}, radial-gradient(circle at 50% 8%, #4d1019 0%, #24060b 65%)`,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          padding: "24px 16px 64px",
-        }}
-      >
+      <div style={{ minHeight: "100svh", width: "100%", backgroundColor: COLORS.paper, backgroundImage: GRAIN }}>
         <div
           className="ln-rise"
           style={{
-            width: "min(440px, 100%)",
-            display: "flex",
-            flexDirection: "column",
-            gap: 28,
+            maxWidth: 520,
+            margin: "0 auto",
+            padding: "26px 22px 84px",
           }}
         >
-          <CoverSpread invite={invite} />
           <NotesSpread invite={invite} />
           <PlanSpread invite={invite} />
           <RsvpSpread
@@ -105,26 +83,6 @@ export function LoveNotesInvite(props: InviteThemeProps) {
               }
             }}
           />
-
-          <div style={{ textAlign: "center", paddingTop: 4 }}>
-            <button
-              type="button"
-              onClick={() => {
-                setInBooklet(false);
-                if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-              style={{
-                background: "none",
-                border: "none",
-                color: "rgba(250, 244, 236, 0.72)",
-                fontFamily: "var(--ln-pen)",
-                fontSize: 23,
-                cursor: "pointer",
-              }}
-            >
-              ← back to the envelope
-            </button>
-          </div>
         </div>
       </div>
     );
@@ -145,25 +103,13 @@ export function LoveNotesInvite(props: InviteThemeProps) {
       {screen}
       {song && <BackgroundSong song={song} playing={sealBroken} />}
       <style>{`
-        @keyframes ln-rise {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: none; }
-        }
-        @keyframes ln-seal-pulse {
-          0%, 100% { transform: translate(-50%, -50%) scale(1); }
-          50% { transform: translate(-50%, -50%) scale(1.055); }
-        }
-        @keyframes ln-heart-draw {
-          from { stroke-dasharray: 140; stroke-dashoffset: 140; }
-          to { stroke-dasharray: 140; stroke-dashoffset: 0; }
-        }
-        @keyframes ln-vinyl-spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        .ln-rise { animation: ln-rise 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        @keyframes ln-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        @keyframes ln-seal-pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.05); } }
+        @keyframes ln-heart-draw { from { stroke-dasharray: 140; stroke-dashoffset: 140; } to { stroke-dasharray: 140; stroke-dashoffset: 0; } }
+        @keyframes ln-vinyl-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .ln-rise { animation: ln-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
         .ln-seal-pulse { animation: ln-seal-pulse 2.6s ease-in-out infinite; }
-        .ln-heart-draw { animation: ln-heart-draw 0.42s ease-out both; }
+        .ln-heart-draw { animation: ln-heart-draw 0.4s ease-out both; }
         .ln-vinyl-spin { animation: ln-vinyl-spin 11s linear infinite; }
         @media (prefers-reduced-motion: reduce) {
           .ln-rise, .ln-seal-pulse, .ln-heart-draw, .ln-vinyl-spin { animation: none !important; }

@@ -93,19 +93,19 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
       {demoMode && (
         <div
           aria-label="Demo controls"
-          className="pointer-events-none fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-[640px] flex-col items-center gap-2 font-sans"
+          className="pointer-events-none fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-[580px] flex-col items-center gap-2 font-sans"
         >
           {answered !== null && (
-            <div className="pointer-events-auto w-full max-w-[420px] rounded-[16px] border border-white/15 bg-[#1e1719]/92 px-4 py-3.5 text-[#fbf6ef] shadow-[0_14px_34px_rgba(0,0,0,0.34)] backdrop-blur-md">
-              <p className="text-[14px] font-semibold tracking-[-0.01em]">Ready to send yours?</p>
-              <p className="mt-0.5 text-[12.5px] leading-snug text-[#fbf6ef]/75">
-                Pick a Theme, add your plan &amp; song, and get their answer on Telegram.
+            <div className="pointer-events-auto w-full max-w-[400px] rounded-[12px] border border-hairline bg-card/95 px-4 py-3 text-ink shadow-[0_14px_30px_-14px_rgba(60,30,20,0.38)] backdrop-blur-md">
+              <p className="text-[14px] font-semibold tracking-[-0.01em]">Send yours?</p>
+              <p className="mt-0.5 text-[12.5px] leading-snug text-muted">
+                Write your question and plan, then get their answer on Telegram.
               </p>
               <div className="mt-3 flex items-center gap-2">
                 <Link
                   href={makeYoursHref}
                   onClick={() => track("demo_cta_clicked", { theme: invite.themeId })}
-                  className="inline-flex min-h-9 flex-1 items-center justify-center rounded-full bg-rose px-4 py-1.5 text-[13px] font-semibold text-white transition hover:bg-rose-deep"
+                  className="inline-flex min-h-9 flex-1 items-center justify-center rounded-[6px] border-[1.5px] border-ink bg-ink px-4 py-1.5 text-[13px] font-medium text-canvas transition hover:opacity-90"
                 >
                   Make yours →
                 </Link>
@@ -115,15 +115,15 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
                     setAnswered(null);
                     setReplayKey((k) => k + 1);
                   }}
-                  className="inline-flex min-h-9 items-center justify-center rounded-full border border-white/20 px-3.5 py-1.5 text-[12.5px] font-medium text-[#fbf6ef] transition hover:bg-white/10"
+                  className="inline-flex min-h-9 items-center justify-center rounded-[6px] border border-hairline px-3.5 py-1.5 text-[12.5px] font-medium text-ink transition hover:bg-surface"
                 >
-                  Replay demo
+                  Replay
                 </button>
               </div>
             </div>
           )}
 
-          <div className="pointer-events-auto flex w-full items-center gap-1.5 rounded-full border border-white/15 bg-[#1e1719]/88 p-1.5 text-[#fbf6ef] shadow-[0_10px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
+          <div className="pointer-events-auto flex w-full items-center gap-1.5 rounded-[10px] border border-hairline bg-card/92 p-1.5 text-ink shadow-[0_10px_24px_-12px_rgba(60,30,20,0.32)] backdrop-blur-md">
             <nav aria-label="Switch demo Theme" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto no-scrollbar">
               {DEMO_THEMES.map(({ id, label }) => {
                 const active = invite.themeId === id;
@@ -134,8 +134,8 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
                     aria-current={active ? "page" : undefined}
                     className={
                       active
-                        ? "shrink-0 rounded-full bg-[#fbf6ef] px-3 py-1.5 text-[12px] font-semibold text-[#231b17] transition"
-                        : "shrink-0 rounded-full px-2.5 py-1.5 text-[12px] font-medium text-[#fbf6ef]/80 transition hover:bg-white/10 hover:text-[#fbf6ef]"
+                        ? "shrink-0 rounded-[6px] bg-ink px-2.5 py-1.5 text-[12px] font-medium text-canvas transition"
+                        : "shrink-0 rounded-[6px] px-2.5 py-1.5 text-[12px] font-medium text-muted transition hover:bg-surface hover:text-ink"
                     }
                   >
                     {label}
@@ -146,7 +146,7 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
             <Link
               href={makeYoursHref}
               onClick={() => track("demo_cta_clicked", { theme: invite.themeId })}
-              className="shrink-0 rounded-full bg-rose px-3.5 py-1.5 text-[12px] font-semibold whitespace-nowrap text-white transition hover:bg-rose-deep"
+              className="shrink-0 rounded-[6px] border border-ink px-3 py-1.5 text-[12px] font-medium whitespace-nowrap text-ink transition hover:bg-ink hover:text-canvas"
             >
               Make yours →
             </Link>

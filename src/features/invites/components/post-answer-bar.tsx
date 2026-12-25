@@ -94,14 +94,14 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
       >
         <div
           style={{
-            background: "rgba(30, 23, 25, 0.9)",
-            backdropFilter: "blur(14px)",
-            WebkitBackdropFilter: "blur(14px)",
-            color: "#fbf6ef",
-            borderRadius: isYes ? 20 : 999,
-            border: "1px solid rgba(255, 255, 255, 0.14)",
-            boxShadow: "0 12px 32px rgba(0, 0, 0, 0.24)",
-            padding: isYes ? "10px 12px 9px" : "9px 16px",
+            background: "rgba(251, 246, 239, 0.94)",
+            backdropFilter: "blur(10px)",
+            WebkitBackdropFilter: "blur(10px)",
+            color: "#231b17",
+            borderRadius: isYes ? 12 : 999,
+            border: "1px solid rgba(35, 27, 23, 0.14)",
+            boxShadow: "0 12px 28px -12px rgba(60, 30, 20, 0.34)",
+            padding: isYes ? "10px 12px 9px" : "8px 16px",
           }}
         >
           {isYes && (
@@ -115,24 +115,22 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                     onClick={() => setCalendarOpen((open) => !open)}
                     style={{
                       width: "100%",
-                      minHeight: 40,
+                      minHeight: 38,
                       padding: "8px 10px",
-                      borderRadius: 12,
-                      border: "1px solid rgba(255, 255, 255, 0.18)",
-                      background: "rgba(255, 255, 255, 0.1)",
-                      color: "#fbf6ef",
+                      borderRadius: 7,
+                      border: "1px solid rgba(35, 27, 23, 0.18)",
+                      background: "#ffffff",
+                      color: "#231b17",
                       fontSize: 13,
-                      fontWeight: 600,
+                      fontWeight: 500,
                       cursor: "pointer",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      gap: 6,
                       whiteSpace: "nowrap",
                     }}
                   >
-                    <span aria-hidden="true">📅</span>
-                    <span>Add to Calendar</span>
+                    Add to calendar
                   </button>
 
                   {calendarOpen && (
@@ -142,12 +140,12 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                         position: "absolute",
                         left: 0,
                         bottom: "calc(100% + 8px)",
-                        minWidth: 210,
-                        background: "#231b1d",
-                        border: "1px solid rgba(255, 255, 255, 0.16)",
-                        borderRadius: 14,
-                        boxShadow: "0 14px 32px rgba(0, 0, 0, 0.34)",
-                        padding: 6,
+                        minWidth: 204,
+                        background: "#fbf6ef",
+                        border: "1px solid rgba(35, 27, 23, 0.16)",
+                        borderRadius: 10,
+                        boxShadow: "0 14px 30px -10px rgba(60, 30, 20, 0.3)",
+                        padding: 5,
                         display: "flex",
                         flexDirection: "column",
                         gap: 2,
@@ -167,16 +165,16 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "space-between",
-                            padding: "10px 12px",
-                            borderRadius: 9,
-                            color: "#fbf6ef",
+                            padding: "9px 11px",
+                            borderRadius: 7,
+                            color: "#231b17",
                             textDecoration: "none",
                             fontSize: 13,
                             fontWeight: 500,
                           }}
                         >
                           <span>Google Calendar</span>
-                          <span aria-hidden="true" style={{ opacity: 0.65 }}>↗</span>
+                          <span aria-hidden="true" style={{ opacity: 0.55 }}>↗</span>
                         </a>
                       )}
                       {icsHref && (
@@ -192,16 +190,16 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                             display: "flex",
                             alignItems: "center",
                             justifyContent: "space-between",
-                            padding: "10px 12px",
-                            borderRadius: 9,
-                            color: "#fbf6ef",
+                            padding: "9px 11px",
+                            borderRadius: 7,
+                            color: "#231b17",
                             textDecoration: "none",
                             fontSize: 13,
                             fontWeight: 500,
                           }}
                         >
                           <span>Apple / Outlook (.ics)</span>
-                          <span aria-hidden="true" style={{ opacity: 0.65 }}>↓</span>
+                          <span aria-hidden="true" style={{ opacity: 0.55 }}>↓</span>
                         </a>
                       )}
                     </div>
@@ -215,33 +213,29 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                 disabled={cardState === CardState.Saving}
                 style={{
                   flex: 1,
-                  minHeight: 40,
+                  minHeight: 38,
                   padding: "8px 10px",
-                  borderRadius: 12,
-                  border: "none",
-                  background: "#fbf6ef",
-                  color: "#231b17",
+                  borderRadius: 7,
+                  border: "1px solid #231b17",
+                  background: "#231b17",
+                  color: "#fbf6ef",
                   fontSize: 13,
-                  fontWeight: 600,
+                  fontWeight: 500,
                   cursor: cardState === CardState.Saving ? "wait" : "pointer",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  gap: 6,
                   whiteSpace: "nowrap",
-                  opacity: cardState === CardState.Saving ? 0.75 : 1,
+                  opacity: cardState === CardState.Saving ? 0.7 : 1,
                 }}
               >
-                <span aria-hidden="true">✦</span>
-                <span>
-                  {cardState === CardState.Saving
-                    ? "Creating…"
-                    : cardState === CardState.Saved
-                      ? "Story Card saved ✓"
-                      : cardState === CardState.Error
-                        ? "Try again"
-                        : "Save Story Card"}
-                </span>
+                {cardState === CardState.Saving
+                  ? "Saving…"
+                  : cardState === CardState.Saved
+                    ? "Saved"
+                    : cardState === CardState.Error
+                      ? "Try again"
+                      : "Save card"}
               </button>
             </div>
           )}
@@ -253,12 +247,11 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
               style={{
                 display: "inline-block",
                 fontSize: 12,
-                color: "rgba(251, 246, 239, 0.78)",
+                color: "#6b5d57",
                 textDecoration: "none",
-                letterSpacing: "0.01em",
               }}
             >
-              made with <strong style={{ color: "#fbf6ef", fontWeight: 600 }}>sayyesly</strong> · send one back →
+              made with <strong style={{ color: "#231b17", fontWeight: 600 }}>sayyesly</strong> · send one →
             </Link>
           </div>
         </div>

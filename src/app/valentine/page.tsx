@@ -226,19 +226,17 @@ export default async function ValentinePage() {
 
           <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pt-12 pb-16 sm:px-8 sm:pt-16 sm:pb-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
             <div className="text-center lg:text-left">
-              <p className="inline-flex items-center gap-2 rounded-full border border-[#6e1d2b]/20 bg-[#fae8eb]/90 px-3.5 py-1 font-mono text-[11.5px] tracking-[0.08em] text-[#6e1d2b] uppercase">
-                <Heart className="size-3.5 text-[#6e1d2b]" strokeWidth={2.5} />
-                Valentine&apos;s Day · Love Notes {isOnSale(loveNotesPrice) ? `${percentOff(loveNotesPrice)}% off` : "is here"}
+              <p className="font-mono text-[11.5px] tracking-[0.14em] text-[#6e1d2b] uppercase">
+                February 14 {isOnSale(loveNotesPrice) ? `· Love Notes ${percentOff(loveNotesPrice)}% off` : ""}
               </p>
 
-              <h1 className="mt-5 font-display text-[clamp(34px,5vw,56px)] leading-[1.08] tracking-[-0.015em] text-balance text-ink">
+              <h1 className="mt-4 font-display text-[clamp(34px,5vw,54px)] leading-[1.08] tracking-[-0.015em] text-balance text-ink">
                 Ask them to be your{" "}
-                <em className="pr-1.5 font-serif text-[#6e1d2b] italic">Valentine</em> with a link they&apos;ll actually keep.
+                <em className="pr-1.5 font-serif text-[#6e1d2b] italic">Valentine</em> with one link.
               </h1>
 
-              <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-pretty text-muted sm:text-[17px] lg:mx-0">
-                Skip the plain text. Send a wax-sealed Love Notes letter with your question, the dinner plan, and your song.
-                They tap yes right in their browser — and their answer lands in your Telegram.
+              <p className="mx-auto mt-4 max-w-lg text-[16px] leading-relaxed text-pretty text-muted sm:text-[17px] lg:mx-0">
+                A wax-sealed letter with your question, the plan, and a song. They answer in the browser, and it lands in your Telegram.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
