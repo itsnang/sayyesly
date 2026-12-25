@@ -46,8 +46,8 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
   const { values } = withExample(blankInviteForm(theme.id, overrides), theme.content);
   return (
     <>
-      <ThemePreview key={theme.id} fixedValues={values} demoMode />
-      <TrackOnMount key={theme.id} event="demo_opened" props={{ theme: theme.id }} />
+      <ThemePreview key={`preview-${theme.id}`} fixedValues={values} demoMode />
+      <TrackOnMount key={`track-${theme.id}`} event="demo_opened" props={{ theme: theme.id }} />
     </>
   );
 }

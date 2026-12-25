@@ -233,7 +233,7 @@ export default async function ValentinePage() {
 
               <h1 className="mt-5 font-display text-[clamp(34px,5vw,56px)] leading-[1.08] tracking-[-0.015em] text-balance text-ink">
                 Ask them to be your{" "}
-                <em className="font-serif text-[#6e1d2b] italic">Valentine</em> with a link they&apos;ll actually keep.
+                <em className="pr-1.5 font-serif text-[#6e1d2b] italic">Valentine</em> with a link they&apos;ll actually keep.
               </h1>
 
               <p className="mx-auto mt-4 max-w-xl text-[16px] leading-relaxed text-pretty text-muted sm:text-[17px] lg:mx-0">
