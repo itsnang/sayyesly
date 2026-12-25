@@ -87,26 +87,30 @@ describe("buildInviteMetadata", () => {
     expect(JSON.stringify(meta)).not.toContain("saturday thrift");
   });
 
-  test("christmas-chat uses a festive spoiler-free teaser", () => {
+  test("christmas-cat shows the plain question title with a festive description and siteName", () => {
     const meta = buildInviteMetadata({
       invite: {
-        themeId: "christmas-chat",
+        themeId: "christmas-cat",
         question: parseQuestion("hot cocoa at *midnight*?"),
       },
       path: "/invite/xmas1",
       siteName: "sayyesly",
     });
 
-    expect(meta.title).toEqual({ absolute: "A Christmas message for you" });
-    expect(meta.description).toBe("Someone sent you a festive invite — tap to read the chat.");
+    expect(meta.title).toEqual({ absolute: "hot cocoa at midnight?" });
+    expect(meta.description).toBe("someone has a festive question for you 🎄");
     expect(meta.openGraph).toEqual({
       type: "website",
       siteName: "sayyesly",
       url: "/invite/xmas1",
-      title: "A Christmas message for you",
-      description: "Someone sent you a festive invite — tap to read the chat.",
+      title: "hot cocoa at midnight?",
+      description: "someone has a festive question for you 🎄",
     });
-    expect(JSON.stringify(meta)).not.toContain("hot cocoa");
+    expect(meta.twitter).toEqual({
+      card: "summary_large_image",
+      title: "hot cocoa at midnight?",
+      description: "someone has a festive question for you 🎄",
+    });
   });
 
   test("kitten-night keeps the question title and falls back if the question is blank", () => {
@@ -126,7 +130,7 @@ describe("buildInviteMetadata", () => {
   });
 
   test("never leaks recipientName across any Theme even when a full Invite object is passed", () => {
-    for (const themeId of ["kitten-soft", "kitten-night", "envelope", "binder", "christmas-chat"]) {
+    for (const themeId of ["kitten-soft", "kitten-night", "envelope", "binder", "christmas-cat"]) {
       const inviteWithName = {
         themeId,
         recipientName: "Sreyneang",

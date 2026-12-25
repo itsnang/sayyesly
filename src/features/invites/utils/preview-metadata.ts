@@ -22,10 +22,11 @@ const THEME_TEASERS: Record<string, TeaserCopy> = {
     title: "Chapters planned for you",
     description: "Someone put together a little notebook plan for you — flip inside.",
   },
-  "christmas-chat": {
-    title: "A Christmas message for you",
-    description: "Someone sent you a festive invite — tap to read the chat.",
-  },
+};
+
+// Question-first Themes that keep the question title with a Theme-matched description.
+const THEME_DESCRIPTIONS: Record<string, string> = {
+  "christmas-cat": "someone has a festive question for you 🎄",
 };
 
 export type PreviewInviteInput = {
@@ -47,9 +48,10 @@ export type BuildInviteMetadataInput = {
 export function buildInviteMetadata({ invite, path, siteName }: BuildInviteMetadataInput): Metadata {
   if (!invite) return { title: "invite not found", robots: { index: false, follow: false } };
 
-  const teaser = THEME_TEASERS[currentThemeId(invite.themeId)];
+  const themeId = currentThemeId(invite.themeId);
+  const teaser = THEME_TEASERS[themeId];
   const title = teaser ? teaser.title : questionText(invite.question).trim() || DEFAULT_TITLE;
-  const description = teaser ? teaser.description : DEFAULT_DESCRIPTION;
+  const description = teaser ? teaser.description : (THEME_DESCRIPTIONS[themeId] ?? DEFAULT_DESCRIPTION);
 
   return {
     // The Recipient's tab shows just the preview title, without the site's " · sayyesly" suffix.
