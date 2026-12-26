@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { PublicInvite } from "../../types";
 import { GRAIN } from "../shared/paper";
-import { RibbonBow, Rosebud, VintageStamp, WaxSeal } from "./ornaments";
+import { FloralStamp, RibbonBow, Rosebud, WaxSeal } from "./ornaments";
 import { COLORS } from "./palette";
 
 type EnvelopeOpenerProps = {
@@ -13,8 +13,10 @@ type EnvelopeOpenerProps = {
 };
 
 /**
- * Blush-velvet envelope with a burgundy wax seal. Tapping the seal lifts the flap
- * and slides out the Valentine card; tapping the card (or link below) opens the letter.
+ * Ref #1 faithful opener: tilted blush-velvet envelope on a clean blush surface,
+ * tall diamond top flap behind, cream card rising cleanly inside the V-pocket,
+ * glossy red wax seal right at the V-notch, tiny ribbon bow, floral postage stamp,
+ * and "Secret Admirer Society" printed below the seal.
  */
 export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpenerProps) {
   const [unsealed, setUnsealed] = useState(false);
@@ -30,54 +32,55 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
       style={{
         minHeight: "100svh",
         width: "100%",
-        backgroundColor: COLORS.blushBg,
+        backgroundColor: COLORS.blushTable,
         backgroundImage: GRAIN,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        padding: "40px 20px 64px",
+        padding: "44px 20px 72px",
         overflow: "hidden",
       }}
     >
       <div
         style={{
           position: "relative",
-          width: "min(336px, 90vw)",
-          paddingTop: unsealed ? 148 : 24,
-          transition: "padding-top 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
+          width: "min(340px, 88vw)",
+          paddingTop: unsealed ? 132 : 42,
+          transition: "padding-top 0.65s cubic-bezier(0.22, 1, 0.36, 1)",
         }}
       >
         <div
           style={{
             position: "relative",
             width: "100%",
-            aspectRatio: "340 / 236",
-            transform: unsealed ? "rotate(-1deg)" : "rotate(-3deg)",
+            aspectRatio: "340 / 230",
+            transform: unsealed ? "rotate(-6deg)" : "rotate(-8.5deg)",
             transition: "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
+          {/* Soft table shadow matching Ref #1 */}
           <div
             aria-hidden="true"
             style={{
               position: "absolute",
-              inset: "12px 10px -10px",
-              borderRadius: 12,
-              background: "rgba(92, 24, 34, 0.2)",
-              filter: "blur(16px)",
+              inset: "18px 8px -16px 14px",
+              borderRadius: 10,
+              background: "rgba(92, 34, 42, 0.2)",
+              filter: "blur(18px)",
             }}
           />
 
+          {/* Envelope back & tall diamond top flap (flips up behind card like Ref #1) */}
           <div
             style={{
               position: "absolute",
               inset: 0,
-              borderRadius: 8,
-              backgroundImage: `${GRAIN}, linear-gradient(155deg, ${COLORS.velvetMid} 0%, ${COLORS.velvetDeep} 100%)`,
+              borderRadius: 6,
+              backgroundImage: `${GRAIN}, linear-gradient(150deg, ${COLORS.velvet} 0%, ${COLORS.velvetDeep} 100%)`,
             }}
           />
 
-          {/* Top flap */}
           <div
             aria-hidden="true"
             style={{
@@ -85,32 +88,32 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
               left: 0,
               right: 0,
               top: 0,
-              height: "58%",
+              height: "62%",
               transformOrigin: "top center",
-              transform: unsealed ? "rotateX(168deg)" : "rotateX(0deg)",
-              transition: "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
+              transform: unsealed ? "rotateX(176deg)" : "rotateX(0deg)",
+              transition: "transform 0.65s cubic-bezier(0.22, 1, 0.36, 1)",
               zIndex: unsealed ? 1 : 4,
               pointerEvents: "none",
             }}
           >
-            <svg viewBox="0 0 340 138" width="100%" height="100%" preserveAspectRatio="none" style={{ display: "block" }}>
+            <svg viewBox="0 0 340 146" width="100%" height="100%" preserveAspectRatio="none" style={{ display: "block" }}>
               <defs>
-                <linearGradient id="ln-flap-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={COLORS.velvetHighlight} />
+                <linearGradient id="ln-velvet-flap" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor={COLORS.velvetLight} />
                   <stop offset="55%" stopColor={COLORS.velvet} />
                   <stop offset="100%" stopColor={COLORS.velvetMid} />
                 </linearGradient>
               </defs>
               <path
-                d="M2 4 Q2 0 6 0 L334 0 Q338 0 338 4 L179 128 Q170 135 161 128 Z"
-                fill="url(#ln-flap-grad)"
+                d="M2 3 Q2 0 6 0 L334 0 Q338 0 338 3 L180 138 Q170 146 160 138 Z"
+                fill="url(#ln-velvet-flap)"
                 stroke="rgba(130, 38, 48, 0.14)"
                 strokeWidth="1"
               />
             </svg>
           </div>
 
-          {/* Sliding cream card */}
+          {/* Cream Valentine card sitting squarely inside the envelope like Ref #1 */}
           <div
             role={unsealed ? "button" : undefined}
             tabIndex={unsealed ? 0 : undefined}
@@ -127,18 +130,17 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
             }
             style={{
               position: "absolute",
-              left: "6%",
-              right: "6%",
-              bottom: "16%",
-              minHeight: 192,
-              backgroundColor: COLORS.cream,
+              left: "5%",
+              right: "5%",
+              bottom: "22%",
+              minHeight: 196,
+              backgroundColor: "#f7f1e3",
               backgroundImage: GRAIN,
-              borderRadius: 4,
-              padding: "20px 18px 24px",
-              boxShadow: "0 8px 24px rgba(68, 16, 24, 0.15)",
-              border: "1px solid rgba(160, 128, 120, 0.2)",
-              transform: unsealed ? "translateY(-116px) rotate(1deg)" : "translateY(8px)",
-              opacity: unsealed ? 1 : 0.94,
+              borderRadius: 2,
+              padding: "18px 20px 30px",
+              boxShadow: "0 8px 22px rgba(68, 16, 24, 0.16)",
+              transform: unsealed ? "translateY(-88px)" : "translateY(14px)",
+              opacity: unsealed ? 1 : 0.92,
               transition: "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease",
               zIndex: 2,
               cursor: unsealed ? "pointer" : "default",
@@ -149,41 +151,35 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
               textAlign: "center",
             }}
           >
-            <Rosebud width={44} />
-            <p style={{ fontFamily: "var(--ln-pen)", fontSize: 23, color: COLORS.inkSoft, marginTop: 6, lineHeight: 1.15 }}>
-              Roses are red, violets are blue…
+            <Rosebud width={42} />
+            <p style={{ fontFamily: "var(--ln-pen)", fontSize: 25, color: "#4e181d", marginTop: 6, lineHeight: 1.08 }}>
+              Roses are red,
+              <br />
+              Violets are blue…
             </p>
-            <div aria-hidden="true" style={{ width: "62%", height: 1, background: "rgba(92, 24, 34, 0.28)", margin: "8px 0 10px" }} />
+            <div aria-hidden="true" style={{ width: "66%", height: 1, background: "rgba(78, 24, 29, 0.55)", margin: "10px 0 11px" }} />
             <h1
               style={{
                 fontFamily: "var(--ln-marker)",
                 fontWeight: 400,
-                fontSize: "clamp(24px, 6.8vw, 30px)",
+                fontSize: "clamp(23px, 6.4vw, 29px)",
                 lineHeight: 1.16,
-                color: COLORS.burgundyDeep,
+                color: "#4e181d",
                 margin: 0,
                 textWrap: "balance",
               }}
             >
               {invite.question.map((seg, i) => (
-                <span
-                  key={i}
-                  style={{
-                    color: seg.emphasis ? COLORS.burgundyBright : COLORS.burgundyDeep,
-                    textDecoration: seg.emphasis ? "underline" : undefined,
-                    textDecorationColor: seg.emphasis ? "rgba(140, 26, 40, 0.38)" : undefined,
-                    textUnderlineOffset: 5,
-                  }}
-                >
+                <span key={i} style={{ color: seg.emphasis ? COLORS.crimson : "#4e181d" }}>
                   {seg.text}
                 </span>
               ))}
             </h1>
           </div>
 
-          {/* Front velvet pocket */}
+          {/* Front velvet pocket with V-notch */}
           <svg
-            viewBox="0 0 340 236"
+            viewBox="0 0 340 230"
             width="100%"
             height="100%"
             preserveAspectRatio="none"
@@ -191,75 +187,78 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
             style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none", display: "block" }}
           >
             <defs>
-              <linearGradient id="ln-pocket-side" x1="0%" y1="0%" x2="100%" y2="100%">
+              <linearGradient id="ln-v-side" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stopColor={COLORS.velvet} />
                 <stop offset="100%" stopColor={COLORS.velvetMid} />
               </linearGradient>
-              <linearGradient id="ln-pocket-bottom" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor={COLORS.velvetHighlight} />
-                <stop offset="32%" stopColor={COLORS.velvet} />
+              <linearGradient id="ln-v-bottom" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor={COLORS.velvetLight} />
+                <stop offset="35%" stopColor={COLORS.velvet} />
                 <stop offset="100%" stopColor={COLORS.velvetMid} />
               </linearGradient>
             </defs>
-            <path d="M0 8 L156 124 L0 232 Z" fill="url(#ln-pocket-side)" />
-            <path d="M340 8 L184 124 L340 232 Z" fill="url(#ln-pocket-side)" />
+            <path d="M0 10 L146 124 L0 226 Z" fill="url(#ln-v-side)" />
+            <path d="M340 10 L194 124 L340 226 Z" fill="url(#ln-v-side)" />
             <path
-              d="M0 232 Q0 236 6 236 L334 236 Q340 236 340 232 L188 112 Q170 98 152 112 Z"
-              fill="url(#ln-pocket-bottom)"
+              d="M0 226 Q0 230 6 230 L334 230 Q340 230 340 226 L190 108 Q170 94 150 108 Z"
+              fill="url(#ln-v-bottom)"
               stroke="rgba(130, 38, 48, 0.14)"
               strokeWidth="1"
             />
           </svg>
 
+          {/* Staggered "Secret / Admirer / Society" below wax seal (Ref #1 exact look) */}
           <div
             aria-hidden="true"
             style={{
               position: "absolute",
-              bottom: 16,
+              bottom: 14,
               left: 0,
               right: 0,
               zIndex: 4,
               textAlign: "center",
               pointerEvents: "none",
-              fontFamily: "var(--ln-pen)",
-              fontSize: 21,
-              lineHeight: 1.04,
-              color: COLORS.burgundyBright,
-              opacity: 0.85,
+              fontFamily: "var(--ln-editorial)",
+              fontStyle: "italic",
+              fontWeight: 500,
+              fontSize: 13.5,
+              lineHeight: 1.08,
+              color: "#98111d",
             }}
           >
-            Secret
-            <br />
-            Admirer Society
+            <span style={{ display: "block", transform: "translateX(-14px)" }}>Secret</span>
+            <span style={{ display: "block" }}>Admirer</span>
+            <span style={{ display: "block", transform: "translateX(14px)" }}>Society</span>
           </div>
 
-          <RibbonBow size={34} style={{ position: "absolute", right: 26, top: "48%", zIndex: 4, pointerEvents: "none", opacity: 0.85 }} />
-          <VintageStamp width={54} style={{ position: "absolute", right: -10, top: 14, transform: "rotate(12deg)", zIndex: 5, pointerEvents: "none" }} />
+          <RibbonBow size={32} style={{ position: "absolute", right: 26, top: "48%", zIndex: 4, pointerEvents: "none" }} />
+          <FloralStamp width={56} style={{ position: "absolute", right: -14, top: 8, transform: "rotate(24deg)", zIndex: 5, pointerEvents: "none" }} />
 
+          {/* Glossy burgundy Wax Seal sitting right at the V-notch */}
           <button
             type="button"
             onClick={unsealed ? onEnterZine : handleOpen}
-            aria-label={unsealed ? "Read the note" : "Tap the wax seal to open"}
+            aria-label={unsealed ? "Open love notes" : "Tap the wax seal to open"}
             style={{
               position: "absolute",
               left: "50%",
-              top: unsealed ? "53%" : "50%",
-              transform: unsealed ? "translate(-50%, -50%) scale(0.9)" : "translate(-50%, -50%)",
+              top: "51%",
+              transform: unsealed ? "translate(-50%, -50%) scale(0.92)" : "translate(-50%, -50%)",
               zIndex: 6,
               background: "none",
               border: "none",
               padding: 6,
               cursor: "pointer",
-              transition: "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), top 0.4s ease",
+              transition: "transform 0.4s ease",
             }}
             className={unsealed ? undefined : "ln-seal-pulse"}
           >
-            <WaxSeal size={66} cracked={unsealed} />
+            <WaxSeal size={62} cracked={unsealed} />
           </button>
         </div>
       </div>
 
-      <div style={{ marginTop: 30, textAlign: "center", minHeight: 54 }}>
+      <div style={{ marginTop: 34, textAlign: "center", minHeight: 50 }}>
         {!unsealed ? (
           <button
             type="button"
@@ -270,7 +269,7 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
               cursor: "pointer",
               fontFamily: "var(--ln-pen)",
               fontSize: 25,
-              color: COLORS.burgundy,
+              color: COLORS.oxblood,
               padding: "6px 14px",
             }}
           >
@@ -282,19 +281,19 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
             onClick={onEnterZine}
             className="ln-rise"
             style={{
-              background: COLORS.burgundy,
-              color: COLORS.creamText,
+              background: COLORS.oxblood,
+              color: COLORS.cream,
               border: "none",
               borderRadius: 999,
               padding: "11px 26px",
               fontFamily: "var(--ln-print)",
-              fontSize: 14,
+              fontSize: 13.5,
               fontWeight: 500,
               cursor: "pointer",
-              boxShadow: "0 8px 20px rgba(89, 17, 27, 0.24)",
+              boxShadow: "0 8px 20px rgba(67, 13, 19, 0.25)",
             }}
           >
-            read inside →
+            open love notes →
           </button>
         )}
       </div>

@@ -3,50 +3,53 @@
 import type { CSSProperties, ReactNode } from "react";
 import { COLORS } from "./palette";
 
-/** Glossy burgundy wax seal with organic poured edges and an embossed heart. */
-export function WaxSeal({ size = 66, cracked = false, style }: { size?: number; cracked?: boolean; style?: CSSProperties }) {
+/** Glossy deep-red poured wax seal (Ref #1). */
+export function WaxSeal({ size = 62, cracked = false, style }: { size?: number; cracked?: boolean; style?: CSSProperties }) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 84 84"
       aria-hidden="true"
-      style={{ display: "block", filter: "drop-shadow(0 5px 10px rgba(68, 8, 16, 0.36))", ...style }}
+      style={{ display: "block", filter: "drop-shadow(0 5px 9px rgba(64, 6, 12, 0.42))", ...style }}
     >
       <defs>
-        <radialGradient id="ln-wax-grad" cx="32%" cy="26%" r="74%">
-          <stop offset="0%" stopColor="#c42433" />
+        <radialGradient id="ln-wax" cx="32%" cy="24%" r="74%">
+          <stop offset="0%" stopColor={COLORS.waxBright} />
           <stop offset="48%" stopColor={COLORS.wax} />
           <stop offset="100%" stopColor={COLORS.waxDark} />
         </radialGradient>
       </defs>
+      {/* Organic melted wax edge */}
       <path
-        d="M42 4 C56 3, 69 9, 75 21 C82 34, 80 51, 71 64 C62 76, 44 81, 29 77 C14 73, 5 61, 4 45 C3 29, 10 15, 23 8 C29 5, 35 4, 42 4 Z"
-        fill="url(#ln-wax-grad)"
+        d="M41 5 C55 3, 70 10, 76 23 C81 36, 79 53, 69 66 C59 77, 42 81, 27 76 C13 71, 5 58, 5 43 C5 27, 13 13, 25 8 C31 5, 36 5, 41 5 Z"
+        fill="url(#ln-wax)"
       />
-      <circle cx="42" cy="42" r="25" fill="none" stroke="rgba(255,220,224,0.28)" strokeWidth="2.5" />
-      <path d="M23 24 C29 15, 42 12, 52 15" fill="none" stroke="rgba(255, 236, 238, 0.35)" strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="42" cy="42" r="24" fill="none" stroke="rgba(255,214,218,0.34)" strokeWidth="2.6" />
+      <circle cx="42" cy="42" r="20.5" fill="none" stroke="rgba(55,4,10,0.45)" strokeWidth="1.2" />
+      <path d="M23 24 C29 15, 42 12, 52 15" fill="none" stroke="rgba(255,236,238,0.42)" strokeWidth="2.5" strokeLinecap="round" />
+      {/* Embossed calligraphic SA / heart flourish */}
       <path
-        d="M42 53.5 C39.5 51, 28.5 43, 28.5 35.5 C28.5 30.5, 32.5 27.5, 36.8 28.6 C39.4 29.3, 41 31.2, 42 33.2 C43 31.2, 44.6 29.3, 47.2 28.6 C51.5 27.5, 55.5 30.5, 55.5 35.5 C55.5 43, 44.5 51, 42 53.5 Z"
+        d="M42 52.5 C39.5 50, 29 42.5, 29 35.5 C29 30.8, 32.8 28, 36.8 29 C39.4 29.6, 41 31.4, 42 33.4 C43 31.4, 44.6 29.6, 47.2 29 C51.2 28, 55 30.8, 55 35.5 C55 42.5, 44.5 50, 42 52.5 Z"
         fill="none"
-        stroke="rgba(255, 224, 228, 0.65)"
+        stroke="rgba(255,222,226,0.68)"
         strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       {cracked && (
-        <path d="M29 14 L39 36 L34 50 L48 70" fill="none" stroke="#260206" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M30 14 L39 36 L34 50 L48 70" fill="none" stroke="#260206" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       )}
     </svg>
   );
 }
 
-/** Single-stem line-art rosebud. */
-export function Rosebud({ width = 48, color = COLORS.burgundyBright, style }: { width?: number; color?: string; style?: CSSProperties }) {
+/** Delicate single-stem line-art rosebud sitting above the poem on Ref #1's card. */
+export function Rosebud({ width = 46, color = "#6d2128", style }: { width?: number; color?: string; style?: CSSProperties }) {
   return (
     <svg width={width} height={Math.round(width * 0.42)} viewBox="0 0 76 32" aria-hidden="true" style={{ display: "block", ...style }}>
-      <g fill="none" stroke={color} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 21 C20 19, 34 15, 50 15" />
+      <g fill="none" stroke={color} strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M8 20 C22 18, 36 15, 50 15" />
         <path d="M22 18 C25 11, 33 10, 36 14 C32 16, 27 18, 22 18 Z" />
         <path d="M31 17 C35 23, 42 25, 46 21 C41 20, 36 18, 31 17 Z" />
         <path d="M50 15 C53 9, 63 8, 68 14 C64 21, 55 22, 50 15 Z" />
@@ -56,14 +59,14 @@ export function Rosebud({ width = 48, color = COLORS.burgundyBright, style }: { 
   );
 }
 
-/** Hand-drawn ribbon bow on the envelope flap. */
-export function RibbonBow({ size = 34, color = COLORS.burgundyBright, style }: { size?: number; color?: string; style?: CSSProperties }) {
+/** Tiny hand-drawn red ribbon bow on Ref #1's right flap. */
+export function RibbonBow({ size = 34, color = "#9c1420", style }: { size?: number; color?: string; style?: CSSProperties }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" style={{ display: "block", ...style }}>
-      <g fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <g fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
         <path d="M24 19 C17 10, 7 11, 9 18 C11 23, 19 22, 24 19 Z" />
         <path d="M24 19 C31 10, 41 11, 39 18 C37 23, 29 22, 24 19 Z" />
-        <circle cx="24" cy="19.5" r="2" fill={color} />
+        <circle cx="24" cy="19.5" r="2.1" fill={color} />
         <path d="M22.5 21 C19 29, 17 36, 15 43" />
         <path d="M25.5 21 C29 29, 31 35, 34 42" />
       </g>
@@ -71,81 +74,218 @@ export function RibbonBow({ size = 34, color = COLORS.burgundyBright, style }: {
   );
 }
 
-/** Vintage perforated botanical rose postage stamp. */
-export function VintageStamp({ width = 56, style }: { width?: number; style?: CSSProperties }) {
+/** Perforated monochrome floral postage stamp sticking off Ref #1's right edge. */
+export function FloralStamp({ width = 58, style }: { width?: number; style?: CSSProperties }) {
   return (
     <div
       aria-hidden="true"
       style={{
         width,
-        height: Math.round(width * 1.2),
-        background: COLORS.cream,
+        height: Math.round(width * 1.15),
+        background: "#faf7f2",
         padding: 4,
-        boxShadow: "0 4px 12px rgba(72, 16, 24, 0.18)",
-        borderRadius: 2,
-        border: "1.5px dotted rgba(125, 20, 33, 0.3)",
+        boxShadow: "0 5px 14px rgba(64, 14, 20, 0.2)",
+        backgroundImage:
+          "radial-gradient(circle at 4px 0, transparent 2px, #faf7f2 2.2px), radial-gradient(circle at 4px 100%, transparent 2px, #faf7f2 2.2px)",
+        border: "1.5px dotted rgba(80, 60, 60, 0.35)",
         ...style,
       }}
     >
-      <svg viewBox="0 0 52 64" width="100%" height="100%">
-        <rect width="52" height="64" fill="#231c1d" />
-        <g fill="none" stroke="#efe8df" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" opacity="0.9">
-          <path d="M26 52 C25 42, 26 35, 26 28" />
-          <path d="M25.5 44 C19 42, 15 37, 17 33 C21 34, 24 38, 25.5 44 Z" fill="rgba(239,232,223,0.16)" />
-          <path d="M26.5 39 C33 37, 37 32, 35 28 C31 29, 28 33, 26.5 39 Z" fill="rgba(239,232,223,0.16)" />
-          <path d="M26 29 C17 28, 13 21, 18 15 C22 10, 30 10, 34 15 C39 21, 35 28, 26 29 Z" fill="rgba(239,232,223,0.12)" />
-          <path d="M26 26 C20 25, 18 19, 22 15.5 C25.5 12.5, 31 15, 31 19.5 C31 23, 28.5 25.5, 26 26 Z" />
-          <circle cx="26" cy="19" r="1.4" fill="#efe8df" />
+      <svg viewBox="0 0 56 64" width="100%" height="100%">
+        <rect width="56" height="64" fill="#1e1b1c" />
+        {/* Vintage B&W hydrangea / rose cluster look */}
+        <g fill="#ece8e2" opacity="0.92">
+          <circle cx="20" cy="18" r="5" />
+          <circle cx="27" cy="14" r="5.5" />
+          <circle cx="34" cy="19" r="5" />
+          <circle cx="27" cy="23" r="5" />
+          <circle cx="17" cy="28" r="4.5" fill="#d5cfc8" />
+          <circle cx="39" cy="28" r="5.5" />
+          <circle cx="31" cy="34" r="5.5" />
+          <circle cx="22" cy="39" r="5" fill="#dfd9d2" />
+          <circle cx="38" cy="43" r="5" />
+          <circle cx="28" cy="48" r="5" fill="#cfc9c2" />
+          <circle cx="16" cy="50" r="4" fill="#beb8b1" />
         </g>
-        <text x="46" y="58.5" textAnchor="end" fontSize="6.5" fill="#efe8df" fontFamily="sans-serif" opacity="0.8">
-          02·14
-        </text>
+        <g fill="#2d2728" opacity="0.7">
+          <circle cx="20" cy="18" r="1.4" />
+          <circle cx="27" cy="14" r="1.5" />
+          <circle cx="34" cy="19" r="1.4" />
+          <circle cx="27" cy="23" r="1.5" />
+          <circle cx="39" cy="28" r="1.5" />
+          <circle cx="31" cy="34" r="1.6" />
+          <circle cx="22" cy="39" r="1.4" />
+          <circle cx="38" cy="43" r="1.4" />
+        </g>
       </svg>
     </div>
   );
 }
 
-/** Sketchy hand-colored burgundy heart. */
-export function SketchHeart({
-  size = 24,
-  color = COLORS.burgundyBright,
-  rotate = 0,
-  style,
-}: {
-  size?: number;
-  color?: string;
-  rotate?: number;
-  style?: CSSProperties;
-}) {
+/** Realistic silver binder clip clamping the left side of Ref #2's [LOVE NOTES] sheet. */
+export function MetalBinderClip({ style }: { style?: CSSProperties }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 44 44"
-      aria-hidden="true"
-      style={{ display: "block", transform: `rotate(${rotate}deg)`, ...style }}
-    >
+    <svg width="36" height="64" viewBox="0 0 36 64" aria-hidden="true" style={{ display: "block", ...style }}>
+      <defs>
+        <linearGradient id="ln-clip-steel" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#666362" />
+          <stop offset="30%" stopColor="#eceae8" />
+          <stop offset="56%" stopColor="#b8b4b1" />
+          <stop offset="86%" stopColor="#f6f4f2" />
+          <stop offset="100%" stopColor="#807c7a" />
+        </linearGradient>
+      </defs>
+      <path d="M12 20 C3 21, 2 26, 2 32 C2 38, 3 43, 12 44" fill="none" stroke="#d8d5d2" strokeWidth="2.6" strokeLinecap="round" />
+      <rect x="10" y="6" width="24" height="52" rx="3" fill="url(#ln-clip-steel)" stroke="rgba(30,22,22,0.32)" strokeWidth="1" />
+      <line x1="17" y1="8" x2="17" y2="56" stroke="rgba(255,255,255,0.7)" strokeWidth="1.3" />
+      <line x1="27" y1="8" x2="27" y2="56" stroke="rgba(35,28,28,0.18)" strokeWidth="1" />
+    </svg>
+  );
+}
+
+/** Crayon-hatched dark burgundy heart matching Ref #2. */
+export function SketchHeart({ size = 28, color = "#7c1118", rotate = 0, style }: { size?: number; color?: string; rotate?: number; style?: CSSProperties }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 44 44" aria-hidden="true" style={{ display: "block", transform: `rotate(${rotate}deg)`, ...style }}>
       <path
         d="M22 37 C17 32, 8 24, 9 15 C9.5 10, 14 7.5, 18.5 10 C20.5 11.2, 21.6 13.5, 22.3 16 C23.2 12.8, 25.4 9.5, 29 9 C33.5 8.5, 36.5 12.5, 35.5 17.5 C34.5 24, 26.5 32, 22 37 Z"
         fill={color}
       />
-      <path d="M14 15 L19 25 M17 13 L23 28" stroke="rgba(255,235,235,0.26)" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M14 14 L20 26 M17 12 L24 30 M27 14 L24 25" stroke="rgba(255,236,236,0.32)" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   );
 }
 
-/** Hand-drawn curved pencil arrow. */
-export function CurvedArrow({ width = 68, color = COLORS.inkSoft, style }: { width?: number; color?: string; style?: CSSProperties }) {
+/** Curved graphite pencil arrow from Ref #2 ("a small memory"). */
+export function CurvedArrow({ width = 78, color = "#544749", style }: { width?: number; color?: string; style?: CSSProperties }) {
   return (
-    <svg width={width} height={Math.round(width * 0.56)} viewBox="0 0 90 50" aria-hidden="true" style={{ display: "block", ...style }}>
-      <path d="M10 10 C5 34, 24 44, 52 31 C64 25, 72 20, 80 16" fill="none" stroke={color} strokeWidth="1.7" strokeLinecap="round" />
-      <path d="M66 13 L81 15.5 L72 28" fill="none" stroke={color} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width={width} height={Math.round(width * 0.56)} viewBox="0 0 92 52" aria-hidden="true" style={{ display: "block", ...style }}>
+      <path d="M12 10 C6 35, 24 46, 54 32 C66 26, 74 20, 82 16" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" />
+      <path d="M68 13 L83 15.5 L74 28" fill="none" stroke={color} strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-/** Hand-drawn red heart circle around the selected calendar date. */
-export function HeartDateCircle({ color = COLORS.burgundyBright }: { color?: string }) {
+/** Torn-edge cream masking tape (Ref #2 top edge + diagonal across photo strip). */
+export function MaskingTape({ width = 112, height = 28, style }: { width?: number; height?: number; style?: CSSProperties }) {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        width,
+        height,
+        background: "linear-gradient(135deg, rgba(235, 223, 198, 0.92), rgba(220, 205, 176, 0.84))",
+        boxShadow: "0 2px 6px rgba(38, 18, 16, 0.16)",
+        clipPath: "polygon(2% 0%, 98% 2%, 100% 24%, 97% 50%, 100% 78%, 97% 100%, 3% 98%, 0% 72%, 3% 45%, 0% 18%)",
+        pointerEvents: "none",
+        ...style,
+      }}
+    />
+  );
+}
+
+/** Cute dark-chocolate cat silhouette peeking at the bottom-right of Ref #3's stamp frame! */
+export function PeekingCat({ width = 62, style }: { width?: number; style?: CSSProperties }) {
+  return (
+    <svg width={width} height={Math.round(width * 0.65)} viewBox="0 0 96 62" aria-hidden="true" style={{ display: "block", ...style }}>
+      {/* Lying cat body & curled tail */}
+      <path
+        d="M12 52 C10 38, 22 30, 38 30 L56 30 C64 20, 74 18, 82 26 C88 32, 89 44, 86 52 Z"
+        fill="#4f1d20"
+      />
+      {/* Left & right pointy ears */}
+      <path d="M52 28 L55 12 L65 22 Z" fill="#4f1d20" />
+      <path d="M72 22 L81 11 L83 27 Z" fill="#4f1d20" />
+      {/* Tail curving left */}
+      <path d="M14 48 C4 48, 3 34, 14 34" fill="none" stroke="#4f1d20" strokeWidth="6" strokeLinecap="round" />
+      {/* Big round cream eyes */}
+      <circle cx="64" cy="31" r="4.3" fill="#faf5ee" />
+      <circle cx="76" cy="31" r="4.3" fill="#faf5ee" />
+      <circle cx="64.8" cy="31.3" r="2.2" fill="#260c0e" />
+      <circle cx="76.8" cy="31.3" r="2.2" fill="#260c0e" />
+      {/* Tiny nose */}
+      <polygon points="69,36 72,36 70.5,38" fill="#f0b6bc" />
+    </svg>
+  );
+}
+
+/** Scalloped cream postage-stamp frame (Ref #3 bottom-left) with subtle red stars. */
+export function ScallopedStampFrame({
+  children,
+  caption,
+  withCat = false,
+  style,
+}: {
+  children: ReactNode;
+  caption?: string | undefined;
+  withCat?: boolean;
+  style?: CSSProperties | undefined;
+}) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        background: "#fbf7ef",
+        padding: "11px 11px 13px",
+        borderRadius: 2,
+        boxShadow: "0 10px 26px rgba(20, 3, 6, 0.36)",
+        border: "2px dotted rgba(120, 20, 28, 0.28)",
+        ...style,
+      }}
+    >
+      <div style={{ overflow: "hidden", borderRadius: 1, background: "#ece3d6" }}>{children}</div>
+      {caption && (
+        <p style={{ marginTop: 7, textAlign: "center", fontFamily: "var(--ln-pen)", fontSize: 21, lineHeight: 1.1, color: COLORS.inkSoft }}>
+          {caption}
+        </p>
+      )}
+      {withCat && <PeekingCat width={64} style={{ position: "absolute", right: -10, bottom: -12, zIndex: 4 }} />}
+    </div>
+  );
+}
+
+/** Spinning black vinyl disc peeking out from behind its square album sleeve (Ref #5). */
+export function VinylSleeve({ coverUrl, size = 84 }: { coverUrl: string; size?: number }) {
+  const discSize = Math.round(size * 0.94);
+  return (
+    <div style={{ position: "relative", width: Math.round(size * 1.48), height: size, flexShrink: 0 }}>
+      <svg
+        width={discSize}
+        height={discSize}
+        viewBox="0 0 80 80"
+        aria-hidden="true"
+        className="ln-vinyl-spin"
+        style={{ position: "absolute", right: 0, top: Math.round((size - discSize) / 2), filter: "drop-shadow(0 5px 12px rgba(0,0,0,0.5))" }}
+      >
+        <circle cx="40" cy="40" r="38" fill="#141012" stroke="#2d2326" strokeWidth="1.5" />
+        <circle cx="40" cy="40" r="31" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+        <circle cx="40" cy="40" r="24" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.9" />
+        <circle cx="40" cy="40" r="18" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="0.8" />
+        <path d="M16 18 A32 32 0 0 1 44 8" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="3.2" strokeLinecap="round" />
+        <circle cx="40" cy="40" r="12.5" fill={COLORS.crimson} />
+        <circle cx="40" cy="40" r="3.2" fill={COLORS.cream} />
+      </svg>
+      <div
+        style={{
+          position: "relative",
+          zIndex: 2,
+          width: size,
+          height: size,
+          borderRadius: 2,
+          overflow: "hidden",
+          background: "#26060b",
+          border: "1px solid rgba(250, 244, 236, 0.3)",
+          boxShadow: "5px 5px 14px rgba(0, 0, 0, 0.45)",
+        }}
+      >
+        <img src={coverUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+      </div>
+    </div>
+  );
+}
+
+/** Hand-drawn red heart circling the selected day on the calendar (Ref #3 & #5). */
+export function HeartDateCircle({ color = COLORS.crimson }: { color?: string }) {
   return (
     <svg
       viewBox="0 0 48 44"
@@ -161,9 +301,9 @@ export function HeartDateCircle({ color = COLORS.burgundyBright }: { color?: str
     >
       <path
         d="M24 39 C15 33, 5 24, 6.5 14.5 C7.5 8.5, 13.5 6, 18.5 9.2 C21.2 10.9, 23 13.2, 24 15.2 C25.2 13, 27.2 10.6, 30 9 C35.2 6.2, 41 9, 41.5 15 C42.2 24.5, 32.5 33.5, 24 39 Z"
-        fill="rgba(140, 26, 40, 0.09)"
+        fill="rgba(163, 13, 23, 0.1)"
         stroke={color}
-        strokeWidth="2.2"
+        strokeWidth="2.3"
         strokeLinecap="round"
         strokeLinejoin="round"
         className="ln-heart-draw"
@@ -172,90 +312,16 @@ export function HeartDateCircle({ color = COLORS.burgundyBright }: { color?: str
   );
 }
 
-/** Cream postage-stamp photo frame. */
-export function ScallopedStampFrame({
-  children,
-  caption,
-  style,
-}: {
-  children: ReactNode;
-  caption?: string | undefined;
-  style?: CSSProperties | undefined;
-}) {
+/** Gold-cream lipstick kiss stamp from Ref #5's crimson calendar page. */
+export function KissMark({ size = 40, color = COLORS.goldCream, style }: { size?: number; color?: string; style?: CSSProperties }) {
   return (
-    <div
-      style={{
-        background: "#fffdf9",
-        padding: "8px 8px 10px",
-        borderRadius: 2,
-        boxShadow: "0 8px 20px rgba(45, 16, 20, 0.14)",
-        border: "1.5px dotted rgba(140, 26, 40, 0.28)",
-        ...style,
-      }}
-    >
-      <div style={{ overflow: "hidden", borderRadius: 1, background: COLORS.creamDeep }}>{children}</div>
-      {caption && (
-        <p style={{ marginTop: 6, textAlign: "center", fontFamily: "var(--ln-pen)", fontSize: 21, lineHeight: 1.1, color: COLORS.inkSoft }}>
-          {caption}
-        </p>
-      )}
-    </div>
-  );
-}
-
-/** Spinning vinyl record peeking out of a square album sleeve. */
-export function VinylSleeve({ coverUrl, size = 78 }: { coverUrl: string; size?: number }) {
-  const discSize = Math.round(size * 0.94);
-  return (
-    <div style={{ position: "relative", width: Math.round(size * 1.46), height: size, flexShrink: 0 }}>
-      <svg
-        width={discSize}
-        height={discSize}
-        viewBox="0 0 80 80"
-        aria-hidden="true"
-        className="ln-vinyl-spin"
-        style={{ position: "absolute", right: 0, top: Math.round((size - discSize) / 2), filter: "drop-shadow(0 5px 10px rgba(0,0,0,0.4))" }}
-      >
-        <circle cx="40" cy="40" r="38" fill="#151113" stroke="#2d2326" strokeWidth="1.5" />
-        <circle cx="40" cy="40" r="30" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-        <circle cx="40" cy="40" r="23" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.9" />
-        <path d="M16 18 A32 32 0 0 1 44 8" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="40" cy="40" r="12.5" fill={COLORS.burgundyBright} />
-        <circle cx="40" cy="40" r="3.2" fill={COLORS.cream} />
-      </svg>
-      <div
-        style={{
-          position: "relative",
-          zIndex: 2,
-          width: size,
-          height: size,
-          borderRadius: 3,
-          overflow: "hidden",
-          background: "#26060b",
-          border: "1px solid rgba(250, 244, 236, 0.28)",
-          boxShadow: "4px 4px 14px rgba(0, 0, 0, 0.36)",
-        }}
-      >
-        <img src={coverUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-      </div>
-    </div>
-  );
-}
-
-/** Torn-edge masking-tape strip. */
-export function MaskingTape({ width = 96, height = 24, style }: { width?: number; height?: number; style?: CSSProperties }) {
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        width,
-        height,
-        background: "linear-gradient(135deg, rgba(236, 224, 198, 0.9), rgba(220, 204, 174, 0.8))",
-        boxShadow: "0 2px 5px rgba(45, 24, 20, 0.12)",
-        clipPath: "polygon(2% 0%, 98% 2%, 100% 24%, 97% 50%, 100% 78%, 97% 100%, 3% 98%, 0% 72%, 3% 45%, 0% 18%)",
-        pointerEvents: "none",
-        ...style,
-      }}
-    />
+    <svg width={size} height={Math.round(size * 0.66)} viewBox="0 0 64 44" aria-hidden="true" style={{ display: "block", ...style }}>
+      <path
+        d="M6 21 C14 13, 22 8, 28 12 C30 13.5, 31 14, 32 14 C33 14, 34 13.5, 36 12 C42 8, 50 13, 58 21 C50 19.5, 42 18.5, 32 19.8 C22 18.5, 14 19.5, 6 21 Z"
+        fill={color}
+        opacity="0.88"
+      />
+      <path d="M10 24.5 C20 23.8, 44 23.8, 54 24.5 C48 33.5, 40 38, 32 38 C24 38, 16 33.5, 10 24.5 Z" fill={color} opacity="0.8" />
+    </svg>
   );
 }

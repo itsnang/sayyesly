@@ -1,12 +1,13 @@
 "use client";
 
 import type { PublicInvite } from "../../types";
-import { CurvedArrow, MaskingTape, Rosebud, SketchHeart } from "./ornaments";
+import { GRAIN } from "../shared/paper";
+import { CurvedArrow, MaskingTape, MetalBinderClip, Rosebud, SketchHeart } from "./ornaments";
 import { COLORS } from "./palette";
 
 type BoothFrame =
   | { kind: "photo"; url: string; alt: string }
-  | { kind: "emblem"; label: string; symbol: "heart" | "rose" | "date" };
+  | { kind: "emblem"; label: string; symbol: "heart" | "rose" };
 
 function collectBoothFrames(invite: PublicInvite): BoothFrame[] {
   const seen = new Set<string>();
@@ -16,19 +17,17 @@ function collectBoothFrames(invite: PublicInvite): BoothFrame[] {
     seen.add(url);
     photos.push({ kind: "photo", url, alt });
   };
-
   push(invite.imageUrl, "our photo");
   for (const photo of invite.plan.photos) push(photo.url, photo.alt || photo.caption || "plan photo");
   for (const stop of invite.plan.stops) {
     for (const photo of stop.photos) push(photo.url, photo.alt || photo.caption || stop.title);
   }
-
   const trimmed = photos.slice(0, 4);
   const fallbacks: BoothFrame[] = [
-    { kind: "emblem", label: "02.14", symbol: "date" },
+    { kind: "emblem", label: "02.14", symbol: "heart" },
     { kind: "emblem", label: "for you", symbol: "rose" },
     { kind: "emblem", label: "love", symbol: "heart" },
-    { kind: "emblem", label: "vol. i", symbol: "heart" },
+    { kind: "emblem", label: "vol. i", symbol: "rose" },
   ];
   while (trimmed.length < 4) {
     const next = fallbacks[trimmed.length];
@@ -39,153 +38,261 @@ function collectBoothFrames(invite: PublicInvite): BoothFrame[] {
 }
 
 /**
- * Top section of the Love Notes sheet: quiet VOL. I / 02.14 header,
- * the question in marker, Creator's note in pen, and the tilted 4-cut
- * photo-booth strip taped onto the page.
+ * Artifact 1 — Faithful recreation of Ref #2 ([LOVE NOTES] binder sheet):
+ * Tan kraft board peeking behind, torn top masking tape, silver binder clip on left,
+ * 4 binder holes + metallic rings on right, VOL. I / 02.14, bold red [LOVE NOTES],
+ * clean centered paragraph, tilted 4-frame B&W photo strip taped across the right photo,
+ * 3 sketchy crayon hearts, "a small memory" + curved arrow, and bottom corner captions.
  */
 export function NotesSpread({ invite }: { invite: PublicInvite }) {
   const frames = collectBoothFrames(invite);
+  const noteText =
+    invite.message?.trim() ||
+    "We were wandering through the city when we stumbled upon a photo booth. On a whim, we stepped inside, took a few photos, and continued our day.";
 
   return (
-    <section>
-      <header
+    <div style={{ position: "relative", padding: "10px 6px 4px" }}>
+      {/* Tan kraft backing card peeking behind the loose-leaf sheet (Ref #2) */}
+      <div
+        aria-hidden="true"
         style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          fontFamily: "var(--ln-print)",
-          fontSize: 10.5,
-          fontWeight: 500,
-          letterSpacing: "0.14em",
-          textTransform: "uppercase",
-          color: COLORS.inkSoft,
+          position: "absolute",
+          inset: "4px 2px -6px -4px",
+          borderRadius: 2,
+          background: `linear-gradient(155deg, ${COLORS.kraftLight} 0%, ${COLORS.kraft} 100%)`,
+          backgroundImage: GRAIN,
+          transform: "rotate(-1deg)",
+          boxShadow: "0 20px 44px rgba(14, 2, 4, 0.55)",
+        }}
+      />
+
+      {/* Torn masking tape sticking the top of the sheet onto the kraft board */}
+      <MaskingTape
+        width={142}
+        height={24}
+        style={{ position: "absolute", top: -4, left: "54%", transform: "translateX(-50%) rotate(-1deg)", zIndex: 5 }}
+      />
+
+      <article
+        style={{
+          position: "relative",
+          zIndex: 2,
+          backgroundColor: COLORS.sheetWhite,
+          backgroundImage: GRAIN,
+          color: COLORS.ink,
+          borderRadius: 2,
+          padding: "24px 32px 22px 26px",
+          boxShadow: "0 8px 22px rgba(20, 4, 6, 0.28)",
         }}
       >
-        <span>VOL. I</span>
-        <span>02.14</span>
-      </header>
+        {/* Silver binder clip clamping left edge (Ref #2) */}
+        <MetalBinderClip style={{ position: "absolute", left: -17, top: "45%", zIndex: 6, filter: "drop-shadow(2px 4px 6px rgba(15,2,4,0.38))" }} />
 
-      <div style={{ textAlign: "center", marginTop: 42 }}>
-        <h1
+        {/* 4 punched holes + metallic binder rings peeking on right edge (Ref #2) */}
+        <div
+          aria-hidden="true"
           style={{
-            margin: 0,
-            fontFamily: "var(--ln-marker)",
-            fontWeight: 400,
-            fontSize: "clamp(34px, 10vw, 48px)",
-            lineHeight: 1.1,
-            color: COLORS.burgundyDeep,
-            textWrap: "balance",
+            position: "absolute",
+            right: 10,
+            top: 66,
+            bottom: 66,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            pointerEvents: "none",
           }}
         >
-          {invite.question.map((seg, i) => (
-            <span
-              key={i}
-              style={{
-                color: seg.emphasis ? COLORS.burgundyBright : COLORS.burgundyDeep,
-                textDecoration: seg.emphasis ? "underline" : undefined,
-                textDecorationColor: seg.emphasis ? "rgba(140, 26, 40, 0.35)" : undefined,
-                textUnderlineOffset: 6,
-              }}
-            >
-              {seg.text}
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} style={{ position: "relative", display: "block", width: 11, height: 11 }}>
+              <span
+                style={{
+                  display: "block",
+                  width: 11,
+                  height: 11,
+                  borderRadius: "50%",
+                  background: "#dad3ca",
+                  boxShadow: "inset 1px 1px 3px rgba(0,0,0,0.35)",
+                }}
+              />
+              <span
+                style={{
+                  position: "absolute",
+                  left: 7,
+                  top: 3,
+                  width: 16,
+                  height: 5,
+                  borderRadius: 99,
+                  background: "linear-gradient(180deg, #f3f1ee, #9c9895)",
+                  boxShadow: "0 1px 2px rgba(0,0,0,0.35)",
+                }}
+              />
             </span>
           ))}
-        </h1>
+        </div>
 
-        {invite.message?.trim() && (
-          <p
-            style={{
-              margin: "18px auto 0",
-              maxWidth: 400,
-              fontFamily: "var(--ln-pen)",
-              fontSize: 25,
-              lineHeight: 1.25,
-              color: COLORS.ink,
-              whiteSpace: "pre-line",
-            }}
-          >
-            {invite.message.trim()}
-          </p>
-        )}
-      </div>
-
-      {/* Tilted 4-cut photo-booth strip */}
-      <div style={{ position: "relative", margin: "44px auto 12px", maxWidth: 420, padding: "10px 6px" }}>
-        <SketchHeart size={24} rotate={-16} style={{ position: "absolute", left: 8, top: -12, zIndex: 3 }} />
-        <SketchHeart size={26} rotate={18} style={{ position: "absolute", right: 16, top: -18, zIndex: 3 }} />
-
+        {/* VOL. I / 02.14 clean sans header */}
         <div
           style={{
-            position: "relative",
-            background: "#fffdf9",
-            padding: 6,
-            boxShadow: "0 10px 26px rgba(45, 16, 20, 0.16)",
-            border: "1px solid rgba(43, 23, 25, 0.1)",
-            transform: "rotate(-3.2deg)",
-            display: "grid",
-            gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-            gap: 4,
+            display: "flex",
+            justifyContent: "space-between",
+            fontFamily: "var(--ln-print)",
+            fontSize: 12,
+            letterSpacing: "0.06em",
+            color: "#433638",
+            paddingRight: 10,
           }}
         >
-          {frames.map((frame, i) => (
-            <div
-              key={i}
+          <span>VOL. I</span>
+          <span>02.14</span>
+        </div>
+
+        {/* Chunky burgundy [LOVE NOTES] title */}
+        <h1
+          style={{
+            margin: "22px 0 0",
+            textAlign: "center",
+            fontFamily: "var(--ln-marker)",
+            fontWeight: 400,
+            fontSize: "clamp(32px, 8.8vw, 38px)",
+            letterSpacing: "0.04em",
+            color: "#7c1118",
+            lineHeight: 1.05,
+          }}
+        >
+          [LOVE NOTES]
+        </h1>
+
+        {/* Clean compact centered paragraph (exact Ref #2 proportions) */}
+        <p
+          style={{
+            margin: "12px auto 0",
+            maxWidth: 280,
+            textAlign: "center",
+            fontFamily: "var(--ln-print)",
+            fontSize: 12.5,
+            lineHeight: 1.48,
+            color: "#3e3133",
+            whiteSpace: "pre-line",
+          }}
+        >
+          {noteText}
+        </p>
+
+        {/* Tilted 4-cut B&W photo-booth strip with diagonal masking tape over right frame */}
+        <div style={{ position: "relative", margin: "28px 0 22px", padding: "8px 0" }}>
+          <SketchHeart size={28} rotate={-18} style={{ position: "absolute", left: 10, top: -18, zIndex: 3 }} />
+          <SketchHeart size={30} rotate={18} style={{ position: "absolute", right: 20, top: -24, zIndex: 3 }} />
+
+          <div
+            style={{
+              position: "relative",
+              background: "#ffffff",
+              padding: "6px 12px 6px 6px",
+              boxShadow: "0 8px 20px rgba(45, 16, 20, 0.22)",
+              border: "1px solid rgba(43, 23, 25, 0.1)",
+              transform: "rotate(-6.5deg)",
+              display: "grid",
+              gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+              gap: 3.5,
+            }}
+          >
+            {frames.map((frame, i) => (
+              <div
+                key={i}
+                style={{
+                  aspectRatio: "3 / 4",
+                  background: "#261b1c",
+                  overflow: "hidden",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                {frame.kind === "photo" ? (
+                  <img
+                    src={frame.url}
+                    alt={frame.alt}
+                    style={{ width: "100%", height: "100%", objectFit: "cover", filter: "grayscale(100%) contrast(1.08)", display: "block" }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      background: i % 2 === 0 ? "#2e2829" : "#eae4dc",
+                      color: i % 2 === 0 ? "#f4f1ec" : "#7c1118",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 4,
+                    }}
+                  >
+                    {frame.symbol === "rose" ? (
+                      <Rosebud width={28} color={i % 2 === 0 ? "#f4f1ec" : "#7c1118"} />
+                    ) : (
+                      <SketchHeart size={18} color={i % 2 === 0 ? "#f4f1ec" : "#7c1118"} />
+                    )}
+                    <span style={{ fontFamily: "var(--ln-print)", fontSize: 8.5, textTransform: "uppercase" }}>{frame.label}</span>
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {/* Bold diagonal masking tape covering bottom-right corner of the photo strip (Ref #2) */}
+            <MaskingTape
+              width={116}
+              height={32}
+              style={{ position: "absolute", right: -16, bottom: -6, transform: "rotate(-42deg)", zIndex: 4 }}
+            />
+          </div>
+        </div>
+
+        {/* Ref #2 annotation row: "a small memory" + curved arrow left, reflection + heart right */}
+        <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 14, alignItems: "center", marginTop: 18, paddingRight: 10 }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
+            <span
               style={{
-                aspectRatio: "3 / 4",
-                background: "#261b1c",
-                overflow: "hidden",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
+                fontFamily: "var(--ln-marker)",
+                fontSize: 17,
+                lineHeight: 1.05,
+                color: "#7c1118",
+                paddingLeft: 18,
+                transform: "rotate(-3deg)",
               }}
             >
-              {frame.kind === "photo" ? (
-                <img
-                  src={frame.url}
-                  alt={frame.alt}
-                  style={{ width: "100%", height: "100%", objectFit: "cover", filter: "grayscale(65%) contrast(1.06) sepia(8%)", display: "block" }}
-                />
-              ) : (
-                <div
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    background: i % 2 === 0 ? "#4a0e16" : "#efe5d8",
-                    color: i % 2 === 0 ? COLORS.blushText : COLORS.burgundyBright,
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 4,
-                  }}
-                >
-                  {frame.symbol === "rose" ? (
-                    <Rosebud width={28} color={i % 2 === 0 ? COLORS.blushText : COLORS.burgundyBright} />
-                  ) : (
-                    <SketchHeart size={16} color={i % 2 === 0 ? COLORS.blushText : COLORS.burgundyBright} />
-                  )}
-                  <span style={{ fontFamily: "var(--ln-print)", fontSize: 8.5, letterSpacing: "0.08em", textTransform: "uppercase" }}>
-                    {frame.label}
-                  </span>
-                </div>
-              )}
-            </div>
-          ))}
+              a small
+              <br />
+              memory
+            </span>
+            <CurvedArrow width={74} style={{ marginTop: 2 }} />
+          </div>
 
-          <MaskingTape
-            width={102}
-            height={24}
-            style={{ position: "absolute", right: -18, bottom: -8, transform: "rotate(-34deg)", zIndex: 4 }}
-          />
+          <div style={{ textAlign: "right" }}>
+            <p style={{ fontFamily: "var(--ln-print)", fontSize: 11.5, lineHeight: 1.45, color: "#4e3f41", margin: 0, transform: "rotate(1.5deg)" }}>
+              {invite.question.map((s) => s.text).join("")}
+            </p>
+            <SketchHeart size={26} rotate={-10} style={{ margin: "12px 0 0 auto" }} />
+          </div>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 18, paddingLeft: 14 }}>
-          <span style={{ fontFamily: "var(--ln-pen)", fontSize: 22, color: COLORS.burgundyBright, lineHeight: 1.05, transform: "rotate(-3deg)" }}>
-            a small memory
-          </span>
-          <CurvedArrow width={58} style={{ marginTop: 4 }} />
+        {/* Bottom corner captions matching Ref #2 */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            gap: 12,
+            marginTop: 22,
+            fontFamily: "var(--ln-print)",
+            fontSize: 10.5,
+            color: "#5b4c4e",
+            paddingRight: 10,
+          }}
+        >
+          <span>moments become memories</span>
+          <span>memories become stories</span>
         </div>
-      </div>
-    </section>
+      </article>
+    </div>
   );
 }

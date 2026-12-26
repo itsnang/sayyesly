@@ -16,9 +16,11 @@ import { PlanSpread } from "./plan-spread";
 import { RsvpSpread } from "./rsvp-spread";
 
 /**
- * Love Notes: a blush-velvet wax-seal envelope opening onto a single airy
- * vertical-scroll Valentine's sheet (photo-booth strip, burgundy vinyl song
- * ribbon, postage-stamp Plan, and heart-circled calendar RSVP).
+ * Love Notes: Ref #1 tilted rose-velvet wax-seal envelope opening onto a
+ * deep oxblood desk holding 3 vertical-scroll Pinterest artifacts:
+ * 1) [LOVE NOTES] kraft-backed binder sheet with clip & taped photo-booth strip (Ref #2)
+ * 2) Deep oxblood "THIS REMINDS ME OF You" vinyl + scalloped stamp Plan & peeking cat (Ref #3 & #5)
+ * 3) Vivid crimson Polaroid + heart-circled calendar RSVP card (Ref #5)
  */
 export function LoveNotesInvite(props: InviteThemeProps) {
   const { invite } = props;
@@ -51,13 +53,25 @@ export function LoveNotesInvite(props: InviteThemeProps) {
     );
   } else {
     screen = (
-      <div style={{ minHeight: "100svh", width: "100%", backgroundColor: COLORS.paper, backgroundImage: GRAIN }}>
+      <div
+        style={{
+          minHeight: "100svh",
+          width: "100%",
+          backgroundColor: COLORS.deskOxblood,
+          backgroundImage: `${GRAIN}, radial-gradient(circle at 50% 8%, #541019 0%, ${COLORS.deskOxblood} 65%)`,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          padding: "26px 16px 88px",
+        }}
+      >
         <div
           className="ln-rise"
           style={{
-            maxWidth: 520,
-            margin: "0 auto",
-            padding: "26px 22px 84px",
+            width: "min(436px, 100%)",
+            display: "flex",
+            flexDirection: "column",
+            gap: 30,
           }}
         >
           <NotesSpread invite={invite} />
