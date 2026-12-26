@@ -20,12 +20,13 @@ export const metadata: Metadata = {
 };
 
 // A public example invite: the Theme's own example (the same one the studio
-// preview shows) with a plan and a chill embeddable demo song. Answers stay in
-// the browser: nothing is saved or sent.
+// preview shows) with a plan and an embeddable demo song ("Last Night on Earth"
+// by Green Day, starting at 0:26 right as "I text a postcard, sent to you" enters).
+// Answers stay in the browser: nothing is saved or sent.
 const DEMO_SONG = {
-  songUrl: "https://www.youtube.com/watch?v=lTRiuFIWV54",
-  songStart: 42,
-  songLength: 30,
+  songUrl: "https://www.youtube.com/watch?v=BzWo-VxJU5I",
+  songStart: 26,
+  songLength: 60,
 } as const;
 
 const DEMO_OVERRIDES = {
