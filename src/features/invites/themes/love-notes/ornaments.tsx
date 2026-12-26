@@ -235,7 +235,17 @@ export function ScallopedStampFrame({
     >
       <div style={{ overflow: "hidden", borderRadius: 1, background: "#ece3d6" }}>{children}</div>
       {caption && (
-        <p style={{ marginTop: 7, textAlign: "center", fontFamily: "var(--ln-pen)", fontSize: 21, lineHeight: 1.1, color: COLORS.inkSoft }}>
+        <p
+          style={{
+            marginTop: 7,
+            textAlign: "center",
+            fontFamily: "var(--ln-hand)",
+            fontWeight: 600,
+            fontSize: 21,
+            lineHeight: 1.1,
+            color: COLORS.inkSoft,
+          }}
+        >
           {caption}
         </p>
       )}

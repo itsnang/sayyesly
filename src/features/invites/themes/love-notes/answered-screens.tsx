@@ -41,36 +41,79 @@ export function YesScreen({
           <WaxSeal size={54} />
         </div>
 
-        <div style={{ fontFamily: "var(--ln-print)", fontSize: 10.5, fontWeight: 500, letterSpacing: "0.16em", textTransform: "uppercase", color: COLORS.inkSoft }}>
+        <div
+          style={{
+            fontFamily: "var(--ln-marker)",
+            fontSize: 11.5,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            color: COLORS.inkSoft,
+          }}
+        >
           {justAnswered ? "sealed" : "it's a plan"}
         </div>
 
-        <h1 style={{ margin: "10px 0 0", fontFamily: "var(--ln-marker)", fontWeight: 400, fontSize: "clamp(36px, 10vw, 46px)", lineHeight: 1.08, color: COLORS.burgundyDeep }}>
+        <h1
+          style={{
+            margin: "10px 0 0",
+            fontFamily: "var(--ln-hand)",
+            fontWeight: 700,
+            fontSize: "clamp(42px, 11vw, 54px)",
+            lineHeight: 0.98,
+            letterSpacing: "-0.01em",
+            color: COLORS.burgundyDeep,
+          }}
+        >
           see you then
         </h1>
 
         {when && (
           <div style={{ marginTop: 24, padding: "18px 16px", borderRadius: 4, background: "#fffdf9", border: `1px solid ${COLORS.border}` }}>
-            <div style={{ fontFamily: "var(--ln-marker)", fontSize: 22, color: COLORS.burgundyDeep }}>
+            <div style={{ fontFamily: "var(--ln-hand)", fontWeight: 700, fontSize: 26, lineHeight: 1.1, color: COLORS.burgundyDeep }}>
               {when.weekday}, {when.date}
             </div>
-            <div style={{ marginTop: 4, fontFamily: "var(--ln-print)", fontSize: 15, fontWeight: 600, color: COLORS.burgundyBright }}>
+            <div
+              style={{
+                marginTop: 4,
+                fontFamily: "var(--ln-print)",
+                fontSize: 15,
+                fontWeight: 600,
+                letterSpacing: "0.03em",
+                fontVariantNumeric: "tabular-nums",
+                color: COLORS.burgundyBright,
+              }}
+            >
               {when.time}
             </div>
-            <div style={{ marginTop: 4, fontFamily: "var(--ln-print)", fontSize: 11, color: COLORS.inkSoft }}>{tz}</div>
+            <div style={{ marginTop: 4, fontFamily: "var(--ln-print)", fontSize: 11.5, letterSpacing: "0.04em", color: COLORS.inkSoft }}>
+              {tz}
+            </div>
           </div>
         )}
 
         {headline && (
           <div style={{ marginTop: 20 }}>
-            <div style={{ fontFamily: "var(--ln-marker)", fontSize: 24, color: COLORS.ink }}>{headline}</div>
-            {place && <div style={{ marginTop: 4, fontFamily: "var(--ln-pen)", fontSize: 23, color: COLORS.inkSoft }}>{place}</div>}
+            <div style={{ fontFamily: "var(--ln-hand)", fontWeight: 700, fontSize: 28, lineHeight: 1.1, color: COLORS.ink }}>{headline}</div>
+            {place && (
+              <div style={{ marginTop: 5, fontFamily: "var(--ln-marker)", fontSize: 15.5, letterSpacing: "0.02em", color: COLORS.inkSoft }}>
+                {place}
+              </div>
+            )}
             {plan.mapUrl && (
               <a
                 href={plan.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ display: "inline-block", marginTop: 6, fontFamily: "var(--ln-pen)", fontSize: 22, color: COLORS.burgundyBright, textDecoration: "underline", textUnderlineOffset: 4 }}
+                style={{
+                  display: "inline-block",
+                  marginTop: 8,
+                  fontFamily: "var(--ln-marker)",
+                  fontSize: 14.5,
+                  letterSpacing: "0.03em",
+                  color: COLORS.burgundyBright,
+                  textDecoration: "underline",
+                  textUnderlineOffset: 4,
+                }}
               >
                 → open in maps
               </a>
@@ -79,7 +122,17 @@ export function YesScreen({
         )}
 
         {answer.note && (
-          <p style={{ marginTop: 22, fontFamily: "var(--ln-pen)", fontSize: 24, color: COLORS.inkSoft, whiteSpace: "pre-line" }}>
+          <p
+            style={{
+              marginTop: 22,
+              fontFamily: "var(--ln-hand)",
+              fontWeight: 500,
+              fontSize: 25,
+              lineHeight: 1.2,
+              color: COLORS.inkSoft,
+              whiteSpace: "pre-line",
+            }}
+          >
             &ldquo;{answer.note}&rdquo;
           </p>
         )}
@@ -107,13 +160,31 @@ export function MaybeLaterScreen({ justAnswered }: { justAnswered: boolean }) {
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
           <Rosebud width={52} />
         </div>
-        <div style={{ fontFamily: "var(--ln-print)", fontSize: 10.5, fontWeight: 500, letterSpacing: "0.16em", textTransform: "uppercase", color: COLORS.inkSoft }}>
+        <div
+          style={{
+            fontFamily: "var(--ln-marker)",
+            fontSize: 11.5,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            color: COLORS.inkSoft,
+          }}
+        >
           {justAnswered ? "reply sent" : "your reply"}
         </div>
-        <h1 style={{ margin: "10px 0 0", fontFamily: "var(--ln-marker)", fontWeight: 400, fontSize: "clamp(30px, 8.5vw, 38px)", color: COLORS.burgundyDeep }}>
+        <h1
+          style={{
+            margin: "10px 0 0",
+            fontFamily: "var(--ln-hand)",
+            fontWeight: 700,
+            fontSize: "clamp(36px, 9.5vw, 46px)",
+            lineHeight: 0.98,
+            letterSpacing: "-0.01em",
+            color: COLORS.burgundyDeep,
+          }}
+        >
           maybe another time
         </h1>
-        <p style={{ margin: "12px 0 0", fontFamily: "var(--ln-pen)", fontSize: 24, lineHeight: 1.25, color: COLORS.inkSoft }}>
+        <p style={{ margin: "12px 0 0", fontFamily: "var(--ln-marker)", fontSize: 15.5, lineHeight: 1.5, color: COLORS.inkSoft }}>
           thanks for letting me know.
         </p>
       </div>

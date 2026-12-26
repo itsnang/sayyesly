@@ -70,7 +70,17 @@ export function RsvpSpread({
     >
       {/* Top corners matching Ref #5 bottom-left */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-        <p style={{ margin: 0, fontFamily: "var(--ln-pen)", fontSize: 32, lineHeight: 0.9, color: COLORS.goldCream, transform: "rotate(-4deg)" }}>
+        <p
+          style={{
+            margin: 0,
+            fontFamily: "var(--ln-hand)",
+            fontWeight: 700,
+            fontSize: 34,
+            lineHeight: 0.88,
+            color: COLORS.goldCream,
+            transform: "rotate(-4deg)",
+          }}
+        >
           save the
           <br />
           date
@@ -112,7 +122,17 @@ export function RsvpSpread({
           boxShadow: "0 12px 28px rgba(24, 3, 7, 0.36)",
         }}
       >
-        <p style={{ margin: "0 0 10px", textAlign: "center", fontFamily: "var(--ln-print)", fontSize: 10.5, letterSpacing: "0.08em", color: COLORS.inkSoft }}>
+        <p
+          style={{
+            margin: "0 0 10px",
+            textAlign: "center",
+            fontFamily: "var(--ln-print)",
+            fontSize: 10.5,
+            fontWeight: 500,
+            letterSpacing: "0.08em",
+            color: COLORS.inkSoft,
+          }}
+        >
           {timezoneLabel(invite.timezone)}
         </p>
 
@@ -140,7 +160,8 @@ export function RsvpSpread({
                     cursor: "pointer",
                     fontFamily: "var(--ln-print)",
                     fontSize: 13.5,
-                    fontWeight: selected ? 600 : 400,
+                    fontWeight: selected ? 600 : 500,
+                    fontVariantNumeric: "tabular-nums",
                   }}
                 >
                   <span>
@@ -207,6 +228,8 @@ export function RsvpSpread({
                     fontFamily: "var(--ln-print)",
                     fontSize: 10,
                     fontWeight: 600,
+                    letterSpacing: "0.06em",
+                    textTransform: "uppercase",
                     color: "#ffffff",
                     background: COLORS.crimson,
                   }}
@@ -247,6 +270,7 @@ export function RsvpSpread({
                       fontFamily: "var(--ln-print)",
                       fontSize: 12.5,
                       fontWeight: selected ? 700 : 500,
+                      fontVariantNumeric: "tabular-nums",
                       color: past ? "#c6b7b9" : selected ? COLORS.crimson : COLORS.ink,
                       cursor: past ? "default" : "pointer",
                       textDecoration: today ? "underline" : undefined,
@@ -280,7 +304,8 @@ export function RsvpSpread({
                       color: past ? "#c6b7b9" : selected ? "#ffffff" : COLORS.ink,
                       fontFamily: "var(--ln-print)",
                       fontSize: 12,
-                      fontWeight: selected ? 600 : 400,
+                      fontWeight: selected ? 600 : 500,
+                      fontVariantNumeric: "tabular-nums",
                       cursor: past ? "not-allowed" : "pointer",
                       textDecoration: past ? "line-through" : undefined,
                       opacity: past ? 0.55 : 1,
@@ -292,7 +317,19 @@ export function RsvpSpread({
               })}
             </div>
 
-            <label style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 12, fontFamily: "var(--ln-pen)", fontSize: 22, color: COLORS.inkSoft }}>
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                marginTop: 12,
+                fontFamily: "var(--ln-marker)",
+                fontSize: 14.5,
+                letterSpacing: "0.02em",
+                color: COLORS.inkSoft,
+              }}
+            >
               <span>or another time</span>
               <input
                 type="time"
@@ -302,6 +339,8 @@ export function RsvpSpread({
                 style={{
                   fontFamily: "var(--ln-print)",
                   fontSize: 12,
+                  fontWeight: 500,
+                  fontVariantNumeric: "tabular-nums",
                   color: COLORS.ink,
                   background: "#ffffff",
                   border: `1px solid ${COLORS.border}`,
@@ -320,7 +359,17 @@ export function RsvpSpread({
         )}
 
         {summary && (
-          <p style={{ margin: "12px 0 0", textAlign: "center", fontFamily: "var(--ln-pen)", fontSize: 24, color: COLORS.crimson }}>
+          <p
+            style={{
+              margin: "12px 0 0",
+              textAlign: "center",
+              fontFamily: "var(--ln-hand)",
+              fontWeight: 700,
+              fontSize: 25,
+              lineHeight: 1.1,
+              color: COLORS.crimson,
+            }}
+          >
             {summary}
           </p>
         )}
@@ -340,8 +389,9 @@ export function RsvpSpread({
               borderBottom: `1px dashed ${COLORS.border}`,
               background: "transparent",
               padding: "6px 4px",
-              fontFamily: "var(--ln-pen)",
-              fontSize: 23,
+              fontFamily: "var(--ln-hand)",
+              fontWeight: 500,
+              fontSize: 24,
               color: COLORS.ink,
               textAlign: "center",
               outline: "none",
@@ -370,7 +420,8 @@ export function RsvpSpread({
             background: selection.choice ? "#ffffff" : "rgba(255, 255, 255, 0.22)",
             color: selection.choice ? COLORS.crimson : "rgba(255, 255, 255, 0.72)",
             fontFamily: "var(--ln-marker)",
-            fontSize: 20,
+            fontSize: 17,
+            letterSpacing: "0.05em",
             cursor: selection.choice && !busy ? "pointer" : "not-allowed",
             boxShadow: selection.choice ? "0 10px 22px rgba(20, 2, 5, 0.35)" : "none",
           }}
@@ -387,9 +438,10 @@ export function RsvpSpread({
             style={{
               background: "none",
               border: "none",
-              color: "rgba(255, 244, 232, 0.85)",
-              fontFamily: "var(--ln-pen)",
-              fontSize: 23,
+              color: "rgba(255, 244, 232, 0.88)",
+              fontFamily: "var(--ln-marker)",
+              fontSize: 14.5,
+              letterSpacing: "0.03em",
               cursor: busy ? "not-allowed" : "pointer",
               textDecoration: "underline",
               textUnderlineOffset: 4,
@@ -397,7 +449,15 @@ export function RsvpSpread({
           >
             maybe another time
           </button>
-          <span style={{ fontFamily: "var(--ln-pen)", fontSize: 25, color: COLORS.goldCream, transform: "rotate(-4deg)" }}>
+          <span
+            style={{
+              fontFamily: "var(--ln-hand)",
+              fontWeight: 700,
+              fontSize: 26,
+              color: COLORS.goldCream,
+              transform: "rotate(-4deg)",
+            }}
+          >
             02.14
           </span>
         </div>

@@ -11,12 +11,15 @@ const stubFont = () => ({ variable: "", className: "" });
 mock.module("server-only", () => ({}));
 mock.module("next/font/google", () => ({
   Abril_Fatface: stubFont,
+  Architects_Daughter: stubFont,
+  Caveat: stubFont,
   Cormorant_Garamond: stubFont,
   Dancing_Script: stubFont,
   Geist: stubFont,
   Mansalva: stubFont,
   Nanum_Pen_Script: stubFont,
   Permanent_Marker: stubFont,
+  Space_Grotesk: stubFont,
 }));
 
 const NOW = new Date("2026-10-01T12:00:00Z");

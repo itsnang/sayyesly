@@ -29,13 +29,14 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
         boxShadow: "0 20px 44px rgba(14, 2, 4, 0.55)",
       }}
     >
-      {/* Ref #3 iconic header: THIS REMINDS ME OF You */}
+      {/* Ref #3 iconic header: Space Grotesk tracked uppercase + bold Caveat "You" */}
       <div style={{ textAlign: "center" }}>
         <span
           style={{
-            fontFamily: "var(--ln-editorial)",
-            fontSize: 15,
-            letterSpacing: "0.14em",
+            fontFamily: "var(--ln-print)",
+            fontWeight: 600,
+            fontSize: 13,
+            letterSpacing: "0.16em",
             textTransform: "uppercase",
             color: COLORS.cream,
           }}
@@ -44,9 +45,10 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
         </span>
         <span
           style={{
-            fontFamily: "var(--ln-pen)",
-            fontSize: 42,
-            lineHeight: 0.75,
+            fontFamily: "var(--ln-hand)",
+            fontWeight: 700,
+            fontSize: 46,
+            lineHeight: 0.78,
             color: COLORS.goldCream,
           }}
         >
@@ -70,10 +72,27 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
         >
           <VinylSleeve coverUrl={`https://i.ytimg.com/vi/${song.id}/hqdefault.jpg`} size={76} />
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontFamily: "var(--ln-print)", fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: COLORS.goldCream }}>
+            <div
+              style={{
+                fontFamily: "var(--ln-marker)",
+                fontSize: 11,
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                color: COLORS.goldCream,
+              }}
+            >
               ♪ playing for you
             </div>
-            <p style={{ margin: "4px 0 0", fontFamily: "var(--ln-pen)", fontSize: 25, lineHeight: 1.12, color: COLORS.cream }}>
+            <p
+              style={{
+                margin: "4px 0 0",
+                fontFamily: "var(--ln-hand)",
+                fontWeight: 700,
+                fontSize: 28,
+                lineHeight: 1.05,
+                color: COLORS.cream,
+              }}
+            >
               our song
             </p>
             <a
@@ -84,8 +103,10 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
                 display: "inline-block",
                 marginTop: 4,
                 fontFamily: "var(--ln-print)",
-                fontSize: 11.5,
-                color: "rgba(250, 244, 236, 0.75)",
+                fontSize: 12,
+                fontWeight: 500,
+                letterSpacing: "0.02em",
+                color: "rgba(250, 244, 236, 0.78)",
                 textDecoration: "underline",
                 textUnderlineOffset: 3,
               }}
@@ -100,7 +121,16 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
       {hasMultipleStops ? (
         <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 18 }}>
           {plan.title && (
-            <div style={{ textAlign: "center", fontFamily: "var(--ln-print)", fontSize: 10.5, letterSpacing: "0.16em", textTransform: "uppercase", color: COLORS.goldCream }}>
+            <div
+              style={{
+                textAlign: "center",
+                fontFamily: "var(--ln-marker)",
+                fontSize: 11.5,
+                letterSpacing: "0.14em",
+                textTransform: "uppercase",
+                color: COLORS.goldCream,
+              }}
+            >
               {plan.title}
             </div>
           )}
@@ -115,21 +145,57 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-                <h2 style={{ margin: 0, fontFamily: "var(--ln-editorial)", fontSize: 20, fontWeight: 600, color: COLORS.cream }}>
-                  {String(idx + 1).padStart(2, "0")} · {stop.title}
+                <h2
+                  style={{
+                    margin: 0,
+                    fontFamily: "var(--ln-hand)",
+                    fontSize: 26,
+                    fontWeight: 700,
+                    lineHeight: 1.1,
+                    color: COLORS.cream,
+                    display: "flex",
+                    alignItems: "baseline",
+                    gap: 8,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: "var(--ln-marker)",
+                      fontWeight: 400,
+                      fontSize: 13,
+                      letterSpacing: "0.08em",
+                      color: COLORS.goldCream,
+                    }}
+                  >
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
+                  <span>{stop.title}</span>
                 </h2>
-                {stop.time && <span style={{ fontFamily: "var(--ln-print)", fontSize: 11, color: COLORS.goldCream }}>{stop.time}</span>}
+                {stop.time && (
+                  <span
+                    style={{
+                      fontFamily: "var(--ln-print)",
+                      fontSize: 11.5,
+                      fontWeight: 500,
+                      letterSpacing: "0.04em",
+                      fontVariantNumeric: "tabular-nums",
+                      color: COLORS.goldCream,
+                    }}
+                  >
+                    {stop.time}
+                  </span>
+                )}
               </div>
               {stop.description && (
-                <p style={{ margin: "6px 0 0", fontFamily: "var(--ln-print)", fontSize: 13, lineHeight: 1.48, color: "rgba(250, 244, 236, 0.8)" }}>
+                <p style={{ margin: "6px 0 0", fontFamily: "var(--ln-print)", fontSize: 13, lineHeight: 1.54, color: "rgba(250, 244, 236, 0.82)" }}>
                   {stop.description}
                 </p>
               )}
               {(stop.place || stop.mapUrl) && (
-                <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: "4px 12px", fontSize: 12.5 }}>
+                <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: "4px 12px", fontSize: 12.5, fontFamily: "var(--ln-print)" }}>
                   {stop.place && <span style={{ color: COLORS.goldCream }}>{stop.place}</span>}
                   {stop.mapUrl && (
-                    <a href={stop.mapUrl} target="_blank" rel="noopener noreferrer" style={{ color: COLORS.cream, textDecoration: "underline" }}>
+                    <a href={stop.mapUrl} target="_blank" rel="noopener noreferrer" style={{ color: COLORS.cream, textDecoration: "underline", textUnderlineOffset: 3 }}>
                       open map ↗
                     </a>
                   )}
@@ -149,18 +215,46 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
         </div>
       ) : hasSingleDetails ? (
         <div style={{ marginTop: 24, textAlign: "center" }}>
-          <div style={{ fontFamily: "var(--ln-print)", fontSize: 10, letterSpacing: "0.18em", textTransform: "uppercase", color: COLORS.goldCream }}>
+          <div
+            style={{
+              fontFamily: "var(--ln-marker)",
+              fontSize: 11.5,
+              letterSpacing: "0.14em",
+              textTransform: "uppercase",
+              color: COLORS.goldCream,
+            }}
+          >
             the plan
           </div>
 
           {(plan.activity || plan.place) && (
-            <h2 style={{ margin: "6px 0 0", fontFamily: "var(--ln-editorial)", fontWeight: 500, fontSize: "clamp(26px, 7.2vw, 32px)", lineHeight: 1.15, color: COLORS.cream }}>
+            <h2
+              style={{
+                margin: "6px 0 0",
+                fontFamily: "var(--ln-hand)",
+                fontWeight: 700,
+                fontSize: "clamp(32px, 8.8vw, 40px)",
+                lineHeight: 1.04,
+                letterSpacing: "-0.01em",
+                color: COLORS.cream,
+              }}
+            >
               {plan.activity || plan.place}
             </h2>
           )}
 
           {plan.activity && plan.place && (
-            <p style={{ margin: "5px 0 0", fontFamily: "var(--ln-pen)", fontSize: 25, color: COLORS.goldCream }}>{plan.place}</p>
+            <p
+              style={{
+                margin: "6px 0 0",
+                fontFamily: "var(--ln-marker)",
+                fontSize: 15,
+                letterSpacing: "0.03em",
+                color: COLORS.goldCream,
+              }}
+            >
+              {plan.place}
+            </p>
           )}
 
           {plan.mapUrl && (
@@ -170,9 +264,11 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
               rel="noopener noreferrer"
               style={{
                 display: "inline-block",
-                marginTop: 6,
+                marginTop: 8,
                 fontFamily: "var(--ln-print)",
                 fontSize: 12,
+                fontWeight: 500,
+                letterSpacing: "0.03em",
                 color: COLORS.cream,
                 textDecoration: "underline",
                 textUnderlineOffset: 4,

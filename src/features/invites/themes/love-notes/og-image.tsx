@@ -12,8 +12,9 @@ import { COLORS } from "./palette";
  * Never reveals the Recipient's name or the question before they break the seal.
  */
 export async function renderLoveNotesOgImage() {
-  const [caveat, geist, khmerFonts] = await Promise.all([
+  const [caveat, architectsDaughter, geist, khmerFonts] = await Promise.all([
     readFile(join(process.cwd(), "assets/Caveat-Bold.ttf")),
+    readFile(join(process.cwd(), "assets/ArchitectsDaughter-Regular.ttf")),
     readFile(join(process.cwd(), "assets/Geist-Regular.ttf")),
     loadKhmerOgFonts(),
   ]);
@@ -167,9 +168,9 @@ export async function renderLoveNotesOgImage() {
 
           <div
             style={{
-              fontFamily: `Geist, ${KHMER_OG_FONT}`,
+              fontFamily: `Architects Daughter, ${KHMER_OG_FONT}`,
               fontSize: 17,
-              letterSpacing: 3.4,
+              letterSpacing: 2.8,
               textTransform: "uppercase",
               color: COLORS.burgundyBright,
               marginTop: 10,
@@ -185,7 +186,7 @@ export async function renderLoveNotesOgImage() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            fontFamily: `Geist, ${KHMER_OG_FONT}`,
+            fontFamily: `Architects Daughter, ${KHMER_OG_FONT}`,
             fontSize: 14,
             letterSpacing: 2,
             color: COLORS.inkSoft,
@@ -201,6 +202,7 @@ export async function renderLoveNotesOgImage() {
       ...OG_IMAGE_SIZE,
       fonts: [
         { name: "Caveat", data: caveat, style: "normal", weight: 700 },
+        { name: "Architects Daughter", data: architectsDaughter, style: "normal", weight: 400 },
         { name: "Geist", data: geist, style: "normal", weight: 400 },
         ...khmerFonts,
       ],

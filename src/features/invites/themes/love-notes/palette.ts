@@ -37,8 +37,14 @@ export const COLORS = {
 } as const;
 
 export const CSS_VARIABLES: Record<string, string> = {
+  // lornsamnang.com `--wf-hand` (Caveat): expressive handwritten display & script accents
+  "--ln-hand": "var(--ln-font-hand), var(--ln-font-marker), var(--font-khmer), cursive",
+  // lornsamnang.com `--wf-marker` (Architects Daughter): handmade marker headings, eyebrows & marginalia
   "--ln-marker": "var(--ln-font-marker), var(--font-khmer), cursive",
-  "--ln-pen": "var(--ln-font-pen), var(--font-khmer), cursive",
+  // Handwritten script alias (Caveat) for captions, notes & romantic highlights
+  "--ln-pen": "var(--ln-font-hand), var(--ln-font-marker), var(--font-khmer), cursive",
+  // lornsamnang.com body sans (Space Grotesk): geometric printed labels, calendar & metadata
   "--ln-print": "var(--ln-font-print), var(--font-khmer), ui-sans-serif, system-ui, sans-serif",
-  "--ln-editorial": 'var(--font-fraunces), Georgia, var(--font-khmer), serif',
+  // Vintage editorial serif accent (postal engraving on velvet envelope)
+  "--ln-editorial": "var(--font-fraunces), Georgia, var(--font-khmer), serif",
 };

@@ -9,7 +9,7 @@ import { usePlanSelection } from "../shared/use-plan-selection";
 import type { InviteThemeProps } from "../types";
 import { MaybeLaterScreen, YesScreen } from "./answered-screens";
 import { EnvelopeOpener } from "./envelope-opener";
-import { markerFont, penFont, printFont } from "./fonts";
+import { handFont, markerFont, printFont } from "./fonts";
 import { NotesSpread } from "./notes-spread";
 import { CSS_VARIABLES, COLORS } from "./palette";
 import { PlanSpread } from "./plan-spread";
@@ -104,7 +104,7 @@ export function LoveNotesInvite(props: InviteThemeProps) {
 
   return (
     <div
-      className={`${markerFont.variable} ${penFont.variable} ${printFont.variable}`}
+      className={`${handFont.variable} ${markerFont.variable} ${printFont.variable}`}
       style={{
         ...(CSS_VARIABLES as CSSProperties),
         minHeight: "100svh",
@@ -112,6 +112,8 @@ export function LoveNotesInvite(props: InviteThemeProps) {
         flexShrink: 0,
         overflowX: "clip",
         color: COLORS.ink,
+        fontFamily: "var(--ln-print)",
+        WebkitFontSmoothing: "antialiased",
       }}
     >
       {screen}

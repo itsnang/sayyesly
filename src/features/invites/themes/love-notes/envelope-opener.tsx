@@ -152,7 +152,17 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
             }}
           >
             <Rosebud width={42} />
-            <p style={{ fontFamily: "var(--ln-pen)", fontSize: 25, color: "#4e181d", marginTop: 6, lineHeight: 1.08 }}>
+            <p
+              style={{
+                fontFamily: "var(--ln-hand)",
+                fontWeight: 500,
+                fontSize: 23,
+                color: "#4e181d",
+                marginTop: 6,
+                lineHeight: 1.06,
+                letterSpacing: "0.01em",
+              }}
+            >
               Roses are red,
               <br />
               Violets are blue…
@@ -160,10 +170,11 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
             <div aria-hidden="true" style={{ width: "66%", height: 1, background: "rgba(78, 24, 29, 0.55)", margin: "10px 0 11px" }} />
             <h1
               style={{
-                fontFamily: "var(--ln-marker)",
-                fontWeight: 400,
-                fontSize: "clamp(23px, 6.4vw, 29px)",
-                lineHeight: 1.16,
+                fontFamily: "var(--ln-hand)",
+                fontWeight: 700,
+                fontSize: "clamp(28px, 7.6vw, 35px)",
+                lineHeight: 1.02,
+                letterSpacing: "-0.01em",
                 color: "#4e181d",
                 margin: 0,
                 textWrap: "balance",
@@ -222,6 +233,7 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
               fontStyle: "italic",
               fontWeight: 500,
               fontSize: 13.5,
+              letterSpacing: "0.02em",
               lineHeight: 1.08,
               color: "#98111d",
             }}
@@ -267,8 +279,9 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
               background: "none",
               border: "none",
               cursor: "pointer",
-              fontFamily: "var(--ln-pen)",
-              fontSize: 25,
+              fontFamily: "var(--ln-marker)",
+              fontSize: 16,
+              letterSpacing: "0.05em",
               color: COLORS.oxblood,
               padding: "6px 14px",
             }}
@@ -288,7 +301,8 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
               padding: "11px 26px",
               fontFamily: "var(--ln-print)",
               fontSize: 13.5,
-              fontWeight: 500,
+              fontWeight: 600,
+              letterSpacing: "0.04em",
               cursor: "pointer",
               boxShadow: "0 8px 20px rgba(67, 13, 19, 0.25)",
             }}

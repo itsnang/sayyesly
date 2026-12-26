@@ -130,14 +130,16 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
           ))}
         </div>
 
-        {/* VOL. I / 02.14 clean sans header */}
+        {/* VOL. I / 02.14 clean Space Grotesk header */}
         <div
           style={{
             display: "flex",
             justifyContent: "space-between",
             fontFamily: "var(--ln-print)",
-            fontSize: 12,
-            letterSpacing: "0.06em",
+            fontSize: 11.5,
+            fontWeight: 600,
+            letterSpacing: "0.14em",
+            fontVariantNumeric: "tabular-nums",
             color: "#433638",
             paddingRight: 10,
           }}
@@ -146,31 +148,32 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
           <span>02.14</span>
         </div>
 
-        {/* Chunky burgundy [LOVE NOTES] title */}
+        {/* Bracketed [LOVE NOTES] marker title (echoes lornsamnang.com wf-region in Architects Daughter) */}
         <h1
           style={{
             margin: "22px 0 0",
             textAlign: "center",
             fontFamily: "var(--ln-marker)",
             fontWeight: 400,
-            fontSize: "clamp(32px, 8.8vw, 38px)",
-            letterSpacing: "0.04em",
+            fontSize: "clamp(26px, 7.6vw, 33px)",
+            letterSpacing: "0.09em",
             color: "#7c1118",
-            lineHeight: 1.05,
+            lineHeight: 1.08,
           }}
         >
           [LOVE NOTES]
         </h1>
 
-        {/* Clean compact centered paragraph (exact Ref #2 proportions) */}
+        {/* Clean compact centered paragraph in Space Grotesk (exact Ref #2 proportions) */}
         <p
           style={{
             margin: "12px auto 0",
-            maxWidth: 280,
+            maxWidth: 288,
             textAlign: "center",
             fontFamily: "var(--ln-print)",
-            fontSize: 12.5,
-            lineHeight: 1.48,
+            fontSize: 13,
+            lineHeight: 1.56,
+            letterSpacing: "-0.005em",
             color: "#3e3133",
             whiteSpace: "pre-line",
           }}
@@ -233,7 +236,17 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
                     ) : (
                       <SketchHeart size={18} color={i % 2 === 0 ? "#f4f1ec" : "#7c1118"} />
                     )}
-                    <span style={{ fontFamily: "var(--ln-print)", fontSize: 8.5, textTransform: "uppercase" }}>{frame.label}</span>
+                    <span
+                      style={{
+                        fontFamily: "var(--ln-print)",
+                        fontSize: 8.5,
+                        fontWeight: 600,
+                        letterSpacing: "0.12em",
+                        textTransform: "uppercase",
+                      }}
+                    >
+                      {frame.label}
+                    </span>
                   </div>
                 )}
               </div>
@@ -248,14 +261,15 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
           </div>
         </div>
 
-        {/* Ref #2 annotation row: "a small memory" + curved arrow left, reflection + heart right */}
+        {/* Ref #2 annotation row: "a small memory" (wf-note marker) + curved arrow left, Caveat reflection + heart right */}
         <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: 14, alignItems: "center", marginTop: 18, paddingRight: 10 }}>
           <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
             <span
               style={{
                 fontFamily: "var(--ln-marker)",
-                fontSize: 17,
-                lineHeight: 1.05,
+                fontSize: 15,
+                lineHeight: 1.15,
+                letterSpacing: "0.02em",
                 color: "#7c1118",
                 paddingLeft: 18,
                 transform: "rotate(-3deg)",
@@ -269,7 +283,17 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
           </div>
 
           <div style={{ textAlign: "right" }}>
-            <p style={{ fontFamily: "var(--ln-print)", fontSize: 11.5, lineHeight: 1.45, color: "#4e3f41", margin: 0, transform: "rotate(1.5deg)" }}>
+            <p
+              style={{
+                fontFamily: "var(--ln-hand)",
+                fontWeight: 600,
+                fontSize: 19,
+                lineHeight: 1.18,
+                color: "#4e3f41",
+                margin: 0,
+                transform: "rotate(1.5deg)",
+              }}
+            >
               {invite.question.map((s) => s.text).join("")}
             </p>
             <SketchHeart size={26} rotate={-10} style={{ margin: "12px 0 0 auto" }} />
@@ -285,6 +309,8 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
             marginTop: 22,
             fontFamily: "var(--ln-print)",
             fontSize: 10.5,
+            fontWeight: 500,
+            letterSpacing: "0.04em",
             color: "#5b4c4e",
             paddingRight: 10,
           }}
