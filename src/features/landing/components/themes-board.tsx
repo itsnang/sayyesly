@@ -2,31 +2,104 @@ import Image from "next/image";
 import Link from "next/link";
 import { Heart, Sparkle, Star } from "@/components/shared/doodles";
 import { Tape } from "@/components/shared/studio";
-import { SalePrice } from "@/components/shared/ui";
-import { isOnSale, percentOff } from "@/lib/format";
-import type { ReactNode } from "react";
+import { formatUsd, isOnSale, percentOff, priceLabel, type ThemePrice } from "@/lib/format";
 import type { LandingThemePrices } from "../server/theme-prices";
 import { ThemesMotion } from "./themes-motion";
 
-function Polaroid({
+/** Hand-stamped ink price tag pressed onto the corner of each studio print. */
+function PrintStamp({ price, label, tilt }: { price: ThemePrice | "free"; label?: string; tilt: string }) {
+  if (price === "free") {
+    return (
+      <span
+        data-stamp=""
+        className={`pointer-events-none absolute top-2.5 right-2.5 inline-flex flex-col items-center rounded-[2px] border-[1.5px] border-ink/80 bg-card/92 px-2 py-1 font-mono text-[11px] leading-none font-bold tracking-[0.14em] text-ink uppercase shadow-[0_2px_6px_-2px_rgba(45,22,15,0.28)] ring-1 ring-ink/15 ring-inset ${tilt}`}
+      >
+        FREE
+      </span>
+    );
+  }
+
+  if (isOnSale(price)) {
+    return (
+      <span
+        data-stamp=""
+        className={`pointer-events-none absolute top-2.5 right-2.5 inline-flex flex-col items-end rounded-[2px] border-[1.5px] border-rose-deep/85 bg-card/94 px-2 py-1 font-mono leading-none text-rose-deep shadow-[0_2px_6px_-2px_rgba(94,21,29,0.28)] ring-1 ring-rose-deep/20 ring-inset ${tilt}`}
+      >
+        <span className="text-[9px] font-bold tracking-[0.14em] uppercase">{percentOff(price)}% off</span>
+        <span className="mt-0.5 inline-flex items-baseline gap-1 text-[11.5px] font-bold">
+          <span className="sr-only">was</span>
+          <s className="text-[10px] font-normal text-muted">{formatUsd(price.regularPriceCents)}</s>
+          <span className="sr-only">, now</span>
+          <span>{priceLabel(price.priceCents)}</span>
+        </span>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      data-stamp=""
+      className={`pointer-events-none absolute top-2.5 right-2.5 inline-flex flex-col items-end rounded-[2px] border-[1.5px] border-rose-deep/80 bg-card/92 px-2 py-1 font-mono leading-none text-rose-deep shadow-[0_2px_6px_-2px_rgba(45,22,15,0.25)] ring-1 ring-rose-deep/20 ring-inset ${tilt}`}
+    >
+      {label && <span className="text-[8.5px] tracking-[0.14em] uppercase">{label}</span>}
+      <span className="text-[11px] font-bold">{priceLabel(price.priceCents)}</span>
+    </span>
+  );
+}
+
+type CornerTapeLayout = "corners" | "skewed-left" | "skewed-right";
+
+function CornerTapes({ layout }: { layout: CornerTapeLayout }) {
+  if (layout === "corners") {
+    return (
+      <>
+        <Tape className="-top-2.5 -left-3 h-5 w-14 -rotate-[32deg]" />
+        <Tape className="-top-2.5 -right-3 h-5 w-14 rotate-[30deg]" />
+      </>
+    );
+  }
+  if (layout === "skewed-left") {
+    return (
+      <>
+        <Tape className="-top-2.5 -left-2.5 h-5 w-16 -rotate-[24deg]" />
+        <Tape className="-top-2 -right-3 h-4 w-12 rotate-[28deg]" />
+      </>
+    );
+  }
+  return (
+    <>
+      <Tape className="-top-2 -left-3 h-4 w-12 -rotate-[22deg]" />
+      <Tape className="-top-2.5 -right-2.5 h-5 w-16 rotate-[34deg]" />
+    </>
+  );
+}
+
+function StudioPrint({
+  index,
   src,
   alt,
   caption,
   price,
+  stampLabel,
+  stampTilt,
   note,
   href,
-  stamp,
+  tapeLayout,
+  featured,
   className,
 }: {
+  index: string;
   src: string;
   alt: string;
   caption: string;
-  price: ReactNode;
+  price: ThemePrice | "free";
+  stampLabel?: string;
+  stampTilt: string;
   /** One line on what the Theme looks like. */
   note: string;
   href: string;
-  /** A rubber-stamp word in the photo's corner, e.g. "new". */
-  stamp?: string;
+  tapeLayout: CornerTapeLayout;
+  featured?: boolean;
   className: string;
 }) {
   return (
@@ -34,32 +107,40 @@ function Polaroid({
       href={href}
       data-deal=""
       data-lift=""
-      className={`group relative block w-[250px] bg-card p-3 pb-4 shadow-[0_16px_30px_-16px_rgba(60,30,20,0.45)] motion-reduce:transition-transform motion-reduce:hover:rotate-0 ${className}`}
+      className={`group relative block w-[256px] rounded-[2px] border border-ink/15 bg-card p-3 pb-4 shadow-[0_18px_32px_-16px_rgba(48,24,16,0.44),0_4px_10px_-4px_rgba(48,24,16,0.14)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose motion-reduce:transition-transform motion-reduce:hover:rotate-0 ${className}`}
     >
-      <Tape className="-top-3 left-1/2 -translate-x-1/2 -rotate-3" />
-      <span className="relative block aspect-square overflow-hidden bg-surface">
-        <Image src={src} alt={alt} fill sizes="250px" className="object-cover object-[50%_32%]" />
-        {stamp && (
-          <span data-stamp="" className="absolute top-2.5 right-2.5 rotate-[-8deg] rounded-[4px] border-[1.5px] border-rose bg-card/85 px-1.5 py-0.5 font-mono text-[11px] tracking-[0.12em] text-rose uppercase">
-            {stamp}
+      <CornerTapes layout={tapeLayout} />
+      <span className="relative block aspect-square overflow-hidden border border-ink/10 bg-surface">
+        <Image src={src} alt={alt} fill sizes="256px" className="object-cover object-[50%_30%]" />
+        <PrintStamp price={price} {...(stampLabel ? { label: stampLabel } : {})} tilt={stampTilt} />
+      </span>
+      <span className="mt-3 flex items-baseline justify-between gap-2 font-mono text-[13px] text-ink">
+        <span>
+          <span aria-hidden="true" className="mr-1.5 text-[11px] text-faint">
+            {index}
           </span>
-        )}
+          {caption}
+        </span>
+        {featured && <span className="text-[10px] tracking-[0.12em] text-rose-deep uppercase">feb 14</span>}
       </span>
-      <span className="mt-3 flex items-baseline justify-between font-mono text-[13px] text-ink">
-        {caption}
-        <span className="text-muted">{price}</span>
+      <span className="mt-1.5 block text-[13px] leading-snug text-muted">{note}</span>
+      <span className="mt-2.5 inline-flex items-center gap-1 border-b border-dashed border-ink/25 pb-0.5 font-mono text-[11.5px] text-muted transition-colors group-hover:border-ink group-hover:text-ink">
+        try live demo →
       </span>
-      <span className="mt-1 block text-[13px] leading-snug text-muted">{note}</span>
-      <span className="mt-2 block font-mono text-[11.5px] text-muted group-hover:text-ink">try it →</span>
     </Link>
   );
 }
 
 export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
   const loveNotesPrice = prices["love-notes"];
-  const christmasPrice = prices["christmas-cat"];
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
+
+  const themeCount =
+    (loveNotesPrice !== undefined ? 1 : 0) +
+    (envelopePrice !== undefined ? 1 : 0) +
+    (binderPrice !== undefined ? 1 : 0) +
+    1;
 
   return (
     <section id="themes" aria-labelledby="themes-title" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5 sm:mt-36 sm:px-8">
@@ -68,100 +149,121 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
           Pick a mood
         </h2>
         <p className="mx-auto mt-2 max-w-md text-[15px] text-muted">
-          A Theme is the look and the personality. The question, the plan and the answer work the same in all of them.
+          A Theme is the paper and the personality. Your question, plan, song and Telegram ping work the same in all of them.
         </p>
       </div>
 
       <ThemesMotion>
-      <div className="relative mt-14 flex flex-wrap items-start justify-center gap-x-10 gap-y-14">
-        {loveNotesPrice !== undefined && (
-          <Polaroid
-            src="/themes/love-notes.png"
-            alt="the Love Notes Theme: a burgundy wax-sealed Valentine love letter"
-            caption="love notes"
-            price={<SalePrice price={loveNotesPrice} />}
-            note="Burgundy wax-sealed love letter with your question, a song and a keepsake card."
-            href="/demo?theme=love-notes"
-            stamp={isOnSale(loveNotesPrice) ? `${percentOff(loveNotesPrice)}% off` : "valentine"}
-            className="-rotate-2"
-          />
-        )}
-        {christmasPrice !== undefined && (
-          <Polaroid
-            src="/themes/christmas-cat.png"
-            alt="the Christmas Cat Theme: a snowy holiday kitten in a Santa hat"
-            caption="christmas cat"
-            price={<SalePrice price={christmasPrice} />}
-            note="Snowy holiday card with a kitten in a Santa hat and a cozy plan."
-            href="/demo?theme=christmas-cat"
-            stamp={isOnSale(christmasPrice) ? `${percentOff(christmasPrice)}% off` : "holiday"}
-            className="rotate-1 sm:mt-2"
-          />
-        )}
-        <Polaroid
-          src="/landing/step-ask.png"
-          alt="the Kitten Soft Theme"
-          caption="kitten soft"
-          price="free"
-          note="Pink grid paper, a kitten with flowers and your words in marker."
-          href="/demo?theme=kitten-soft"
-          className="rotate-2 sm:mt-4"
-        />
-        {envelopePrice !== undefined && (
-          // The sealed envelope on top of a second photo of the opened letter, like a small stack.
-          <div className="relative mt-4 sm:mr-20">
-            <div
-              aria-hidden="true"
-              data-deal=""
-              className="absolute inset-x-0 top-0 translate-x-24 translate-y-6 rotate-[9deg] bg-card p-3 shadow-[0_16px_30px_-16px_rgba(60,30,20,0.45)] max-sm:translate-x-3 max-sm:translate-y-10"
+        {/* Physical studio pinning surface: warm kraft/linen board with drafting dots */}
+        <div className="relative mt-12 rounded-[4px] border border-ink/12 bg-surface/75 bg-[radial-gradient(rgba(35,27,23,0.085)_1px,transparent_1px)] [background-size:20px_20px] px-4 pt-6 pb-14 shadow-[inset_0_1px_0_rgba(255,253,249,0.85)] sm:mt-14 sm:px-8 sm:pt-7 sm:pb-16">
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-ink/15 pb-3 font-mono text-[11px] tracking-[0.12em] text-muted uppercase">
+            <span>studio desk · 0{themeCount} valentine-ready themes</span>
+            <Link
+              href="/valentine"
+              className="inline-flex items-center gap-1.5 text-rose-deep transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose"
             >
-              <span className="relative block aspect-square overflow-hidden bg-surface">
-                <Image src="/landing/envelope-letter.png" alt="" fill sizes="250px" className="object-cover object-top" />
-              </span>
-            </div>
-            <Polaroid
-              src="/landing/envelope-card.png"
-              alt="the Envelope Theme: a sealed envelope that opens into a letter"
-              caption="envelope"
-              price={<SalePrice price={envelopePrice} />}
-              note="A sealed envelope that opens into a handwritten letter with your plan."
-              href="/demo?theme=envelope"
-              stamp={isOnSale(envelopePrice) ? `${percentOff(envelopePrice)}% off` : "new"}
-              className="-rotate-2"
-            />
+              <Heart className="size-3 fill-rose/20 text-rose-deep" strokeWidth={2.2} />
+              <span>valentine&apos;s lookbook →</span>
+            </Link>
           </div>
-        )}
-        {binderPrice !== undefined && (
-          <Polaroid
-            src="/landing/binder-card.png"
-            alt="the Binder Theme: a tabbed notebook for a multi-stop day"
-            caption="binder"
-            price={<SalePrice price={binderPrice} />}
-            note="A tabbed notebook that walks through your day, chapter by chapter."
-            href="/demo?theme=binder"
-            stamp={isOnSale(binderPrice) ? `${percentOff(binderPrice)}% off` : "chapters"}
-            className="rotate-2 sm:mt-2"
-          />
-        )}
 
-        {/* sticky note */}
-        <div data-sticky="" className="relative w-[230px] rotate-[1.5deg] bg-[#fbe99a] p-5 pt-6 shadow-[0_14px_26px_-16px_rgba(60,30,20,0.45)] sm:mt-4">
-          <p className="font-mono text-[12px] tracking-[0.06em] text-ink uppercase">every Theme comes with</p>
-          <ul className="mt-3 space-y-2 text-[14px] leading-snug text-ink">
-            {["your plan & up to 3 photos", "a song of your choice ♪", "a calendar in your time zone", "add to calendar & story card", "the Telegram ping"].map((item) => (
-              <li key={item} className="flex gap-2">
-                <span aria-hidden="true" className="text-rose">✓</span>
-                {item}
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 font-mono text-[11.5px] leading-snug text-ink/70">paid Themes: pay once with any KHQR banking app</p>
+          <div className="relative flex flex-wrap items-start justify-center gap-x-10 gap-y-14">
+            {loveNotesPrice !== undefined && (
+              <StudioPrint
+                index="01"
+                src="/themes/love-notes.png"
+                alt="the Love Notes Theme: a burgundy wax-sealed Valentine love letter"
+                caption="love notes"
+                price={loveNotesPrice}
+                stampLabel="valentine"
+                stampTilt="-rotate-[7deg]"
+                note="Burgundy wax-sealed love letter with your question, a song and a keepsake card."
+                href="/demo?theme=love-notes"
+                tapeLayout="corners"
+                featured
+                className="-rotate-[2.5deg]"
+              />
+            )}
+            {envelopePrice !== undefined && (
+              // The sealed envelope on top of a second photo of the opened letter, like a small stack.
+              <div className="relative mt-2 sm:mr-20 sm:mt-4">
+                <div
+                  aria-hidden="true"
+                  data-deal=""
+                  className="absolute inset-x-0 top-0 translate-x-24 translate-y-6 rotate-[9deg] rounded-[2px] border border-ink/15 bg-card p-3 shadow-[0_18px_32px_-16px_rgba(48,24,16,0.44)] max-sm:translate-x-3 max-sm:translate-y-10"
+                >
+                  <span className="relative block aspect-square overflow-hidden border border-ink/10 bg-surface">
+                    <Image src="/landing/envelope-letter.png" alt="" fill sizes="256px" className="object-cover object-top" />
+                  </span>
+                </div>
+                <StudioPrint
+                  index="02"
+                  src="/landing/envelope-card.png"
+                  alt="the Envelope Theme: a sealed envelope that opens into a letter"
+                  caption="envelope"
+                  price={envelopePrice}
+                  stampLabel="letter"
+                  stampTilt="rotate-[6deg]"
+                  note="A sealed envelope that opens into a handwritten letter with your plan."
+                  href="/demo?theme=envelope"
+                  tapeLayout="skewed-left"
+                  className="-rotate-[1.8deg]"
+                />
+              </div>
+            )}
+            {binderPrice !== undefined && (
+              <StudioPrint
+                index="03"
+                src="/landing/binder-card.png"
+                alt="the Binder Theme: a tabbed notebook for a multi-stop day"
+                caption="binder"
+                price={binderPrice}
+                stampLabel="chapters"
+                stampTilt="-rotate-[6deg]"
+                note="A tabbed notebook that walks through your day, chapter by chapter."
+                href="/demo?theme=binder"
+                tapeLayout="corners"
+                className="rotate-[2.2deg] sm:mt-2"
+              />
+            )}
+            <StudioPrint
+              index="04"
+              src="/landing/step-ask.png"
+              alt="the Kitten Soft Theme"
+              caption="kitten soft"
+              price="free"
+              stampTilt="rotate-[7deg]"
+              note="Pink grid paper, a kitten with flowers and your words in marker."
+              href="/demo?theme=kitten-soft"
+              tapeLayout="skewed-right"
+              className="-rotate-[1.4deg] sm:mt-4"
+            />
+
+            {/* sticky note pinned on the corner of the studio desk */}
+            <div
+              data-sticky=""
+              className="relative w-[236px] rotate-[1.8deg] rounded-[2px] border border-ink/10 bg-[#fbe99a] p-5 pt-6 shadow-[0_14px_26px_-16px_rgba(60,30,20,0.45)] sm:mt-4"
+            >
+              <Tape className="-top-2.5 left-1/2 h-5 w-14 -translate-x-1/2 -rotate-[4deg]" />
+              <p className="font-mono text-[12px] tracking-[0.06em] text-ink uppercase">every Theme comes with</p>
+              <ul className="mt-3 space-y-2 text-[14px] leading-snug text-ink">
+                {["your plan & up to 3 photos", "a song of your choice ♪", "a calendar in your time zone", "add to calendar & story card", "the Telegram ping"].map((item) => (
+                  <li key={item} className="flex gap-2">
+                    <span aria-hidden="true" className="text-rose-deep">
+                      ✓
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 font-mono text-[11.5px] leading-snug text-ink/70">paid Themes: pay once with any KHQR banking app</p>
+            </div>
+
+            <Star aria-hidden data-pop="" className="absolute -top-2 left-[8%] size-6 fill-sun text-ink max-md:hidden" />
+            <Sparkle aria-hidden data-pop="" className="absolute right-[6%] bottom-2 size-7 text-ink max-md:hidden" />
+            <Heart aria-hidden data-pop="" className="absolute bottom-0 left-[14%] size-5 text-rose max-md:hidden" />
+          </div>
         </div>
-
-        <Star aria-hidden data-pop="" className="absolute top-0 left-[12%] size-6 fill-sun text-ink max-md:hidden" />
-        <Sparkle aria-hidden data-pop="" className="absolute right-[10%] bottom-4 size-7 text-ink max-md:hidden" />
-        <Heart aria-hidden data-pop="" className="absolute bottom-0 left-[20%] size-5 text-rose max-md:hidden" />
-      </div>
       </ThemesMotion>
     </section>
   );

@@ -15,10 +15,9 @@ import { PREVIEW_MESSAGE, PREVIEW_READY } from "./theme-preview-protocol";
 
 const DEMO_THEMES = [
   { id: "love-notes", label: "Love Notes" },
-  { id: "christmas-cat", label: "Christmas Cat" },
-  { id: "kitten-soft", label: "Kitten Soft" },
   { id: "envelope", label: "Envelope" },
   { id: "binder", label: "Binder" },
+  { id: "kitten-soft", label: "Kitten Soft" },
 ] as const;
 
 /**
@@ -93,19 +92,17 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
       {demoMode && (
         <div
           aria-label="Demo controls"
-          className="pointer-events-none fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-[60] mx-auto flex max-w-[580px] flex-col items-center gap-2 font-sans"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center font-sans"
         >
           {answered !== null && (
-            <div className="pointer-events-auto w-full max-w-[400px] rounded-[12px] border border-hairline bg-card/95 px-4 py-3 text-ink shadow-[0_14px_30px_-14px_rgba(60,30,20,0.38)] backdrop-blur-md">
-              <p className="text-[14px] font-semibold tracking-[-0.01em]">Send yours?</p>
-              <p className="mt-0.5 text-[12.5px] leading-snug text-muted">
-                Write your question and plan, then get their answer on Telegram.
-              </p>
-              <div className="mt-3 flex items-center gap-2">
+            <div className="pointer-events-auto mb-2.5 w-[calc(100%-24px)] max-w-[368px] rounded-[3px] border-[1.5px] border-ink bg-card px-4 py-3 text-ink shadow-[0_14px_28px_-14px_rgba(45,22,15,0.42)]">
+              <p className="font-mono text-[10px] tracking-[0.14em] text-muted uppercase">demo · nothing sent</p>
+              <p className="mt-1 text-[14px] font-semibold tracking-[-0.01em] text-ink">Ready to send yours?</p>
+              <div className="mt-2.5 flex items-center gap-2">
                 <Link
                   href={makeYoursHref}
                   onClick={() => track("demo_cta_clicked", { theme: invite.themeId })}
-                  className="inline-flex min-h-9 flex-1 items-center justify-center rounded-[6px] border-[1.5px] border-ink bg-ink px-4 py-1.5 text-[13px] font-medium text-canvas transition hover:opacity-90"
+                  className="inline-flex min-h-9 flex-1 items-center justify-center rounded-[3px] border-[1.5px] border-ink bg-ink px-3.5 py-1.5 font-mono text-[12px] font-bold tracking-[0.06em] text-canvas uppercase transition hover:border-rose-deep hover:bg-rose-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
                 >
                   Make yours →
                 </Link>
@@ -115,7 +112,7 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
                     setAnswered(null);
                     setReplayKey((k) => k + 1);
                   }}
-                  className="inline-flex min-h-9 items-center justify-center rounded-[6px] border border-hairline px-3.5 py-1.5 text-[12.5px] font-medium text-ink transition hover:bg-surface"
+                  className="inline-flex min-h-9 items-center justify-center rounded-[3px] border border-ink/25 bg-surface/80 px-3 py-1.5 font-mono text-[11.5px] text-ink transition hover:border-ink hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
                 >
                   Replay
                 </button>
@@ -123,33 +120,41 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
             </div>
           )}
 
-          <div className="pointer-events-auto flex w-full items-center gap-1.5 rounded-[10px] border border-hairline bg-card/92 p-1.5 text-ink shadow-[0_10px_24px_-12px_rgba(60,30,20,0.32)] backdrop-blur-md">
-            <nav aria-label="Switch demo Theme" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto no-scrollbar">
-              {DEMO_THEMES.map(({ id, label }) => {
-                const active = invite.themeId === id;
-                return (
-                  <Link
-                    key={id}
-                    href={`/demo?theme=${id}`}
-                    aria-current={active ? "page" : undefined}
-                    className={
-                      active
-                        ? "shrink-0 rounded-[6px] bg-ink px-2.5 py-1.5 text-[12px] font-medium text-canvas transition"
-                        : "shrink-0 rounded-[6px] px-2.5 py-1.5 text-[12px] font-medium text-muted transition hover:bg-surface hover:text-ink"
-                    }
-                  >
-                    {label}
-                  </Link>
-                );
-              })}
-            </nav>
-            <Link
-              href={makeYoursHref}
-              onClick={() => track("demo_cta_clicked", { theme: invite.themeId })}
-              className="shrink-0 rounded-[6px] border border-ink px-3 py-1.5 text-[12px] font-medium whitespace-nowrap text-ink transition hover:bg-ink hover:text-canvas"
-            >
-              Make yours →
-            </Link>
+          {/* Slim vintage stationery folder index tabs tucked along the bottom edge */}
+          <div className="pointer-events-auto relative w-full bg-card/95 text-ink shadow-[0_-8px_24px_-16px_rgba(45,22,15,0.32)] backdrop-blur-sm">
+            <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-ink/25" />
+            <div className="mx-auto flex max-w-[680px] items-end justify-between gap-2 px-2.5 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-4">
+              <nav aria-label="Switch demo Theme" className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto no-scrollbar">
+                {DEMO_THEMES.map(({ id, label }, idx) => {
+                  const active = invite.themeId === id;
+                  const tabNum = `0${idx + 1}`;
+                  return (
+                    <Link
+                      key={id}
+                      href={`/demo?theme=${id}`}
+                      aria-current={active ? "page" : undefined}
+                      className={
+                        active
+                          ? "relative inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-t-[5px] border-x-[1.5px] border-t-[1.5px] border-b-2 border-x-ink border-t-ink border-b-rose-deep bg-card px-2.5 py-1.5 font-mono text-[11.5px] font-bold tracking-[0.02em] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose sm:px-3"
+                          : "inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-t-[4px] border-x border-t border-b border-ink/20 border-b-ink/25 bg-surface/85 px-2.5 py-1.5 font-mono text-[11px] text-muted transition-colors hover:border-ink/45 hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose sm:px-3"
+                      }
+                    >
+                      <span aria-hidden="true" className={active ? "text-[10px] text-rose-deep" : "text-[10px] text-faint"}>
+                        {tabNum}
+                      </span>
+                      <span className="whitespace-nowrap">{label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+              <Link
+                href={makeYoursHref}
+                onClick={() => track("demo_cta_clicked", { theme: invite.themeId })}
+                className="inline-flex min-h-[36px] shrink-0 items-center rounded-[3px] border-[1.5px] border-ink bg-ink px-3 py-1.5 font-mono text-[11px] font-bold tracking-[0.06em] whitespace-nowrap text-canvas uppercase transition hover:-translate-y-px hover:border-rose-deep hover:bg-rose-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose motion-reduce:hover:translate-y-0 sm:px-3.5"
+              >
+                Make yours →
+              </Link>
+            </div>
           </div>
         </div>
       )}

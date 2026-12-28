@@ -59,7 +59,7 @@ export function LandingPage({ prices }: { prices: LandingThemePrices }) {
         </section>
       </main>
 
-      <footer className="mt-28 bg-surface">
+      <footer className="mt-28 border-t border-ink/12 bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 gap-y-4 px-5 py-9 sm:px-8">
           <Wordmark className="h-[38px] w-auto" />
           <p className="font-mono text-[12px] leading-relaxed text-muted">
