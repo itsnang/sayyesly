@@ -93,6 +93,17 @@ const PALETTES: Record<string, CardPalette> = {
     inkSoft: "#754b50",
     pattern: CardPattern.Frame,
   },
+  "valentine-kitten": {
+    bgTop: "#fdf2f4",
+    bgBottom: "#f8dce3",
+    cardBg: "#fffaf8",
+    cardBorder: "#ebb6c4",
+    accent: "#c92544",
+    accentSoft: "#fce2e7",
+    ink: "#3b1721",
+    inkSoft: "#7b4353",
+    pattern: CardPattern.Grid,
+  },
 };
 
 const FALLBACK_PALETTE: CardPalette = {

@@ -156,8 +156,34 @@ describe("buildInviteMetadata", () => {
     expect(JSON.stringify(meta)).not.toContain("rooftop");
   });
 
+  test("valentine-kitten shows the plain question title with a valentine description and siteName", () => {
+    const meta = buildInviteMetadata({
+      invite: {
+        themeId: "valentine-kitten",
+        question: parseQuestion("will you be my *valentine*?"),
+      },
+      path: "/invite/vk1",
+      siteName: "sayyesly",
+    });
+
+    expect(meta.title).toEqual({ absolute: "will you be my valentine?" });
+    expect(meta.description).toBe("someone has a valentine question for you 💘");
+    expect(meta.openGraph).toEqual({
+      type: "website",
+      siteName: "sayyesly",
+      url: "/invite/vk1",
+      title: "will you be my valentine?",
+      description: "someone has a valentine question for you 💘",
+    });
+    expect(meta.twitter).toEqual({
+      card: "summary_large_image",
+      title: "will you be my valentine?",
+      description: "someone has a valentine question for you 💘",
+    });
+  });
+
   test("never leaks recipientName across any Theme even when a full Invite object is passed", () => {
-    for (const themeId of ["kitten-soft", "kitten-night", "envelope", "binder", "christmas-cat", "love-notes"]) {
+    for (const themeId of ["kitten-soft", "kitten-night", "envelope", "binder", "christmas-cat", "love-notes", "valentine-kitten"]) {
       const inviteWithName = {
         themeId,
         recipientName: "Sreyneang",

@@ -5,6 +5,7 @@ import { renderChristmasCatOgImage } from "./christmas-cat/og-image";
 import { renderEnvelopeOgImage } from "./envelope/og-image";
 import { renderKittenSoftOgImage } from "./kitten-soft/og-image";
 import { renderLoveNotesOgImage } from "./love-notes/og-image";
+import { renderValentineKittenOgImage } from "./valentine-kitten/og-image";
 import type { OgImageRenderer } from "./types";
 
 // Server-only: renderers read fonts and images from disk.
@@ -16,6 +17,7 @@ const renderers: Record<string, OgImageRenderer> = {
   binder: renderBinderOgImage,
   "christmas-cat": renderChristmasCatOgImage,
   "love-notes": renderLoveNotesOgImage,
+  "valentine-kitten": renderValentineKittenOgImage,
 };
 
 export function getOgImageRenderer(themeId: string): OgImageRenderer | null {

@@ -31,6 +31,7 @@ const THEME_TEASERS: Record<string, TeaserCopy> = {
 // Question-first Themes that keep the question title with a Theme-matched description.
 const THEME_DESCRIPTIONS: Record<string, string> = {
   "christmas-cat": "someone has a festive question for you 🎄",
+  "valentine-kitten": "someone has a valentine question for you 💘",
 };
 
 export type PreviewInviteInput = {

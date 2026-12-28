@@ -477,3 +477,47 @@ describe("love-notes theme", () => {
     expect(typeof renderer).toBe("function");
   });
 });
+
+describe("valentine-kitten theme", () => {
+  test("is registered in the Theme registry with single-place Plan, note, optional picture, plan photos, and Song enabled", async () => {
+    const { getTheme, hasTheme, listThemes } = await import("../themes");
+    expect(hasTheme("valentine-kitten")).toBe(true);
+    const theme = getTheme("valentine-kitten");
+    expect(theme).not.toBeNull();
+    expect(theme?.id).toBe("valentine-kitten");
+    expect(theme?.name).toBe("Valentine Kitten");
+    expect(theme?.thumbnail).toBe("/themes/valentine-kitten.png");
+    expect(theme?.content.note).toBe(true);
+    expect(theme?.content.planPhotos).toBe(true);
+    expect(theme?.content.picture).not.toBe(false);
+    expect(theme?.content.stops).toBe(false);
+    expect(theme?.content.song).toBe(true);
+    expect(listThemes().map((t) => t.id)).toContain("valentine-kitten");
+  });
+
+  test("maps blank form + example values cleanly through previewInvite and formToSaved", async () => {
+    const { getTheme } = await import("../themes");
+    const theme = getTheme("valentine-kitten");
+    expect(theme).not.toBeNull();
+    const blank = blankInviteForm("valentine-kitten", { recipientName: "Lina", planPlace: "Rose Bistro" });
+    const { values } = withExample(blank, theme!.content, NOW.getTime());
+    const preview = previewInvite(values, NOW);
+    expect(preview.themeId).toBe("valentine-kitten");
+    expect(preview.recipientName).toBe("Lina");
+    expect(preview.question.some((s) => s.emphasis)).toBe(true);
+    expect(preview.message).toBe(theme!.content.example.note);
+    expect(preview.imageUrl).toBeNull();
+    expect(preview.plan.place).toBe("Rose Bistro");
+    expect(preview.plan.photos.length).toBeGreaterThan(0);
+
+    const saved = formToSaved(values);
+    expect(saved.lockable.themeId).toBe("valentine-kitten");
+    expect(saved.content.planPlace).toBe("Rose Bistro");
+  });
+
+  test("registers an OG image renderer for valentine-kitten", async () => {
+    const { getOgImageRenderer } = await import("../themes/og-images");
+    const renderer = getOgImageRenderer("valentine-kitten");
+    expect(typeof renderer).toBe("function");
+  });
+});

@@ -45,34 +45,41 @@ async function main() {
       target: schema.themes.id,
       set: { name: "Love Notes", ...ON_SALE, isActive: true, sortOrder: 1 },
     });
+  await db
+    .insert(schema.themes)
+    .values({ id: "valentine-kitten", name: "Valentine Kitten", ...ON_SALE, isActive: true, sortOrder: 2 })
+    .onConflictDoUpdate({
+      target: schema.themes.id,
+      set: { name: "Valentine Kitten", ...ON_SALE, isActive: true, sortOrder: 2 },
+    });
   // Placeholder paid theme (kitten-soft at night) so the payment flow has something to sell.
   await db
     .insert(schema.themes)
-    .values({ id: "kitten-night", name: "Kitten Night", ...ON_SALE, isActive: true, sortOrder: 2 })
+    .values({ id: "kitten-night", name: "Kitten Night", ...ON_SALE, isActive: true, sortOrder: 3 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Kitten Night", ...ON_SALE, isActive: true, sortOrder: 2 },
+      set: { name: "Kitten Night", ...ON_SALE, isActive: true, sortOrder: 3 },
     });
   await db
     .insert(schema.themes)
-    .values({ id: "envelope", name: "Envelope", ...ON_SALE, isActive: true, sortOrder: 3 })
+    .values({ id: "envelope", name: "Envelope", ...ON_SALE, isActive: true, sortOrder: 4 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Envelope", ...ON_SALE, isActive: true, sortOrder: 3 },
+      set: { name: "Envelope", ...ON_SALE, isActive: true, sortOrder: 4 },
     });
   await db
     .insert(schema.themes)
-    .values({ id: "binder", name: "Binder", ...ON_SALE, isActive: true, sortOrder: 4 })
+    .values({ id: "binder", name: "Binder", ...ON_SALE, isActive: true, sortOrder: 5 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Binder", ...ON_SALE, isActive: true, sortOrder: 4 },
+      set: { name: "Binder", ...ON_SALE, isActive: true, sortOrder: 5 },
     });
   await db
     .insert(schema.themes)
-    .values({ id: "christmas-cat", name: "Christmas Cat", ...ON_SALE, isActive: true, sortOrder: 5 })
+    .values({ id: "christmas-cat", name: "Christmas Cat", ...ON_SALE, isActive: true, sortOrder: 6 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Christmas Cat", ...ON_SALE, isActive: true, sortOrder: 5 },
+      set: { name: "Christmas Cat", ...ON_SALE, isActive: true, sortOrder: 6 },
     });
 
   const telegramId = BigInt(SEED_OWNER_TELEGRAM_ID!);

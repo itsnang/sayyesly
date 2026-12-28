@@ -5,6 +5,7 @@ import { envelope } from "./envelope";
 import { kittenNight } from "./kitten-night";
 import { kittenSoft } from "./kitten-soft";
 import { loveNotes } from "./love-notes";
+import { valentineKitten } from "./valentine-kitten";
 import type { ThemeDefinition } from "./types";
 
 // Adding a Theme: build it under themes/<id>/ (component + `content`, which tells the
@@ -14,6 +15,7 @@ import type { ThemeDefinition } from "./types";
 const registry: Record<string, ThemeDefinition> = {
   [kittenSoft.id]: kittenSoft,
   [loveNotes.id]: loveNotes,
+  [valentineKitten.id]: valentineKitten,
   [kittenNight.id]: kittenNight,
   [envelope.id]: envelope,
   [binder.id]: binder,
