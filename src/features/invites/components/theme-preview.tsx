@@ -15,6 +15,7 @@ import { PREVIEW_MESSAGE, PREVIEW_READY } from "./theme-preview-protocol";
 
 const DEMO_THEMES = [
   { id: "love-notes", label: "Love Notes" },
+  { id: "valentine-kitten", label: "Valentine Kitten" },
   { id: "envelope", label: "Envelope" },
   { id: "binder", label: "Binder" },
   { id: "kitten-soft", label: "Kitten Soft" },
@@ -123,7 +124,7 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
           {/* Slim vintage stationery folder index tabs tucked along the bottom edge */}
           <div className="pointer-events-auto relative w-full bg-card/95 text-ink shadow-[0_-8px_24px_-16px_rgba(45,22,15,0.32)] backdrop-blur-sm">
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-ink/25" />
-            <div className="mx-auto flex max-w-[680px] items-end justify-between gap-2 px-2.5 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-4">
+            <div className="mx-auto flex max-w-[800px] items-end justify-between gap-2 px-2.5 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-4">
               <nav aria-label="Switch demo Theme" className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto no-scrollbar">
                 {DEMO_THEMES.map(({ id, label }, idx) => {
                   const active = invite.themeId === id;

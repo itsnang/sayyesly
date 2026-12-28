@@ -86,25 +86,30 @@ type FanSlot = {
 
 const FAN_SLOTS: readonly FanSlot[] = [
   {
-    desktopPose: "sm:-rotate-[6.5deg] sm:translate-y-4 sm:z-20",
+    desktopPose: "sm:-rotate-[7deg] sm:translate-y-5 sm:z-20",
     mobilePose: "max-sm:-rotate-[2.2deg]",
     stampTilt: "-rotate-[6deg]",
     tape: true,
   },
   {
-    desktopPose: "sm:-rotate-[2deg] sm:-translate-y-2 sm:z-30",
+    desktopPose: "sm:-rotate-[3deg] sm:-translate-y-1 sm:z-30",
     mobilePose: "max-sm:rotate-[1.8deg]",
     stampTilt: "rotate-[5deg]",
   },
   {
-    desktopPose: "sm:rotate-[2.5deg] sm:-translate-y-1 sm:z-20",
+    desktopPose: "sm:rotate-[0.5deg] sm:-translate-y-2 sm:z-20",
     mobilePose: "max-sm:-rotate-[1.6deg]",
     stampTilt: "-rotate-[5deg]",
   },
   {
-    desktopPose: "sm:rotate-[6.5deg] sm:translate-y-5 sm:z-10",
-    mobilePose: "max-sm:rotate-[2.2deg]",
-    stampTilt: "rotate-[6deg]",
+    desktopPose: "sm:rotate-[4deg] sm:translate-y-1 sm:z-10",
+    mobilePose: "max-sm:rotate-[1.8deg]",
+    stampTilt: "rotate-[5deg]",
+  },
+  {
+    desktopPose: "sm:rotate-[7.5deg] sm:translate-y-6 sm:z-10",
+    mobilePose: "max-sm:-rotate-[2deg]",
+    stampTilt: "-rotate-[6deg]",
   },
 ];
 
@@ -119,6 +124,7 @@ type PreviewPostcard = {
 
 export function Hero({ prices }: { prices: LandingThemePrices }) {
   const loveNotesPrice = prices["love-notes"];
+  const valentineKittenPrice = prices["valentine-kitten"];
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
 
@@ -132,6 +138,18 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             src: "/themes/love-notes.png",
             alt: "Love Notes Valentine invite theme preview",
             price: loveNotesPrice,
+          },
+        ]
+      : []),
+    ...(valentineKittenPrice !== undefined
+      ? [
+          {
+            id: "valentine-kitten",
+            name: "Valentine Kitten",
+            edition: "valentine",
+            src: "/themes/valentine-kitten.png",
+            alt: "Valentine Kitten Valentine invite theme preview",
+            price: valentineKittenPrice,
           },
         ]
       : []),
@@ -169,7 +187,12 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
     },
   ];
 
-  const heroDemoHref = loveNotesPrice !== undefined ? "/demo?theme=love-notes" : "/demo";
+  const heroDemoHref =
+    loveNotesPrice !== undefined
+      ? "/demo?theme=love-notes"
+      : valentineKittenPrice !== undefined
+        ? "/demo?theme=valentine-kitten"
+        : "/demo";
 
   return (
     <section className="relative mx-auto max-w-6xl px-5 sm:px-8">
@@ -219,11 +242,11 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
           </div>
 
           {/* Fanned-out stationery tabletop deck: horizontal scroll-snap fan on phones, overlapping hand-fanned postcards on desktop */}
-          <div className="relative mx-auto mt-6 max-w-4xl sm:mt-8">
+          <div className="relative mx-auto mt-6 max-w-5xl sm:mt-8">
             <div
               role="list"
               aria-label="Theme postcard previews"
-              className="-mx-5 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-8 pt-6 pb-8 no-scrollbar sm:mx-0 sm:justify-center sm:gap-0 sm:overflow-visible sm:px-4 sm:pt-7 sm:pb-10"
+              className="-mx-5 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-8 pt-6 pb-8 no-scrollbar sm:mx-0 sm:justify-center sm:gap-0 sm:overflow-visible sm:px-2 sm:pt-7 sm:pb-10"
             >
               {previewCards.map((card, idx) => {
                 const slot = FAN_SLOTS[idx % FAN_SLOTS.length]!;
@@ -232,12 +255,12 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
                   <div
                     key={card.id}
                     role="listitem"
-                    className={`shrink-0 snap-center sm:-ml-6 sm:first:ml-0 md:-ml-7 ${slot.desktopPose} ${slot.mobilePose} transition-[transform,z-index] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:hover:z-50 sm:hover:-translate-y-7 sm:hover:scale-[1.05] sm:hover:rotate-0 sm:focus-within:z-50 sm:focus-within:-translate-y-7 sm:focus-within:scale-[1.05] sm:focus-within:rotate-0`}
+                    className={`shrink-0 snap-center sm:-ml-8 sm:first:ml-0 md:-ml-9 lg:-ml-7 ${slot.desktopPose} ${slot.mobilePose} transition-[transform,z-index] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:hover:z-50 sm:hover:-translate-y-7 sm:hover:scale-[1.05] sm:hover:rotate-0 sm:focus-within:z-50 sm:focus-within:-translate-y-7 sm:focus-within:scale-[1.05] sm:focus-within:rotate-0`}
                   >
                     <Link
                       href={`/demo?theme=${card.id}`}
                       data-fan-card=""
-                      className="group relative block w-[228px] rounded-[3px] border border-ink/15 bg-card p-2.5 pb-3.5 shadow-[0_18px_32px_-16px_rgba(48,24,16,0.42),0_4px_10px_-4px_rgba(48,24,16,0.16)] transition-shadow duration-300 hover:shadow-[0_28px_46px_-18px_rgba(48,24,16,0.55),0_8px_16px_-6px_rgba(48,24,16,0.2)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose sm:w-[196px] md:w-[216px] lg:w-[228px]"
+                      className="group relative block w-[228px] rounded-[3px] border border-ink/15 bg-card p-2.5 pb-3.5 shadow-[0_18px_32px_-16px_rgba(48,24,16,0.42),0_4px_10px_-4px_rgba(48,24,16,0.16)] transition-shadow duration-300 hover:shadow-[0_28px_46px_-18px_rgba(48,24,16,0.55),0_8px_16px_-6px_rgba(48,24,16,0.2)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose sm:w-[144px] md:w-[168px] lg:w-[204px]"
                     >
                       {slot.tape && <Tape className="-top-2.5 left-4 h-5 w-14 -rotate-[12deg]" />}
                       <span className="relative block aspect-[4/4.2] overflow-hidden border border-ink/10 bg-surface">

@@ -3,6 +3,7 @@ import type { InviteFormValues, StopFormValues } from "../schemas";
 
 export const OccasionPresetId = {
   Valentine: "valentine",
+  ValentineKitten: "valentine-kitten",
   ValentineChapters: "valentine-chapters",
   Christmas: "christmas",
   Coffee: "coffee",
@@ -41,6 +42,20 @@ export const OCCASION_PRESETS: readonly OccasionPreset[] = [
     planActivity: "dinner, dessert & a slow walk after",
     planDressCode: "something you feel amazing in",
     planNotes: "flowers & everything else are on me",
+    planTitle: "",
+    planStops: [],
+  },
+  {
+    id: OccasionPresetId.ValentineKitten,
+    label: "Cupid Kitten 💘",
+    themeId: "valentine-kitten",
+    question: "will you be my *valentine*?",
+    message: "the kitten and I already picked the snacks and the song",
+    timeOfDay: TimeOfDay.Evening,
+    planPlace: "our favourite cozy dinner spot",
+    planActivity: "dinner, sweet treats & a sunset walk",
+    planDressCode: "cute & cozy",
+    planNotes: "flowers, dessert & everything else are on me",
     planTitle: "",
     planStops: [],
   },

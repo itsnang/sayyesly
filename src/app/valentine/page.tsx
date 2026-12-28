@@ -34,6 +34,7 @@ export const metadata: Metadata = {
 };
 
 const LOVE_NOTES_FALLBACK: ThemePrice = { priceCents: 99, regularPriceCents: 199 };
+const VALENTINE_KITTEN_FALLBACK: ThemePrice = { priceCents: 99, regularPriceCents: 199 };
 const DEMO_LINK = "font-mono text-[12px] text-[#5e151d] underline decoration-[#5e151d]/35 underline-offset-4 transition hover:decoration-[#5e151d]";
 const TAPE_TONE = "border border-[#231b17]/8 bg-[#eadbc1]/75";
 
@@ -73,8 +74,8 @@ function buildValentineFaq(loveNotesPrice: ThemePrice) {
       a: "No. Your Valentine opens the link straight in their phone browser with no sign-up and no app download. Only you log in with Telegram so sayyesly can message you the moment they answer.",
     },
     {
-      q: "How much does the Love Notes Valentine Theme cost?",
-      a: `Love Notes is ${offer} as a one-time unlock with no subscription, and it stays yours for every invite after. Kitten Soft is always free if you want to ask for $0.`,
+      q: "How much do the Valentine Themes cost?",
+      a: `Love Notes and Valentine Kitten are ${offer} each as a one-time unlock with no subscription, and each stays yours for every invite after. Kitten Soft is always free if you want to ask for $0.`,
     },
     {
       q: "Can I plan a full Valentine's Day with multiple stops?",
@@ -169,6 +170,7 @@ export default async function ValentinePage() {
   const prices = await landingThemePrices();
 
   const loveNotesPrice = prices["love-notes"] ?? LOVE_NOTES_FALLBACK;
+  const valentineKittenPrice = prices["valentine-kitten"] ?? VALENTINE_KITTEN_FALLBACK;
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
   const valentineFaq = buildValentineFaq(loveNotesPrice);
@@ -186,6 +188,7 @@ export default async function ValentinePage() {
         offers: [
           { "@type": "Offer", price: "0.00", priceCurrency: "USD", name: "Kitten Soft Theme (Free)" },
           { "@type": "Offer", price: (loveNotesPrice.priceCents / 100).toFixed(2), priceCurrency: "USD", name: "Love Notes Valentine Theme (one-time unlock)" },
+          { "@type": "Offer", price: (valentineKittenPrice.priceCents / 100).toFixed(2), priceCurrency: "USD", name: "Valentine Kitten Theme (one-time unlock)" },
         ],
       },
       {
@@ -264,7 +267,7 @@ export default async function ValentinePage() {
                 <span className="whitespace-nowrap">Kitten Soft free</span>
                 <span aria-hidden="true">·</span>
                 <span className="whitespace-nowrap">
-                  Love Notes <SalePrice price={loveNotesPrice} className="font-semibold text-[#5e151d]" /> once
+                  Love Notes &amp; Valentine Kitten <SalePrice price={loveNotesPrice} className="font-semibold text-[#5e151d]" /> once
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="whitespace-nowrap">no account for them</span>
@@ -321,16 +324,17 @@ export default async function ValentinePage() {
             <div>
               <p className="font-mono text-[11px] tracking-[0.2em] text-[#5e151d] uppercase">01 / THEMES</p>
               <h2 id="valentine-themes-title" className="mt-2 font-display text-[clamp(30px,4.6vw,46px)] leading-[1.06] text-[#231b17]">
-                Four ways to ask
+                Five ways to ask
               </h2>
             </div>
             <p className="max-w-[36ch] text-[14.5px] leading-relaxed text-[#6b5d56]">
-              Every Theme carries your date plan, your song, and Telegram replies. Open any print to try it live.
+              Two Valentine drops up top and three studio classics below. Open any print to try it live.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:items-start">
-            <article className="relative border border-[#231b17]/18 bg-[#fffdf9] p-4 pb-5 shadow-[0_22px_42px_-26px_rgba(35,27,23,0.4)] transition-transform duration-300 hover:rotate-0 sm:p-5 sm:pb-6 lg:col-span-6 lg:-rotate-[0.8deg]">
+          {/* Two Valentine exclusives featured side by side at the top of the spread */}
+          <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:items-start">
+            <article className="relative border border-[#231b17]/18 bg-[#fffdf9] p-4 pb-5 shadow-[0_22px_42px_-26px_rgba(35,27,23,0.4)] transition-transform duration-300 hover:rotate-0 sm:p-5 sm:pb-6 lg:-rotate-[0.7deg]">
               <Tape className={`-top-3 left-6 -rotate-[10deg] ${TAPE_TONE}`} />
               <Tape className={`-top-3 right-6 rotate-[9deg] ${TAPE_TONE}`} />
               <Link href="/demo?theme=love-notes" className="group relative block aspect-[4/5] overflow-hidden bg-[#f2e5e2]">
@@ -352,57 +356,67 @@ export default async function ValentinePage() {
               </div>
             </article>
 
-            <div className="space-y-9 lg:col-span-6">
-              <div className="grid gap-8 sm:grid-cols-2 sm:items-start">
-                <CompanionPrint
-                  id="envelope"
-                  plate="plate 02"
-                  name="Envelope"
-                  src="/landing/envelope-card.png"
-                  alt="Envelope invite theme: sealed letter that opens into handwritten stationery"
-                  imagePosition="object-[50%_26%]"
-                  priceNode={envelopePrice ? <SalePrice price={envelopePrice} /> : "One-time"}
-                  note="A sealed envelope that unfolds into a handwritten dinner letter and time picker."
-                  className="sm:rotate-[1deg]"
-                  tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 rotate-[2deg]"
-                />
-                <CompanionPrint
-                  id="kitten-soft"
-                  plate="plate 03"
-                  name="Kitten Soft"
-                  src="/landing/step-ask.png"
-                  alt="Kitten Soft free invite theme: pink grid paper with a flower kitten"
-                  imagePosition="object-[50%_28%]"
-                  priceNode={<span className="border border-[#5e151d]/45 px-1.5 py-px text-[10px] tracking-[0.12em] uppercase">Free</span>}
-                  note="Pink grid paper, a flower kitten, and your Valentine's question in marker. Always $0."
-                  className="sm:mt-8 sm:-rotate-[1.2deg]"
-                  tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 -rotate-[3deg]"
-                />
+            <article className="relative border border-[#231b17]/18 bg-[#fffdf9] p-4 pb-5 shadow-[0_22px_42px_-26px_rgba(35,27,23,0.4)] transition-transform duration-300 hover:rotate-0 sm:p-5 sm:pb-6 lg:mt-6 lg:rotate-[0.7deg]">
+              <Tape className={`-top-3 left-6 -rotate-[8deg] ${TAPE_TONE}`} />
+              <Tape className={`-top-3 right-6 rotate-[11deg] ${TAPE_TONE}`} />
+              <Link href="/demo?theme=valentine-kitten" className="group relative block aspect-[4/5] overflow-hidden bg-[#f7e7ea]">
+                <Image src="/themes/valentine-kitten.png" alt="Valentine Kitten invite theme: blush cupid kitten Valentine stationery" fill sizes="(max-width: 1024px) 92vw, 520px" className="object-cover object-[50%_26%] transition-transform duration-300 group-hover:scale-[1.02]" />
+              </Link>
+              <div className="mt-4 flex items-baseline justify-between gap-3 border-b border-[#231b17]/12 pb-3 font-mono text-[11.5px]">
+                <span className="tracking-[0.14em] text-[#6b5d56] uppercase">plate 02 · valentine drop</span>
+                <span className="font-bold text-[#5e151d]"><ArrowPrice price={valentineKittenPrice} /></span>
               </div>
-
-              <article className="relative grid gap-4 border border-[#231b17]/16 bg-[#fffdf9] p-4 shadow-[0_18px_34px_-24px_rgba(35,27,23,0.36)] transition-transform duration-300 hover:rotate-0 sm:grid-cols-[0.44fr_0.56fr] sm:items-center sm:gap-5 sm:rotate-[0.6deg]">
-                <Tape className={`-top-2.5 left-10 h-5 w-16 -rotate-[4deg] ${TAPE_TONE}`} />
-                <Link href="/demo?theme=binder" className="group relative block aspect-[4/5] overflow-hidden bg-[#efe4d8]">
-                  <Image src="/landing/binder-card.png" alt="Binder invite theme: tabbed notebook for a multi-stop Valentine's Day" fill sizes="(max-width: 640px) 88vw, 240px" className="object-cover object-[50%_20%] transition-transform duration-300 group-hover:scale-[1.03]" />
+              <h3 className="mt-3 font-display text-[28px] leading-tight text-[#231b17]">Valentine Kitten</h3>
+              <p className="mt-1.5 max-w-[44ch] text-[14.5px] leading-relaxed text-[#6b5d56]">
+                A playful cupid kitten on blush stationery, paired with your song, your date plan, and a keepsake card.
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-4">
+                <Link href="/dashboard/invites/new?theme=valentine-kitten" className="inline-flex items-center justify-center rounded-[5px] border-[1.5px] border-[#5e151d] bg-[#5e151d] px-4 py-2 text-[13.5px] font-medium text-[#f8f2ec] transition hover:bg-[#460f16]">
+                  Use Valentine Kitten
                 </Link>
-                <div className="flex flex-col">
-                  <div className="flex items-baseline justify-between gap-2 font-mono text-[11px]">
-                    <span className="tracking-[0.14em] text-[#6b5d56] uppercase">plate 04 · chapters</span>
-                    <span className="text-[#5e151d]">{binderPrice ? <SalePrice price={binderPrice} /> : "One-time"}</span>
-                  </div>
-                  <h3 className="mt-2 font-display text-[25px] leading-tight text-[#231b17]">Binder</h3>
-                  <p className="mt-1.5 text-[14px] leading-relaxed text-[#6b5d56]">
-                    A tabbed spiral notebook for a full Valentine&apos;s Day: coffee, a sunset walk, and dinner.
-                  </p>
-                  <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-[#231b17]/10 pt-3.5">
-                    <Link href="/dashboard/invites/new?theme=binder" className="inline-flex items-center justify-center rounded-[4px] border border-[#231b17] px-3.5 py-1.5 text-[13px] font-medium text-[#231b17] transition hover:bg-[#231b17] hover:text-[#f8f2ec]">
-                      Use Binder
-                    </Link>
-                    <Link href="/demo?theme=binder" className={DEMO_LINK}>Try demo →</Link>
-                  </div>
-                </div>
-              </article>
-            </div>
+                <Link href="/demo?theme=valentine-kitten" className={DEMO_LINK}>Try live demo →</Link>
+              </div>
+            </article>
+          </div>
+
+          {/* Three studio companion prints */}
+          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
+            <CompanionPrint
+              id="envelope"
+              plate="plate 03"
+              name="Envelope"
+              src="/landing/envelope-card.png"
+              alt="Envelope invite theme: sealed letter that opens into handwritten stationery"
+              imagePosition="object-[50%_26%]"
+              priceNode={envelopePrice ? <SalePrice price={envelopePrice} /> : "One-time"}
+              note="A sealed envelope that unfolds into a handwritten dinner letter and time picker."
+              className="sm:rotate-[0.9deg]"
+              tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 rotate-[2deg]"
+            />
+            <CompanionPrint
+              id="binder"
+              plate="plate 04 · chapters"
+              name="Binder"
+              src="/landing/binder-card.png"
+              alt="Binder invite theme: tabbed notebook for a multi-stop Valentine's Day"
+              imagePosition="object-[50%_20%]"
+              priceNode={binderPrice ? <SalePrice price={binderPrice} /> : "One-time"}
+              note="A tabbed spiral notebook for a full Valentine's Day: coffee, a sunset walk, and dinner."
+              className="sm:-rotate-[0.9deg] lg:mt-6"
+              tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 -rotate-[3deg]"
+            />
+            <CompanionPrint
+              id="kitten-soft"
+              plate="plate 05"
+              name="Kitten Soft"
+              src="/landing/step-ask.png"
+              alt="Kitten Soft free invite theme: pink grid paper with a flower kitten"
+              imagePosition="object-[50%_28%]"
+              priceNode={<span className="border border-[#5e151d]/45 px-1.5 py-px text-[10px] tracking-[0.12em] uppercase">Free</span>}
+              note="Pink grid paper, a flower kitten, and your Valentine's question in marker. Always $0."
+              className="sm:rotate-[0.8deg]"
+              tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 rotate-[2deg]"
+            />
           </div>
         </section>
 

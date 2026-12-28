@@ -9,9 +9,10 @@ const byId = (id: OccasionPresetId) => {
 };
 
 describe("occasionPresetPatch", () => {
-  test("includes all eight expected occasion preset chips with Valentine presets first", () => {
+  test("includes all nine expected occasion preset chips with Valentine presets first", () => {
     expect(OCCASION_PRESETS.map((p) => p.label)).toEqual([
       "Be My Valentine 💌",
+      "Cupid Kitten 💘",
       "Valentine's Chapters",
       "Christmas 🎄",
       "Coffee / Matcha",
@@ -27,6 +28,16 @@ describe("occasionPresetPatch", () => {
     const patchWithTheme = occasionPresetPatch(preset, ["kitten-soft", "love-notes"]);
     expect(patchWithTheme.themeId).toBe("love-notes");
     expect(patchWithTheme.question).toBe("Will you be my *valentine*?");
+    expect(patchWithTheme.timeOfDay).toBe(TimeOfDay.Evening);
+    expect(patchWithTheme.planStops).toEqual([]);
+    expect(occasionPresetPatch(preset, ["kitten-soft"]).themeId).toBeUndefined();
+  });
+
+  test("Cupid Kitten preset switches to valentine-kitten only when offered", () => {
+    const preset = byId(OccasionPresetId.ValentineKitten);
+    const patchWithTheme = occasionPresetPatch(preset, ["kitten-soft", "valentine-kitten"]);
+    expect(patchWithTheme.themeId).toBe("valentine-kitten");
+    expect(patchWithTheme.question).toBe("will you be my *valentine*?");
     expect(patchWithTheme.timeOfDay).toBe(TimeOfDay.Evening);
     expect(patchWithTheme.planStops).toEqual([]);
     expect(occasionPresetPatch(preset, ["kitten-soft"]).themeId).toBeUndefined();

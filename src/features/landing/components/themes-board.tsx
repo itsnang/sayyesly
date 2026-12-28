@@ -133,14 +133,19 @@ function StudioPrint({
 
 export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
   const loveNotesPrice = prices["love-notes"];
+  const valentineKittenPrice = prices["valentine-kitten"];
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
 
-  const themeCount =
-    (loveNotesPrice !== undefined ? 1 : 0) +
-    (envelopePrice !== undefined ? 1 : 0) +
-    (binderPrice !== undefined ? 1 : 0) +
-    1;
+  const activeIds = [
+    ...(loveNotesPrice !== undefined ? ["love-notes"] : []),
+    ...(valentineKittenPrice !== undefined ? ["valentine-kitten"] : []),
+    ...(envelopePrice !== undefined ? ["envelope"] : []),
+    ...(binderPrice !== undefined ? ["binder"] : []),
+    "kitten-soft",
+  ];
+  const indexOf = (id: string) => String(activeIds.indexOf(id) + 1).padStart(2, "0");
+  const themeCount = activeIds.length;
 
   return (
     <section id="themes" aria-labelledby="themes-title" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5 sm:mt-36 sm:px-8">
@@ -170,7 +175,7 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
           <div className="relative flex flex-wrap items-start justify-center gap-x-10 gap-y-14">
             {loveNotesPrice !== undefined && (
               <StudioPrint
-                index="01"
+                index={indexOf("love-notes")}
                 src="/themes/love-notes.png"
                 alt="the Love Notes Theme: a burgundy wax-sealed Valentine love letter"
                 caption="love notes"
@@ -182,6 +187,22 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
                 tapeLayout="corners"
                 featured
                 className="-rotate-[2.5deg]"
+              />
+            )}
+            {valentineKittenPrice !== undefined && (
+              <StudioPrint
+                index={indexOf("valentine-kitten")}
+                src="/themes/valentine-kitten.png"
+                alt="the Valentine Kitten Theme: a blush cupid kitten Valentine invite"
+                caption="valentine kitten"
+                price={valentineKittenPrice}
+                stampLabel="valentine"
+                stampTilt="rotate-[6deg]"
+                note="Playful cupid kitten on blush stationery with your question, a song and a keepsake card."
+                href="/demo?theme=valentine-kitten"
+                tapeLayout="skewed-right"
+                featured
+                className="rotate-[1.9deg] sm:mt-3"
               />
             )}
             {envelopePrice !== undefined && (
@@ -197,7 +218,7 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
                   </span>
                 </div>
                 <StudioPrint
-                  index="02"
+                  index={indexOf("envelope")}
                   src="/landing/envelope-card.png"
                   alt="the Envelope Theme: a sealed envelope that opens into a letter"
                   caption="envelope"
@@ -213,7 +234,7 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
             )}
             {binderPrice !== undefined && (
               <StudioPrint
-                index="03"
+                index={indexOf("binder")}
                 src="/landing/binder-card.png"
                 alt="the Binder Theme: a tabbed notebook for a multi-stop day"
                 caption="binder"
@@ -227,7 +248,7 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
               />
             )}
             <StudioPrint
-              index="04"
+              index={indexOf("kitten-soft")}
               src="/landing/step-ask.png"
               alt="the Kitten Soft Theme"
               caption="kitten soft"
