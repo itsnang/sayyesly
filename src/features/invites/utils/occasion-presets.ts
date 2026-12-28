@@ -1,4 +1,5 @@
 import { TimeOfDay, type EnumValue } from "@/lib/enums";
+import { Locale } from "@/lib/i18n/locale";
 import type { InviteFormValues, StopFormValues } from "../schemas";
 
 export const OccasionPresetId = {
@@ -211,6 +212,186 @@ export const OCCASION_PRESETS: readonly OccasionPreset[] = [
   },
 ];
 
+export type OccasionPresetLocalizedCopy = Pick<
+  OccasionPreset,
+  "label" | "question" | "message" | "planPlace" | "planActivity" | "planDressCode" | "planNotes" | "planTitle" | "planStops"
+>;
+
+export const OCCASION_PRESETS_KM: Readonly<Record<OccasionPresetId, OccasionPresetLocalizedCopy>> = {
+  [OccasionPresetId.Valentine]: {
+    label: "វ៉ាឡិនថាញ 💌",
+    question: "ធ្វើជាគូស្នេហ៍ *វ៉ាឡិនថាញ* របស់បងបានទេ?",
+    message: "បានកក់តុ និងរើសចម្រៀងទុករួចហើយ — នៅចាំតែម៉ោងដែលអូនទំនេរប៉ុណ្ណោះ",
+    planPlace: "ភោជនីយដ្ឋានអាហារពេលល្ងាចដ៏រ៉ូមែនទិក",
+    planActivity: "ញ៉ាំអាហារពេលល្ងាច បង្អែម និងដើរលេងយឺតៗជាមួយគ្នា",
+    planDressCode: "ឈុតណាដែលអ្នកពាក់ហើយមានអារម្មណ៍ស្អាតបំផុត",
+    planNotes: "ផ្កា និងអ្វីៗទាំងអស់គឺប៉ាវទាំងអស់",
+    planTitle: "",
+    planStops: [],
+  },
+  [OccasionPresetId.ValentineKitten]: {
+    label: "កូនឆ្មាវ៉ាឡិនថាញ 💘",
+    question: "ធ្វើជា *វ៉ាឡិនថាញ* របស់ខ្ញុំបានទេ?",
+    message: "ខ្ញុំ និងកូនឆ្មាបានរើសនំ និងចម្រៀងទុករួចអស់ហើយ",
+    planPlace: "ហាងអាហារពេលល្ងាចសំណព្វចិត្តរបស់យើង",
+    planActivity: "អាហារពេលល្ងាច បង្អែម និងដើរលេងមើលថ្ងៃលិច",
+    planDressCode: "គួរឱ្យស្រឡាញ់ និងងាយស្រួលពាក់",
+    planNotes: "ផ្កា បង្អែម និងគ្រប់យ៉ាងខ្ញុំជាអ្នកចេញទាំងអស់",
+    planTitle: "",
+    planStops: [],
+  },
+  [OccasionPresetId.ValentineChapters]: {
+    label: "ថ្ងៃវ៉ាឡិនថាញ ៣ ជំពូក",
+    question: "ចំណាយថ្ងៃ *វ៉ាឡិនថាញ* ជាមួយគ្នាបានទេ?",
+    message: "មាន ៣ ជំពូកតូចៗ ចាប់ពីរសៀលរហូតដល់យប់",
+    planPlace: "ហាងកាហ្វេសំណព្វចិត្តរបស់យើង",
+    planActivity: "ផឹកកាហ្វេ ដើរលេងមើលថ្ងៃលិច និងអាហារពេលល្ងាច",
+    planDressCode: "ស្អាត និងស្រួលខ្លួន",
+    planNotes: "មិនបាច់ប្រញាប់ទេ — គ្រប់ទីតាំងបានរៀបចំទុកជូនរួចរាល់",
+    planTitle: "ថ្ងៃវ៉ាឡិនថាញរបស់យើង",
+    planStops: [
+      {
+        title: "ចាប់ផ្ដើមផ្អែមល្ហែម",
+        line: "កាហ្វេ និងនំផ្អែម",
+        time: "3:00pm",
+        description: "ភេសជ្ជៈក្ដៅៗ នំផ្អែម និងជជែកគ្នាលេងដោយមិនបាច់មើលម៉ោង។",
+        place: "ហាងកាហ្វេជ្រុងស្ងប់ស្ងាត់",
+        mapUrl: "",
+        photos: [],
+      },
+      {
+        title: "ម៉ោងថ្ងៃលិច",
+        line: "ផ្កា និងដើរលេងយឺតៗ",
+        time: "5:30pm",
+        description: "រើសបាច់ផ្កា និងដើរលេងពេលមេឃប្រែពណ៌ផ្កាឈូក។",
+        place: "ផ្លូវដើរមាត់ទន្លេ",
+        mapUrl: "",
+        photos: [],
+      },
+      {
+        title: "អាហារពេលល្ងាច",
+        line: "តុសម្រាប់ពីរនាក់",
+        time: "7:30pm",
+        description: "ម្ហូបឆ្ងាញ់ បង្អែមញ៉ាំរួមគ្នា និងបើកចម្រៀងរបស់យើងតាមផ្លូវត្រឡប់ទៅវិញ។",
+        place: "ភោជនីយដ្ឋានកក់ក្ដៅមួយកន្លែង",
+        mapUrl: "",
+        photos: [],
+      },
+    ],
+  },
+  [OccasionPresetId.Christmas]: {
+    label: "ណូអែល 🎄",
+    question: "ផឹកកាកាវក្ដៅ និងដើរមើលភ្លើង *ណូអែល* យប់នេះទេ?",
+    message: "គ្មានសម្ពាធទេ — ពាក់អាវរងាស្អាតៗមកបានហើយ",
+    planPlace: "សួនភ្លើងមាត់ទន្លេ",
+    planActivity: "ផឹកកាកាវក្ដៅ ហើយដើរលេងក្រោមភ្លើងណូអែល",
+    planDressCode: "អាវរងាកក់ក្ដៅ",
+    planNotes: "កាកាវខ្ញុំប៉ាវ",
+    planTitle: "",
+    planStops: [],
+  },
+  [OccasionPresetId.Coffee]: {
+    label: "កាហ្វេ / ម៉ាត់ឆា",
+    question: "ទៅផឹក *កាហ្វេ* ឬ *ម៉ាត់ឆា* ជាមួយគ្នាទេ?",
+    message: "ជួបគ្នាលេងមួយភ្លែត — រើសភេសជ្ជៈតាមចិត្ត",
+    planPlace: "ហាងកាហ្វេតូចសំណព្វចិត្តរបស់យើង",
+    planActivity: "ម៉ាត់ឆាទឹកកក នំ និងជជែកគ្នាលេង",
+    planDressCode: "សាមញ្ញ ស្រួលខ្លួន",
+    planNotes: "កែវទីមួយខ្ញុំប៉ាវ",
+    planTitle: "",
+    planStops: [],
+  },
+  [OccasionPresetId.Dinner]: {
+    label: "អាហារពេលល្ងាច",
+    question: "ញ៉ាំ *អាហារពេលល្ងាច* ជាមួយគ្នាបានទេ?",
+    message: "បានរើសហាងមួយដែលគិតថាអ្នកប្រាកដជាចូលចិត្ត",
+    planPlace: "ភោជនីយដ្ឋានកក់ក្ដៅក្នុងក្រុង",
+    planActivity: "អាហារពេលល្ងាច បង្អែម និងដើរលេងបន្តិច",
+    planDressCode: "ឈុតណាដែលអ្នកពេញចិត្ត",
+    planNotes: "រឿងកក់តុទុកឱ្យខ្ញុំចាត់ការ",
+    planTitle: "",
+    planStops: [],
+  },
+  [OccasionPresetId.WeekendChapters]: {
+    label: "ចុងសប្ដាហ៍ ៣ ជំពូក",
+    question: "ដើរលេង *ចុងសប្ដាហ៍* ពេញមួយថ្ងៃជាមួយគ្នាទេ?",
+    message: "មាន ៣ ជំពូកសប្បាយៗ មិនប្រញាប់ប្រញាល់",
+    planPlace: "ហាងអាហារថ្ងៃត្រង់សំណព្វចិត្ត",
+    planActivity: "អាហារថ្ងៃត្រង់ ដើរមើលហាង និងកាហ្វេពេលថ្ងៃលិច",
+    planDressCode: "ស្បែកជើងស្រួលដើរ",
+    planNotes: "មិនប្រញាប់ទេ — ដើរតាមសម្រួល",
+    planTitle: "ដំណើរកម្សាន្តចុងសប្ដាហ៍",
+    planStops: [
+      {
+        title: "អាហារថ្ងៃត្រង់",
+        line: "ញ៉ាំឆ្ងាញ់ជាមុន",
+        time: "12:00",
+        description: "ចាប់ផ្ដើមថ្ងៃថ្មីដោយម្ហូបក្ដៅៗ និងញ៉ាំរួមគ្នា។",
+        place: "ហាងអាហារថ្ងៃត្រង់កក់ក្ដៅ",
+        mapUrl: "",
+        photos: [],
+      },
+      {
+        title: "ដើរលេងមើលហាង",
+        line: "ហាងតូចៗ និងវត្ថុគួរឱ្យស្រឡាញ់",
+        time: "2:30pm",
+        description: "ដើរមើលហាងសៀវភៅ ហាងសម្លៀកបំពាក់ ឬអ្វីដែលយើងចាប់អារម្មណ៍។",
+        place: "វិថីដើរលេងក្នុងក្រុង",
+        mapUrl: "",
+        photos: [],
+      },
+      {
+        title: "ម៉ោងថ្ងៃលិច",
+        line: "កាហ្វេ និងមើលមេឃល្ងាច",
+        time: "5:30pm",
+        description: "ភេសជ្ជៈត្រជាក់ៗ និងអង្គុយមើលមេឃប្រែពណ៌ផ្កាឈូក។",
+        place: "ហាងកាហ្វេលើដំបូល ឬមាត់ទន្លេ",
+        mapUrl: "",
+        photos: [],
+      },
+    ],
+  },
+  [OccasionPresetId.ForgiveMe]: {
+    label: "សុំទោស 🥺",
+    question: "ឱ្យឱកាសខ្ញុំ *លួងចិត្ត* វិញបានទេ?",
+    message: "ខ្ញុំដឹងថាខ្ញុំខុស — ឱ្យខ្ញុំប៉ាវអាហារឆ្ងាញ់លួងវិញណា",
+    planPlace: "ហាងសំណព្វចិត្តរបស់អ្នក",
+    planActivity: "ម្ហូបដែលអ្នកចូលចិត្ត និងការយកចិត្តទុកដាក់ពេញលេញពីខ្ញុំ",
+    planDressCode: "សាមញ្ញ ស្រួលខ្លួន",
+    planNotes: "ខ្ញុំប៉ាវទាំងអស់ដោយក្ដីរីករាយ",
+    planTitle: "",
+    planStops: [],
+  },
+  [OccasionPresetId.MovieNight]: {
+    label: "មើលកុន",
+    question: "ទៅ *មើលកុន* ជាមួយគ្នាយប់នេះទេ?",
+    message: "អ្នករើសរឿង ខ្ញុំជាអ្នកទិញពោតលីង និងភេសជ្ជៈ",
+    planPlace: "រោងភាពយន្ត ឬមើលជុំគ្នានៅផ្ទះ",
+    planActivity: "ពោតលីង មើលកុន និងជជែកគ្នាពីរឿងក្រោយចប់",
+    planDressCode: "អាវយឺតធូរៗ ស្រួលខ្លួន",
+    planNotes: "នំ និងភេសជ្ជៈខ្ញុំប៉ាវ",
+    planTitle: "",
+    planStops: [],
+  },
+};
+
+/** Returns a preset with copy localized for `locale` (defaulting to English). */
+export function getOccasionPreset(preset: OccasionPreset, locale: Locale = Locale.En): OccasionPreset {
+  if (locale !== Locale.Km) return preset;
+  const km = OCCASION_PRESETS_KM[preset.id];
+  return {
+    ...preset,
+    ...km,
+    planStops: km.planStops.map((stop) => ({ ...stop, photos: [...stop.photos] })),
+  };
+}
+
+/** Returns all Occasion Presets localized for `locale` (defaulting to English). */
+export function getOccasionPresets(locale: Locale = Locale.En): readonly OccasionPreset[] {
+  if (locale !== Locale.Km) return OCCASION_PRESETS;
+  return OCCASION_PRESETS.map((preset) => getOccasionPreset(preset, Locale.Km));
+}
+
 export type OccasionPresetPatch = Pick<
   InviteFormValues,
   "question" | "message" | "timeOfDay" | "planPlace" | "planActivity" | "planDressCode" | "planNotes" | "planTitle" | "planStops"
@@ -221,22 +402,27 @@ export type OccasionPresetPatch = Pick<
 /**
  * Returns the form fields to prefill for `preset`. Clones `planStops` so edits
  * never mutate the shared preset, and only includes `themeId` when that Theme
- * is offered in the Creator's picker.
+ * is offered in the Creator's picker. Pass `locale` to prefill Khmer copy.
  */
-export function occasionPresetPatch(preset: OccasionPreset, availableThemeIds: readonly string[]): OccasionPresetPatch {
+export function occasionPresetPatch(
+  preset: OccasionPreset,
+  availableThemeIds: readonly string[],
+  locale: Locale = Locale.En,
+): OccasionPresetPatch {
+  const localized = getOccasionPreset(preset, locale);
   const patch: OccasionPresetPatch = {
-    question: preset.question,
-    message: preset.message,
-    timeOfDay: preset.timeOfDay,
-    planPlace: preset.planPlace,
-    planActivity: preset.planActivity,
-    planDressCode: preset.planDressCode,
-    planNotes: preset.planNotes,
-    planTitle: preset.planTitle,
-    planStops: preset.planStops.map((stop) => ({ ...stop, photos: [...stop.photos] })),
+    question: localized.question,
+    message: localized.message,
+    timeOfDay: localized.timeOfDay,
+    planPlace: localized.planPlace,
+    planActivity: localized.planActivity,
+    planDressCode: localized.planDressCode,
+    planNotes: localized.planNotes,
+    planTitle: localized.planTitle,
+    planStops: localized.planStops.map((stop) => ({ ...stop, photos: [...stop.photos] })),
   };
-  if (preset.themeId && availableThemeIds.includes(preset.themeId)) {
-    patch.themeId = preset.themeId;
+  if (localized.themeId && availableThemeIds.includes(localized.themeId)) {
+    patch.themeId = localized.themeId;
   }
   return patch;
 }

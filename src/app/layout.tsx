@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Architects_Daughter, Caveat, Courier_Prime, Fraunces, Instrument_Sans, Kantumruy_Pro } from "next/font/google";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_DESCRIPTION, SITE_HOME_TITLE, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { env } from "@/env";
+import { LOCALE_COOKIE_NAME, LocaleProvider, parseLocale } from "@/lib/i18n";
 import { QueryProvider } from "@/lib/query/query-provider";
 import "./globals.css";
 
@@ -73,13 +75,17 @@ export default async function RootLayout({
   // (set in proxy.ts) on its scripts. A page prerendered at build time would
   // have no nonce, and the policy would block its scripts.
   await connection();
+  const cookieStore = await cookies();
+  const initialLocale = parseLocale(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
   return (
     <html
-      lang="en"
+      lang={initialLocale}
       className={`${caveat.variable} ${architectsDaughter.variable} ${instrumentSans.variable} ${fraunces.variable} ${courierPrime.variable} ${kantumruyPro.variable} h-full`}
     >
       <body className="min-h-full flex flex-col">
-        <QueryProvider>{children}</QueryProvider>
+        <QueryProvider>
+          <LocaleProvider initialLocale={initialLocale}>{children}</LocaleProvider>
+        </QueryProvider>
       </body>
     </html>
   );
