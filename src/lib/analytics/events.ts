@@ -38,6 +38,7 @@ export type AnalyticsEvents = {
   invite_reopened: { theme: string; kind: AnswerKind };
   checkout_opened: { theme: string };
   theme_paid: { theme: string };
+  bundle_paid: { bundle: string };
 };
 
 export type AnalyticsEvent = keyof AnalyticsEvents;

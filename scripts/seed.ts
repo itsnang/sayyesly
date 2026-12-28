@@ -27,59 +27,59 @@ if (!SEED_OWNER_TELEGRAM_ID || !/^\d+$/.test(SEED_OWNER_TELEGRAM_ID)) {
 const client = postgres(DATABASE_URL, { max: 1 });
 const db = drizzle(client, { schema });
 
-// Every Paid theme is 50% off for now ($0.99, its usual $1.99 shown crossed out; migration 0009).
-const ON_SALE = { priceCents: 99, regularPriceCents: 199 };
+// Every single Paid theme is an honest $0.99 everyday price with no crossed-out regular price (migration 0012).
+const PAID = { priceCents: 99, regularPriceCents: null };
 
 async function main() {
   await db
     .insert(schema.themes)
-    .values({ id: "kitten-soft", name: "Kitten Soft", priceCents: 0, isActive: true, sortOrder: 0 })
+    .values({ id: "kitten-soft", name: "Kitten Soft", priceCents: 0, regularPriceCents: null, isActive: true, sortOrder: 0 })
     .onConflictDoUpdate({
       target: schema.themes.id,
       set: { name: "Kitten Soft", priceCents: 0, regularPriceCents: null, isActive: true, sortOrder: 0 },
     });
   await db
     .insert(schema.themes)
-    .values({ id: "love-notes", name: "Love Notes", ...ON_SALE, isActive: true, sortOrder: 1 })
+    .values({ id: "love-notes", name: "Love Notes", ...PAID, isActive: true, sortOrder: 1 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Love Notes", ...ON_SALE, isActive: true, sortOrder: 1 },
+      set: { name: "Love Notes", ...PAID, isActive: true, sortOrder: 1 },
     });
   await db
     .insert(schema.themes)
-    .values({ id: "valentine-kitten", name: "Valentine Kitten", ...ON_SALE, isActive: true, sortOrder: 2 })
+    .values({ id: "valentine-kitten", name: "Valentine Kitten", ...PAID, isActive: true, sortOrder: 2 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Valentine Kitten", ...ON_SALE, isActive: true, sortOrder: 2 },
-    });
-  // Placeholder paid theme (kitten-soft at night) so the payment flow has something to sell.
-  await db
-    .insert(schema.themes)
-    .values({ id: "kitten-night", name: "Kitten Night", ...ON_SALE, isActive: true, sortOrder: 3 })
-    .onConflictDoUpdate({
-      target: schema.themes.id,
-      set: { name: "Kitten Night", ...ON_SALE, isActive: true, sortOrder: 3 },
+      set: { name: "Valentine Kitten", ...PAID, isActive: true, sortOrder: 2 },
     });
   await db
     .insert(schema.themes)
-    .values({ id: "envelope", name: "Envelope", ...ON_SALE, isActive: true, sortOrder: 4 })
+    .values({ id: "envelope", name: "Envelope", ...PAID, isActive: true, sortOrder: 3 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Envelope", ...ON_SALE, isActive: true, sortOrder: 4 },
+      set: { name: "Envelope", ...PAID, isActive: true, sortOrder: 3 },
     });
   await db
     .insert(schema.themes)
-    .values({ id: "binder", name: "Binder", ...ON_SALE, isActive: true, sortOrder: 5 })
+    .values({ id: "binder", name: "Binder", ...PAID, isActive: true, sortOrder: 4 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Binder", ...ON_SALE, isActive: true, sortOrder: 5 },
+      set: { name: "Binder", ...PAID, isActive: true, sortOrder: 4 },
+    });
+  // Hidden themes: kept in the table so existing Invites and Purchases stay intact.
+  await db
+    .insert(schema.themes)
+    .values({ id: "kitten-night", name: "Kitten Night", ...PAID, isActive: false, sortOrder: 5 })
+    .onConflictDoUpdate({
+      target: schema.themes.id,
+      set: { name: "Kitten Night", ...PAID, isActive: false, sortOrder: 5 },
     });
   await db
     .insert(schema.themes)
-    .values({ id: "christmas-cat", name: "Christmas Cat", ...ON_SALE, isActive: true, sortOrder: 6 })
+    .values({ id: "christmas-cat", name: "Christmas Cat", ...PAID, isActive: false, sortOrder: 6 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Christmas Cat", ...ON_SALE, isActive: true, sortOrder: 6 },
+      set: { name: "Christmas Cat", ...PAID, isActive: false, sortOrder: 6 },
     });
 
   const telegramId = BigInt(SEED_OWNER_TELEGRAM_ID!);
