@@ -79,27 +79,6 @@ export function PlanScreen({ invite, busy, error, onConfirm }: PlanScreenProps) 
               animation: "vk-settle 0.5s 0.16s cubic-bezier(.2,.9,.3,1.2) both",
             }}
           >
-            <span
-              style={{
-                position: "absolute",
-                right: "100%",
-                top: 12,
-                marginRight: 6,
-                padding: "5px 12px",
-                background: COLORS.postcard,
-                border: `2px solid ${COLORS.line}`,
-                borderRadius: 16,
-                fontFamily: "var(--vk-hand)",
-                fontWeight: 600,
-                fontSize: 17,
-                color: COLORS.ink,
-                whiteSpace: "nowrap",
-                boxShadow: "2px 3px 0 rgba(154, 39, 65, 0.14)",
-                transform: "rotate(-4deg)",
-              }}
-            >
-              {selection.choice ? "yay! ♥" : "pick our day ♡"}
-            </span>
             <div style={{ position: "relative", width: 88, animation: "vk-wave 2.8s ease-in-out infinite", transformOrigin: "50% 100%" }}>
               <CupidWingsOverlay mood={selection.choice ? CatMood.Joy : CatMood.Idle} />
               <HeartHeadbandOverlay />
@@ -135,44 +114,7 @@ export function PlanScreen({ invite, busy, error, onConfirm }: PlanScreenProps) 
               }}
             />
 
-            {/* Delicate postcard header strip */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "14px clamp(18px, 5vw, 34px) 10px",
-                borderBottom: `1.5px dashed ${COLORS.border}`,
-                background: "linear-gradient(180deg, rgba(252, 226, 231, 0.55) 0%, rgba(255, 250, 248, 0) 100%)",
-              }}
-            >
-              <span
-                style={{
-                  fontFamily: "var(--vk-print)",
-                  fontSize: 10.5,
-                  fontWeight: 600,
-                  letterSpacing: "0.16em",
-                  textTransform: "uppercase",
-                  color: COLORS.inkSoft,
-                }}
-              >
-                valentine postcard · 02.14
-              </span>
-              <span
-                aria-hidden="true"
-                style={{
-                  fontFamily: "var(--vk-hand)",
-                  fontSize: 18,
-                  fontWeight: 700,
-                  color: COLORS.accent,
-                  marginRight: 78,
-                }}
-              >
-                for us ♡
-              </span>
-            </div>
-
-            <div style={{ padding: "18px clamp(16px, 5.5vw, 38px) 0" }}>
+            <div style={{ padding: "26px clamp(16px, 5.5vw, 38px) 0" }}>
               <PlanPolaroids photos={invite.plan.photos} />
               <PlanDetails plan={invite.plan} />
 
@@ -206,7 +148,7 @@ export function PlanScreen({ invite, busy, error, onConfirm }: PlanScreenProps) 
 
               {invite.allowCustomTime && (
                 <>
-                  <Prompt>{invite.timeSlots.length > 0 ? "or circle another day?" : "circle our day ♡"}</Prompt>
+                  <Prompt>{invite.timeSlots.length > 0 ? "or another day" : "pick a day"}</Prompt>
                   <HeartCalendar
                     selection={selection}
                     heartTick={heartTick}

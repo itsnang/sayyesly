@@ -69,20 +69,6 @@ export function DoneScreen({ answer, plan, timezone }: DoneScreenProps) {
           >
             <WobblyBorder color={COLORS.line} radius={14} shadow="4px 5px 0 rgba(154, 39, 65, 0.15)" />
 
-            <div
-              style={{
-                fontSize: 10.5,
-                textTransform: "uppercase",
-                letterSpacing: "0.16em",
-                color: COLORS.inkSoft,
-                fontFamily: "var(--vk-print)",
-                fontWeight: 600,
-                marginBottom: 12,
-              }}
-            >
-              valentine confirmed ♥
-            </div>
-
             {(plan.activity ?? plan.place) && (
               <div
                 style={{

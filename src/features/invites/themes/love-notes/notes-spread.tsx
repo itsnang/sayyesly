@@ -195,21 +195,6 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
           <SketchHeart size={28} rotate={-18} style={{ position: "absolute", left: 10, top: -18, zIndex: 3 }} />
           <SketchHeart size={30} rotate={18} style={{ position: "absolute", right: 20, top: -24, zIndex: 3 }} />
 
-          <div
-            style={{
-              textAlign: "center",
-              marginBottom: 8,
-              fontFamily: "var(--ln-marker)",
-              fontSize: 11.5,
-              letterSpacing: "0.04em",
-              color: developed ? "#7c1118" : "#6c5a5c",
-              transition: "color 0.45s ease",
-              transform: "rotate(-2deg)",
-            }}
-          >
-            {developed ? "kodachrome · tap for b&w ✦" : "tap strip to develop ✦"}
-          </div>
-
           <button
             type="button"
             onClick={handleToggleDevelop}

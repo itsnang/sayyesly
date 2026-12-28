@@ -46,7 +46,7 @@ export function AskScreen({
   onDodge,
   onMaybeLater,
 }: AskScreenProps) {
-  const [promptText, setPromptText] = useState("cupid is waiting for your answer…");
+  const [promptText, setPromptText] = useState("");
   const lineIdx = useRef(0);
   const nextLine = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -134,23 +134,6 @@ export function AskScreen({
             width: "min(480px, 100%)",
           }}
         >
-          {/* Small vintage Valentine notebook eyebrow */}
-          <div
-            aria-hidden="true"
-            style={{
-              fontFamily: "var(--vk-print)",
-              fontSize: 11,
-              fontWeight: 600,
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-              color: COLORS.inkSoft,
-              marginBottom: 42,
-              opacity: 0.78,
-            }}
-          >
-            feb 14 · special delivery ♡
-          </div>
-
           <ReactiveCupidCat src={imageUrl} mood={mood} beat={dodges} width="min(266px, 66vw)" />
 
           <h1
@@ -277,18 +260,6 @@ export function AskScreen({
             </button>
           </div>
 
-          <div
-            style={{
-              marginTop: 20,
-              fontSize: 13,
-              color: COLORS.inkFaint,
-              fontFamily: "var(--vk-marker)",
-            }}
-          >
-            <span className="vk-hint-hover">hover &ldquo;no&rdquo; to see what happens ♡</span>
-            <span className="vk-hint-touch">try tapping &ldquo;no&rdquo; ♡</span>
-          </div>
-
           {dodges >= MAYBE_LATER_AFTER_DODGES && (
             <button
               type="button"
@@ -317,47 +288,6 @@ export function AskScreen({
               {error}
             </p>
           )}
-        </div>
-
-        {/* Quiet desktop-only notebook margin doodles */}
-        <div
-          className="vk-margin-note"
-          style={{
-            position: "fixed",
-            fontFamily: "var(--vk-marker)",
-            color: COLORS.accent,
-            fontSize: 14,
-            lineHeight: 1.35,
-            pointerEvents: "none",
-            zIndex: 7,
-            top: "18%",
-            right: 32,
-            transform: "rotate(3deg)",
-            textAlign: "right",
-          }}
-        >
-          cupid&apos;s arrow
-          <br />
-          never misses ♡
-        </div>
-        <div
-          className="vk-margin-note"
-          style={{
-            position: "fixed",
-            fontFamily: "var(--vk-marker)",
-            color: COLORS.rose,
-            fontSize: 13,
-            lineHeight: 1.35,
-            pointerEvents: "none",
-            zIndex: 7,
-            bottom: "22%",
-            left: 28,
-            transform: "rotate(-2.5deg)",
-          }}
-        >
-          psst — the &ldquo;no&rdquo; button
-          <br />
-          is shy on feb 14
         </div>
       </div>
 

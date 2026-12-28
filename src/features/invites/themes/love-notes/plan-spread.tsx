@@ -124,29 +124,6 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
               onToggle={() => setVinylPlaying((prev) => !prev)}
             />
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div
-                style={{
-                  fontFamily: "var(--ln-marker)",
-                  fontSize: 11,
-                  letterSpacing: "0.1em",
-                  textTransform: "uppercase",
-                  color: COLORS.goldCream,
-                }}
-              >
-                {vinylPlaying ? "♪ spinning for you" : "♪ tap vinyl to spin"}
-              </div>
-              <p
-                style={{
-                  margin: "4px 0 0",
-                  fontFamily: "var(--ln-hand)",
-                  fontWeight: 700,
-                  fontSize: 28,
-                  lineHeight: 1.05,
-                  color: COLORS.cream,
-                }}
-              >
-                our song
-              </p>
               <a
                 href={song.url}
                 target="_blank"
@@ -154,12 +131,11 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
                 className="ln-focus-dark"
                 style={{
                   display: "inline-block",
-                  marginTop: 4,
                   fontFamily: "var(--ln-print)",
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: 500,
                   letterSpacing: "0.02em",
-                  color: "rgba(250, 244, 236, 0.78)",
+                  color: COLORS.cream,
                   textDecoration: "underline",
                   textUnderlineOffset: 3,
                 }}

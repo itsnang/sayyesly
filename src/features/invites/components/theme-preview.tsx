@@ -97,8 +97,7 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
         >
           {answered !== null && (
             <div className="pointer-events-auto mb-2.5 w-[calc(100%-24px)] max-w-[368px] rounded-[3px] border-[1.5px] border-ink bg-card px-4 py-3 text-ink shadow-[0_14px_28px_-14px_rgba(45,22,15,0.42)]">
-              <p className="font-mono text-[10px] tracking-[0.14em] text-muted uppercase">demo · nothing sent</p>
-              <p className="mt-1 text-[14px] font-semibold tracking-[-0.01em] text-ink">Ready to send yours?</p>
+              <p className="text-[14px] font-semibold tracking-[-0.01em] text-ink">Ready to send yours?</p>
               <div className="mt-2.5 flex items-center gap-2">
                 <Link
                   href={makeYoursHref}
@@ -126,9 +125,8 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-ink/25" />
             <div className="mx-auto flex max-w-[800px] items-end justify-between gap-2 px-2.5 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-4">
               <nav aria-label="Switch demo Theme" className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto no-scrollbar">
-                {DEMO_THEMES.map(({ id, label }, idx) => {
+                {DEMO_THEMES.map(({ id, label }) => {
                   const active = invite.themeId === id;
-                  const tabNum = `0${idx + 1}`;
                   return (
                     <Link
                       key={id}
@@ -136,13 +134,10 @@ export function ThemePreview({ fixedValues, demoMode = false }: { fixedValues?: 
                       aria-current={active ? "page" : undefined}
                       className={
                         active
-                          ? "relative inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-t-[5px] border-x-[1.5px] border-t-[1.5px] border-b-2 border-x-ink border-t-ink border-b-rose-deep bg-card px-2.5 py-1.5 font-mono text-[11.5px] font-bold tracking-[0.02em] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose sm:px-3"
-                          : "inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-t-[4px] border-x border-t border-b border-ink/20 border-b-ink/25 bg-surface/85 px-2.5 py-1.5 font-mono text-[11px] text-muted transition-colors hover:border-ink/45 hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose sm:px-3"
+                          ? "relative inline-flex min-h-[36px] shrink-0 items-center rounded-t-[5px] border-x-[1.5px] border-t-[1.5px] border-b-2 border-x-ink border-t-ink border-b-rose-deep bg-card px-2.5 py-1.5 font-mono text-[11.5px] font-bold tracking-[0.02em] text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose sm:px-3"
+                          : "inline-flex min-h-[34px] shrink-0 items-center rounded-t-[4px] border-x border-t border-b border-ink/20 border-b-ink/25 bg-surface/85 px-2.5 py-1.5 font-mono text-[11px] text-muted transition-colors hover:border-ink/45 hover:bg-card hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose sm:px-3"
                       }
                     >
-                      <span aria-hidden="true" className={active ? "text-[10px] text-rose-deep" : "text-[10px] text-faint"}>
-                        {tabNum}
-                      </span>
                       <span className="whitespace-nowrap">{label}</span>
                     </Link>
                   );
