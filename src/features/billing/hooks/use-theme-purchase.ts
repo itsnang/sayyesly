@@ -1,13 +1,22 @@
-import { track } from "@/lib/analytics/track";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics/track";
+import type { BundleId } from "@/lib/bundles";
+import type { EnumValue } from "@/lib/enums";
 import { ActionError, errorMessage, runAction } from "@/lib/query/action";
-import { buyTheme, getPurchaseStatus } from "../actions";
+import { buyBundle, buyTheme, getPurchaseStatus } from "../actions";
 import type { CheckoutResult } from "../types";
 import { isPurchaseSettled, PurchasePhase, waitingPhase } from "../utils/purchase-phase";
 
 export type Ticket = { purchaseId: string; qrImageUrl: string; checkoutUrl: string | null; expiresAt: string; amountCents: number };
+
+export const PurchaseTargetKind = { Theme: "theme", Bundle: "bundle" } as const;
+export type PurchaseTargetKind = EnumValue<typeof PurchaseTargetKind>;
+
+export type PurchaseTarget =
+  | { kind: typeof PurchaseTargetKind.Theme; id: string }
+  | { kind: typeof PurchaseTargetKind.Bundle; id: BundleId };
 
 const POLL_MS = 2500;
 const STATUS_KEY = "purchase-status";
@@ -16,6 +25,10 @@ function toTicket(result: CheckoutResult): Ticket | null {
   const { purchaseId, qrImageUrl, expiresAt, amountCents } = result;
   if (!purchaseId || !qrImageUrl || !expiresAt || amountCents === undefined) return null;
   return { purchaseId, qrImageUrl, expiresAt, amountCents, checkoutUrl: result.checkoutUrl ?? null };
+}
+
+function resolveTarget(target: string | PurchaseTarget): PurchaseTarget {
+  return typeof target === "string" ? { kind: PurchaseTargetKind.Theme, id: target } : target;
 }
 
 function useCountdown(until: string | null) {
@@ -33,16 +46,23 @@ function useCountdown(until: string | null) {
 }
 
 /**
- * Buying one Paid theme, start to finish. Creates (or resumes) the CutLuy
- * payment once, then polls our own database for its status (only the verified
- * webhook changes it) until it's paid, failed or expired. Polling pauses in a
- * hidden tab, never overlaps, and stops when the caller unmounts. `onPaid`
- * runs once, then the page's server data is refreshed so the Theme shows as owned.
+ * Buying a Paid theme or a multi-theme Bundle, start to finish. Creates (or
+ * resumes) the CutLuy payment once, then polls our own database for its status
+ * (only the verified webhook changes it) until it's paid, failed or expired.
+ * Polling pauses in a hidden tab, never overlaps, and stops when the caller
+ * unmounts. `onPaid` runs once, then the page's server data is refreshed so
+ * every unlocked Theme shows as owned.
  */
-export function useThemePurchase(themeId: string, onPaid?: () => void) {
+export function useThemePurchase(target: string | PurchaseTarget, onPaid?: () => void) {
+  const resolved = resolveTarget(target);
   const router = useRouter();
   const queryClient = useQueryClient();
-  const start = useMutation({ mutationFn: () => runAction(() => buyTheme(themeId)) });
+  const start = useMutation({
+    mutationFn: () =>
+      runAction(() =>
+        resolved.kind === PurchaseTargetKind.Bundle ? buyBundle(resolved.id) : buyTheme(resolved.id),
+      ),
+  });
   const ticket = start.data && !start.data.owned ? toTicket(start.data) : null;
   const countdown = useCountdown(ticket?.expiresAt ?? null);
 
@@ -80,10 +100,13 @@ export function useThemePurchase(themeId: string, onPaid?: () => void) {
     if (phase !== PurchasePhase.Paid || paidOnce.current) return;
     paidOnce.current = true;
     // Already owned means nothing was bought this time.
-    if (!alreadyOwned) track("theme_paid", { theme: themeId });
+    if (!alreadyOwned) {
+      if (resolved.kind === PurchaseTargetKind.Bundle) track("bundle_paid", { bundle: resolved.id });
+      else track("theme_paid", { theme: resolved.id });
+    }
     onPaid?.();
     router.refresh();
-  }, [phase, onPaid, router, alreadyOwned, themeId]);
+  }, [phase, onPaid, router, alreadyOwned, resolved.kind, resolved.id]);
 
   return {
     phase,
