@@ -15,32 +15,32 @@ const STEPS = [
   {
     title: "It arrives sealed",
     body: "They tap your link, often straight from Telegram, and an envelope is waiting for them to open. One tap, and your song starts.",
+    note: "one tap to open",
     src: "/landing/envelope-sealed.png",
     position: "50% 45%",
-    note: "one tap to open",
   },
   {
     title: "A letter opens",
     body: "Your question, your picture and a few words from you, handwritten, with the plan underneath, while your song plays.",
+    note: "your words, your song",
     src: "/landing/envelope-letter.png",
     position: "50% 0%",
-    note: "your words, your song",
   },
   {
     title: "They pick a time",
     body: "A day on the calendar and a time that suits them, or one of the times you offered.",
+    note: "in your city's time",
     src: "/landing/envelope-time.png",
     position: "50% 30%",
-    note: "in your city's time",
   },
   {
     title: "You hear it first",
     body: "They see “see ya there!”, and a Telegram message tells you the day, the time and their note.",
+    note: "the same second",
     src: "/landing/envelope-yes.png",
     position: "50% 35%",
-    note: "the same second",
   },
-];
+] as const;
 
 const ADVANCE_MS = 4500;
 const SWIPE_PX = 40;
@@ -76,10 +76,11 @@ export function HowItGoes() {
         if (!el || !seen) return;
         const q = gsap.utils.selector(el);
         const phone = q(`[data-step-phone="${index}"]`);
+        const stepTitle = STEPS[index]!.title;
         gsap.fromTo(phone, { y: 110, rotation: 7, scale: 0.9 }, { y: 0, rotation: 0, scale: 1, duration: 0.8, ease: "back.out(1.6)" });
-        gsap.fromTo(q("[data-step-title]"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: `steps(${STEPS[index]!.title.length})` });
-        gsap.fromTo(q("[data-step-body]"), { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, delay: 0.2, ease: "power3.out" });
+        gsap.fromTo(q("[data-step-title]"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.55, ease: `steps(${stepTitle.length})` });
         gsap.fromTo(q("[data-step-note]"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.7, delay: 0.3, ease: "steps(20)" });
+        gsap.fromTo(q("[data-step-body]"), { y: 12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, delay: 0.2, ease: "power3.out" });
         const strokes = undrawn(q("[data-step-doodle]"));
         gsap.to(strokes, { strokeDashoffset: 0, duration: 0.7, delay: 0.35, ease: "power2.inOut", stagger: 0.08 });
       });
@@ -125,7 +126,7 @@ export function HowItGoes() {
           <h2 id="how-title" className="text-[15px] font-semibold tracking-[0.02em] text-ink uppercase">
             How it goes
           </h2>
-          <p className="mt-2 text-[15px] leading-snug text-ink">What they see, from your link to their answer.</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-ink">What they see, from your link to their answer.</p>
 
           {/* The number rolls to the step like an odometer; the text beside it is what's announced. */}
           <p className="mt-10 flex items-baseline font-serif text-[40px] leading-none text-ink">
@@ -134,8 +135,8 @@ export function HowItGoes() {
                 className="block transition-transform duration-500 ease-[cubic-bezier(.3,1.5,.5,1)] motion-reduce:transition-none"
                 style={{ transform: `translateY(-${index * 40}px)` }}
               >
-                {STEPS.map((_, i) => (
-                  <span key={i} className="block h-[40px]">
+                {STEPS.map((s, i) => (
+                  <span key={s.src} className="block h-[40px]">
                     {pad(i + 1)}
                   </span>
                 ))}
@@ -151,7 +152,7 @@ export function HowItGoes() {
           <h3 data-step-title="" className="mt-3 text-[20px] font-semibold tracking-[0.01em] text-ink uppercase">
             {step.title}
           </h3>
-          <p data-step-body="" className="mt-2 min-h-[72px] text-[15px] leading-snug text-ink">
+          <p data-step-body="" className="mt-2 min-h-[72px] text-[15px] leading-relaxed text-ink">
             {step.body}
           </p>
 
@@ -219,7 +220,7 @@ export function HowItGoes() {
           </div>
 
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 max-sm:hidden">
-            <p data-step-note="" className="absolute top-8 left-6 w-28 font-mono text-[12px] leading-snug text-ink">
+            <p data-step-note="" className="absolute top-8 left-6 w-32 font-mono text-[12px] leading-snug text-ink">
               {step.note}
             </p>
             <Arrow data-step-doodle="" className="absolute top-20 left-16 w-24 text-ink" />

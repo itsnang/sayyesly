@@ -1,8 +1,26 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import { AnswerKind, TimeOfDay } from "@/lib/enums";
 import { InviteStatus } from "../enums";
 import type { InviteFormValues } from "../schemas";
+import { withExample } from "./example";
 import { blankInviteForm, copyOfInvite, formToSaved, inviteState, placeToNotify, previewInvite, savedToForm, startingStops, toPublicInvite, type SavedInvite } from "./invite-content";
+
+// Next.js server/font runtime markers don't run under bun:test; stub only those boundaries
+// so we can exercise the real Theme and OG-image registries below.
+const stubFont = () => ({ variable: "", className: "" });
+mock.module("server-only", () => ({}));
+mock.module("next/font/google", () => ({
+  Abril_Fatface: stubFont,
+  Architects_Daughter: stubFont,
+  Caveat: stubFont,
+  Cormorant_Garamond: stubFont,
+  Dancing_Script: stubFont,
+  Geist: stubFont,
+  Mansalva: stubFont,
+  Nanum_Pen_Script: stubFont,
+  Permanent_Marker: stubFont,
+  Space_Grotesk: stubFont,
+}));
 
 const NOW = new Date("2026-10-01T12:00:00Z");
 const slot = (id: string, iso: string) => ({ id, startsAt: new Date(iso) });
@@ -369,5 +387,137 @@ describe("placeToNotify", () => {
 
   test("a first Stop without a place names none", () => {
     expect(placeToNotify({ ...STOPS_SAVED, planStops: [THRIFT] }, true)).toEqual({ place: null, mapUrl: null });
+  });
+});
+
+describe("christmas-cat theme", () => {
+  test("is registered in the Theme registry with single-place Plan, note, optional picture, plan photos, and Song enabled", async () => {
+    const { getTheme, hasTheme, listThemes } = await import("../themes");
+    expect(hasTheme("christmas-cat")).toBe(true);
+    const theme = getTheme("christmas-cat");
+    expect(theme).not.toBeNull();
+    expect(theme?.id).toBe("christmas-cat");
+    expect(theme?.name).toBe("Christmas Cat");
+    expect(theme?.thumbnail).toBe("/themes/christmas-cat.png");
+    expect(theme?.content.note).toBe(true);
+    expect(theme?.content.planPhotos).toBe(true);
+    expect(theme?.content.picture).not.toBe(false);
+    expect(theme?.content.stops).toBe(false);
+    expect(theme?.content.song).toBe(true);
+    expect(listThemes().map((t) => t.id)).toContain("christmas-cat");
+  });
+
+  test("maps blank form + example values cleanly through previewInvite and formToSaved", async () => {
+    const { getTheme } = await import("../themes");
+    const theme = getTheme("christmas-cat");
+    expect(theme).not.toBeNull();
+    const blank = blankInviteForm("christmas-cat", { recipientName: "Mina", planPlace: "Winter Market" });
+    const { values } = withExample(blank, theme!.content, NOW.getTime());
+    const preview = previewInvite(values, NOW);
+    expect(preview.themeId).toBe("christmas-cat");
+    expect(preview.recipientName).toBe("Mina");
+    expect(preview.question.some((s) => s.emphasis)).toBe(true);
+    expect(preview.message).toBe(theme!.content.example.note);
+    expect(preview.imageUrl).toBeNull();
+    expect(preview.plan.place).toBe("Winter Market");
+    expect(preview.plan.photos.length).toBeGreaterThan(0);
+
+    const saved = formToSaved(values);
+    expect(saved.lockable.themeId).toBe("christmas-cat");
+    expect(saved.content.planPlace).toBe("Winter Market");
+  });
+
+  test("registers an OG image renderer for christmas-cat", async () => {
+    const { getOgImageRenderer } = await import("../themes/og-images");
+    const renderer = getOgImageRenderer("christmas-cat");
+    expect(typeof renderer).toBe("function");
+  });
+});
+
+describe("love-notes theme", () => {
+  test("is registered in the Theme registry with photo-booth picture, note, plan photos, and Song enabled", async () => {
+    const { getTheme, hasTheme, listThemes } = await import("../themes");
+    expect(hasTheme("love-notes")).toBe(true);
+    const theme = getTheme("love-notes");
+    expect(theme).not.toBeNull();
+    expect(theme?.id).toBe("love-notes");
+    expect(theme?.name).toBe("Love Notes");
+    expect(theme?.thumbnail).toBe("/themes/love-notes.png");
+    expect(theme?.content.note).toBe(true);
+    expect(theme?.content.planPhotos).toBe(true);
+    expect(theme?.content.picture).not.toBe(false);
+    expect(theme?.content.stops).toBe(false);
+    expect(theme?.content.song).toBe(true);
+    expect(listThemes().map((t) => t.id)).toContain("love-notes");
+  });
+
+  test("maps blank form + example values cleanly through previewInvite and formToSaved", async () => {
+    const { getTheme } = await import("../themes");
+    const theme = getTheme("love-notes");
+    expect(theme).not.toBeNull();
+    const blank = blankInviteForm("love-notes", { recipientName: "Sora", planPlace: "Matcha Bar" });
+    const { values } = withExample(blank, theme!.content, NOW.getTime());
+    const preview = previewInvite(values, NOW);
+    expect(preview.themeId).toBe("love-notes");
+    expect(preview.recipientName).toBe("Sora");
+    expect(preview.question.some((s) => s.emphasis)).toBe(true);
+    expect(preview.message).toBe(theme!.content.example.note);
+    expect(preview.imageUrl).toBe(theme!.content.example.picture);
+    expect(preview.plan.place).toBe("Matcha Bar");
+    expect(preview.plan.photos.length).toBeGreaterThan(0);
+
+    const saved = formToSaved(values);
+    expect(saved.lockable.themeId).toBe("love-notes");
+    expect(saved.content.planPlace).toBe("Matcha Bar");
+  });
+
+  test("registers an OG image renderer for love-notes", async () => {
+    const { getOgImageRenderer } = await import("../themes/og-images");
+    const renderer = getOgImageRenderer("love-notes");
+    expect(typeof renderer).toBe("function");
+  });
+});
+
+describe("valentine-kitten theme", () => {
+  test("is registered in the Theme registry with single-place Plan, note, optional picture, plan photos, and Song enabled", async () => {
+    const { getTheme, hasTheme, listThemes } = await import("../themes");
+    expect(hasTheme("valentine-kitten")).toBe(true);
+    const theme = getTheme("valentine-kitten");
+    expect(theme).not.toBeNull();
+    expect(theme?.id).toBe("valentine-kitten");
+    expect(theme?.name).toBe("Valentine Kitten");
+    expect(theme?.thumbnail).toBe("/themes/valentine-kitten.png");
+    expect(theme?.content.note).toBe(true);
+    expect(theme?.content.planPhotos).toBe(true);
+    expect(theme?.content.picture).not.toBe(false);
+    expect(theme?.content.stops).toBe(false);
+    expect(theme?.content.song).toBe(true);
+    expect(listThemes().map((t) => t.id)).toContain("valentine-kitten");
+  });
+
+  test("maps blank form + example values cleanly through previewInvite and formToSaved", async () => {
+    const { getTheme } = await import("../themes");
+    const theme = getTheme("valentine-kitten");
+    expect(theme).not.toBeNull();
+    const blank = blankInviteForm("valentine-kitten", { recipientName: "Lina", planPlace: "Rose Bistro" });
+    const { values } = withExample(blank, theme!.content, NOW.getTime());
+    const preview = previewInvite(values, NOW);
+    expect(preview.themeId).toBe("valentine-kitten");
+    expect(preview.recipientName).toBe("Lina");
+    expect(preview.question.some((s) => s.emphasis)).toBe(true);
+    expect(preview.message).toBe(theme!.content.example.note);
+    expect(preview.imageUrl).toBeNull();
+    expect(preview.plan.place).toBe("Rose Bistro");
+    expect(preview.plan.photos.length).toBeGreaterThan(0);
+
+    const saved = formToSaved(values);
+    expect(saved.lockable.themeId).toBe("valentine-kitten");
+    expect(saved.content.planPlace).toBe("Rose Bistro");
+  });
+
+  test("registers an OG image renderer for valentine-kitten", async () => {
+    const { getOgImageRenderer } = await import("../themes/og-images");
+    const renderer = getOgImageRenderer("valentine-kitten");
+    expect(typeof renderer).toBe("function");
   });
 });

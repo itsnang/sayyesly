@@ -1,18 +1,28 @@
 import Link from "next/link";
+import { Wordmark } from "@/components/shared/studio";
 import { CtaLocation } from "@/lib/analytics/events";
 import { trackClick } from "@/lib/analytics/track";
-import { Wordmark } from "@/components/shared/studio";
 
 export function SiteNav() {
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-canvas/85 backdrop-blur-md">
       <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-5 py-4 text-[14px] sm:px-8">
         <nav aria-label="Sections" className="hidden gap-6 whitespace-nowrap text-muted lg:flex">
-          <a href="#how" className="hover:text-ink">How it goes</a>
-          <a href="#studio" className="hover:text-ink">Studio</a>
-          <a href="#themes" className="hover:text-ink">Themes</a>
-          <a href="#pricing" className="hover:text-ink">Pricing</a>
-          <a href="#faq" className="hover:text-ink">FAQ</a>
+          <a href="#how" className="hover:text-ink">
+            How it goes
+          </a>
+          <a href="#studio" className="hover:text-ink">
+            Studio
+          </a>
+          <a href="#themes" className="hover:text-ink">
+            Themes
+          </a>
+          <a href="#pricing" className="hover:text-ink">
+            Pricing
+          </a>
+          <a href="#faq" className="hover:text-ink">
+            FAQ
+          </a>
         </nav>
         <Link href="/" aria-label="sayyesly, home" className="col-start-1 justify-self-start lg:col-start-2 lg:justify-self-center">
           <Wordmark className="h-9 w-auto sm:h-11" />

@@ -67,7 +67,7 @@ export function HardCover({ plan, recipientName }: { plan: Plan; recipientName: 
         {second && <Stamp src={second.url} alt={second.alt} width={100} label="POSTA" rotate={7} style={{ position: "absolute", right: 4, top: "2%" }} />}
         {plan.stops.length > 0 && (
           <Ticket rotate={6} style={{ position: "absolute", right: 0, bottom: "12%" }}>
-            admit two
+            special pass
             <br />
             {plan.stops.length} {plan.stops.length === 1 ? "chapter" : "chapters"}
           </Ticket>

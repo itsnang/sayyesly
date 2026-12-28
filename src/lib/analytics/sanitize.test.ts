@@ -23,6 +23,78 @@ describe("sanitizeEvent", () => {
     expect(out?.properties.$pathname).toBe("/i/[slug]");
   });
 
+  test("invite API routes such as /api/invites/<slug>/calendar also hide the slug", () => {
+    const out = sanitizeEvent(
+      pageview({
+        $current_url: "https://sayyesly.site/api/invites/M8rqKCdVS6/calendar?dl=1",
+        $pathname: "/api/invites/M8rqKCdVS6/calendar",
+      }),
+    );
+    expect(out?.properties).toEqual({
+      $current_url: "https://sayyesly.site/api/invites/[slug]/calendar",
+      $pathname: "/api/invites/[slug]/calendar",
+    });
+  });
+
+  test("clean utm_source, utm_medium, and utm_campaign pass through while dirty UTMs and disallowed params are dropped", () => {
+    const out = sanitizeEvent(
+      pageview(
+        {
+          utm_source: "recipient_invite",
+          utm_medium: "group-cta",
+          utm_campaign: "christmas_2026",
+          utm_term: "my secret",
+          utm_content: "hero",
+        },
+        {
+          $set_once: {
+            $initial_utm_source: "https://sayyesly.site/invite/M8rqKCdVS6",
+            $initial_utm_campaign: "xmas",
+            $initial_utm_term: "drop-me",
+          },
+        },
+      ),
+    );
+    expect(out?.properties).toEqual({
+      utm_source: "recipient_invite",
+      utm_medium: "group-cta",
+      utm_campaign: "christmas_2026",
+    });
+    expect(out?.$set_once).toEqual({
+      $initial_utm_campaign: "xmas",
+    });
+  });
+
+  test("PII and free-text keys are dropped while enriched analytics properties pass through", () => {
+    const props: Props = {
+      kind: "yes",
+      theme: "christmas-chat",
+      noDodges: 3,
+      hasSong: true,
+      canDm: true,
+      provider: "google",
+      channel: "telegram",
+      slug: "M8rqKCdVS6",
+      inviteSlug: "M8rqKCdVS6",
+      recipientName: "Lina",
+      name: "Sokha",
+      question: "Will you have dinner with me?",
+      note: "Can't wait!",
+      message: "See you at 7",
+      username: "sokha_dev",
+    };
+    const out = sanitizeEvent({ event: "invite_answered", properties: props });
+    expect(out?.properties).toEqual({
+      kind: "yes",
+      theme: "christmas-chat",
+      noDodges: 3,
+      hasSong: true,
+      canDm: true,
+      provider: "google",
+      channel: "telegram",
+    });
+  });
+
   test("query strings and fragments are dropped from URLs and referrers", () => {
     const out = sanitizeEvent(
       pageview({

@@ -1,4 +1,6 @@
 import type { EnumValue } from "@/lib/enums";
+import type { InlineKeyboardMarkup } from "@/lib/telegram/client";
+import { escapeHtml } from "@/lib/telegram/html";
 
 /** The commands the bot understands. */
 export const Command = { Start: "start", Help: "help", Link: "link" } as const;
@@ -9,6 +11,15 @@ export type BotCommand = { command: string; arg: string };
 export function parseLinkCode(arg: string): string | null {
   const code = arg.trim().toUpperCase();
   return /^[A-Z0-9]{8}$/.test(code) ? code : null;
+}
+
+/**
+ * Extracts the Invite slug from a `/start inv_<slug>` deep-link payload;
+ * null when `arg` isn't a valid invite start payload. Case is preserved.
+ */
+export function parseStartInviteSlug(arg: string): string | null {
+  const match = /^inv_([A-Za-z0-9_-]{1,60})$/.exec(arg.trim());
+  return match?.[1] ?? null;
 }
 
 /**
@@ -51,4 +62,74 @@ export function interpretGroupCommand({ command, arg }: BotCommand): GroupComman
     default:
       return null;
   }
+}
+
+/** What the bot does with a command sent in a private chat. */
+export const PrivateAction = {
+  StartInvite: "start-invite",
+  Help: "help",
+  LinkInPrivate: "link-in-private",
+} as const;
+export type PrivateAction = EnumValue<typeof PrivateAction>;
+
+export type PrivateCommandMeaning =
+  | { kind: typeof PrivateAction.StartInvite; slug: string }
+  | { kind: typeof PrivateAction.Help }
+  | { kind: typeof PrivateAction.LinkInPrivate }
+  | null;
+
+/** What a command sent in a private chat asks the bot to do. */
+export function interpretPrivateCommand({ command, arg }: BotCommand): PrivateCommandMeaning {
+  switch (command) {
+    case Command.Start: {
+      const slug = parseStartInviteSlug(arg);
+      return slug ? { kind: PrivateAction.StartInvite, slug } : { kind: PrivateAction.Help };
+    }
+    case Command.Help:
+      return { kind: PrivateAction.Help };
+    case Command.Link:
+      return { kind: PrivateAction.LinkInPrivate };
+    default:
+      return null;
+  }
+}
+
+export type StartInviteReplyInput = {
+  inviteId: string;
+  slug: string;
+  recipientName: string;
+  appUrl: string;
+};
+
+const SHARE_TEASER = "I made you a little invite 💌";
+
+/** Ready-to-share reply + inline buttons when a Creator opens `@bot?start=inv_<slug>`. */
+export function buildStartInviteReply(input: StartInviteReplyInput): {
+  text: string;
+  replyMarkup: InlineKeyboardMarkup;
+} {
+  const shareUrl = new URL(`/invite/${encodeURIComponent(input.slug)}`, input.appUrl).toString();
+  const studioUrl = new URL(`/dashboard/invites/${encodeURIComponent(input.inviteId)}`, input.appUrl).toString();
+  const telegramShare = new URL("https://t.me/share/url");
+  telegramShare.searchParams.set("url", shareUrl);
+  telegramShare.searchParams.set("text", SHARE_TEASER);
+
+  const trimmedName = input.recipientName.trim();
+  const who = trimmedName ? ` for <b>${escapeHtml(trimmedName)}</b>` : "";
+  const text = [
+    "✨ <b>You're all set!</b> I'll message you right here the moment they answer.",
+    "",
+    `Your invite${who} is ready to send:`,
+    escapeHtml(shareUrl),
+  ].join("\n");
+
+  return {
+    text,
+    replyMarkup: {
+      inline_keyboard: [
+        [{ text: "💌 Share invite", url: telegramShare.toString() }],
+        [{ text: "✏️ Open in studio", url: studioUrl }],
+      ],
+    },
+  };
 }

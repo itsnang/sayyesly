@@ -17,9 +17,9 @@ type PlanScreenProps = {
   onConfirm: (choice: PlanChoice, note: string) => void;
 };
 
-/** The line under "it's a date!": the error, the pick so far, or what's still missing. */
+/** The line under "it's a plan!": the error, the pick so far, or what's still missing. */
 function pickHint(selection: PlanSelection, invite: PublicInvite, error: string | null): string {
-  if (error) return `// ${error}`;
+  if (error) return error;
   if (selection.slot) {
     const { date, time } = formatInZone(selection.slot.startsAt, invite.timezone);
     return `${date} at ${time}  —  can't wait! ✦`;
@@ -116,7 +116,7 @@ export function PlanScreen({ invite, busy, error, onConfirm }: PlanScreenProps) 
                 }}
               >
                 <WobblyBorder color="var(--accent)" shadow="3px 4px 0 rgba(138,45,92,0.22)" />
-                {busy ? "saving…" : "it's a date! ✦"}
+                {busy ? "saving…" : "it's a plan! ✦"}
               </button>
               <div
                 aria-live="polite"
@@ -174,7 +174,7 @@ function NoteField({ value, onChange }: { value: string; onChange: (note: string
           value={value}
           onChange={(e) => onChange(e.target.value)}
           maxLength={NOTE_MAX_LENGTH}
-          placeholder="// e.g. maybe somewhere else? or just… hi :)"
+          placeholder="e.g. can't wait! or suggest a tweak :)"
           rows={3}
           style={{
             width: "100%",

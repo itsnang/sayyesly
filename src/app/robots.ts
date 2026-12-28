@@ -7,6 +7,7 @@ import { SITE_URL } from "@/lib/site";
 const LINK_PREVIEW_BOTS = [
   "facebookexternalhit",
   "Facebot",
+  "meta-externalfetcher",
   "WhatsApp",
   "Twitterbot",
   "LinkedInBot",
@@ -14,6 +15,13 @@ const LINK_PREVIEW_BOTS = [
   "Slackbot-LinkExpanding",
   "Discordbot",
   "TelegramBot",
+  "Applebot",
+  "Bytespider",
+  "musical_ly",
+  "Line",
+  "Linespider",
+  "Viber",
+  "Snapchat",
 ];
 
 export default function robots(): MetadataRoute.Robots {

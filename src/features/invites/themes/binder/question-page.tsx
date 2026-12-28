@@ -4,7 +4,7 @@ import { useId, type ReactNode } from "react";
 import type { PublicInvite } from "../../types";
 import { NOTE_MAX_LENGTH } from "../../utils/answer";
 import { timesFor } from "../../utils/time-of-day";
-import { formatInZone, MONTHS, parseIsoDate, timeLabel, WEEKDAYS } from "../shared/format";
+import { formatInZone, MONTHS, parseIsoDate, timeLabel, timezoneLabel, WEEKDAYS } from "../shared/format";
 import { isoDate, type PlanSelection } from "../shared/use-plan-selection";
 import { COLORS } from "./palette";
 import { FONT, LabelStrip, NoteTone, Ransom, StickyNote, Sticker, StickerKind, TornPaper, ticketStyle } from "./pieces";
@@ -12,9 +12,9 @@ import { FONT, LabelStrip, NoteTone, Ransom, StickyNote, Sticker, StickerKind, T
 const DAYS = ["s", "m", "t", "w", "t", "f", "s"];
 
 /** What's picked so far, e.g. "saturday, october 18 at 7:30 pm", or what's still missing. */
-function pickStatus(selection: PlanSelection, timezone: string): string {
+function pickStatus(selection: PlanSelection, invite: PublicInvite): string {
   if (selection.slot) {
-    const w = formatInZone(selection.slot.startsAt, timezone);
+    const w = formatInZone(selection.slot.startsAt, invite.timezone);
     return `${w.weekday}, ${w.date} at ${w.time}`.toLowerCase();
   }
   if (selection.date && selection.time) {
@@ -23,6 +23,8 @@ function pickStatus(selection: PlanSelection, timezone: string): string {
   }
   if (selection.date) return "and a time?";
   if (selection.time) return "and a day?";
+  if (invite.timeSlots.length > 0 && !invite.allowCustomTime) return "pick a time above";
+  if (invite.timeSlots.length > 0) return "pick a time or day above";
   return "pick a day first";
 }
 
@@ -82,7 +84,7 @@ export function QuestionPage({ invite, selection, note, onNote, busy, error, onY
       </StickyNote>
 
       <p aria-live="polite" style={{ fontFamily: FONT.hand, fontSize: 22, minHeight: 28, margin: "20px 0 10px", color: error ? COLORS.brown : COLORS.ink }}>
-        {error ?? pickStatus(selection, invite.timezone)}
+        {error ?? pickStatus(selection, invite)}
       </p>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
         <div style={{ filter: "drop-shadow(0 3px 3px rgba(0,0,0,.22))", transform: "rotate(-2deg)", opacity: ready ? 1 : 0.45, transition: "opacity .2s" }}>
@@ -92,7 +94,7 @@ export function QuestionPage({ invite, selection, note, onNote, busy, error, onY
             disabled={!ready}
             style={{ ...ticketStyle(), display: "block", padding: "12px 30px", border: 0, cursor: ready ? "pointer" : "not-allowed", textAlign: "center" }}
           >
-            <span style={{ display: "block", fontSize: 10, letterSpacing: 2 }}>admit two</span>
+            <span style={{ display: "block", fontSize: 10, letterSpacing: 2 }}>save the spot</span>
             <span style={{ display: "block", fontFamily: FONT.marker, fontSize: 21, textTransform: "none" }}>{busy ? "sending…" : "yes, I'm in ✦"}</span>
           </button>
         </div>
@@ -114,6 +116,9 @@ function When({ invite, selection }: { invite: PublicInvite; selection: PlanSele
   return (
     <TornPaper rotate={-0.8} tape="blue" style={{ marginTop: 22 }}>
       <h2 style={{ fontFamily: FONT.typed, fontSize: 13, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: COLORS.ink, margin: 0 }}>when works for you?</h2>
+      <p style={{ fontFamily: FONT.typed, fontSize: 11, color: COLORS.soft, margin: "4px 0 0" }}>
+        times in {timezoneLabel(invite.timezone)}
+      </p>
 
       {invite.timeSlots.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
@@ -134,7 +139,13 @@ function When({ invite, selection }: { invite: PublicInvite; selection: PlanSele
           <Calendar selection={selection} />
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6, marginTop: 12 }}>
             {timesFor(invite.timeOfDay).map((t) => (
-              <Choice key={t} small selected={!selection.slotId && selection.time === t} onClick={() => selection.pickTime(t)}>
+              <Choice
+                key={t}
+                small
+                selected={!selection.slotId && selection.time === t}
+                disabled={selection.isTimePast(t)}
+                onClick={() => selection.pickTime(t)}
+              >
                 {timeLabel(t)}
               </Choice>
             ))}
@@ -143,11 +154,17 @@ function When({ invite, selection }: { invite: PublicInvite; selection: PlanSele
             or another time
             <input
               type="time"
+              min={selection.minTime}
               value={selection.otherTime}
               onChange={(e) => selection.typeOtherTime(e.target.value)}
               style={{ fontFamily: FONT.typed, fontSize: 14, color: COLORS.blue, background: "transparent", border: "none", borderBottom: `1.5px solid ${COLORS.ink}`, padding: "2px 4px" }}
             />
           </label>
+          {selection.otherTimePast && (
+            <p role="status" style={{ fontFamily: FONT.typed, fontSize: 11, color: COLORS.brown, margin: "6px 0 0" }}>
+              that time already passed today — pick a later one
+            </p>
+          )}
         </>
       )}
     </TornPaper>
@@ -219,21 +236,36 @@ function Calendar({ selection }: { selection: PlanSelection }) {
   );
 }
 
-function Choice({ selected, small, onClick, children }: { selected: boolean; small?: boolean; onClick: () => void; children: ReactNode }) {
+function Choice({
+  selected,
+  small,
+  disabled = false,
+  onClick,
+  children,
+}: {
+  selected: boolean;
+  small?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
     <button
       type="button"
+      disabled={disabled}
       aria-pressed={selected}
       onClick={onClick}
       style={{
         fontFamily: FONT.typed,
         fontSize: small ? 12.5 : 14,
         padding: small ? "6px 9px" : "10px 12px",
-        color: selected ? "#fff" : COLORS.ink,
-        background: selected ? COLORS.blue : "rgba(255,255,255,.85)",
-        border: `1.5px ${selected ? "solid" : "dashed"} ${selected ? COLORS.blue : COLORS.kraft}`,
-        cursor: "pointer",
+        color: disabled ? "#b7ada2" : selected ? "#fff" : COLORS.ink,
+        background: disabled ? "rgba(255,255,255,.45)" : selected ? COLORS.blue : "rgba(255,255,255,.85)",
+        border: `1.5px ${selected && !disabled ? "solid" : "dashed"} ${selected && !disabled ? COLORS.blue : COLORS.kraft}`,
+        cursor: disabled ? "not-allowed" : "pointer",
         textTransform: "lowercase",
+        textDecoration: disabled ? "line-through" : undefined,
+        opacity: disabled ? 0.65 : 1,
       }}
     >
       {children}

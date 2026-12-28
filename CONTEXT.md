@@ -37,7 +37,7 @@ One part of a date that has several, in order (lunch, then thrift shops, then co
 _Avoid_: chapter, place, step, leg
 
 **Song**:
-A piece of music the Creator attaches to an Invite by linking to it on a music service. It plays in the background once the Recipient first taps the Invite: only the part the Creator chose (15, 30 or 60 seconds), over and over. At most one per Invite, and free on every Theme.
+A piece of music the Creator attaches to an Invite by linking to it on a music service (or picking one of the curated embed-verified clips). It plays in the background once the Recipient first taps the Invite: only the part the Creator chose (15, 30 or 60 seconds), over and over. At most one per Invite; available on Paid themes (and grandfathered on older free-Theme Invites that already saved one).
 _Avoid_: soundtrack, music, audio
 
 **Time slot**:
@@ -81,8 +81,12 @@ Whether a Theme is currently offered. A Published Theme appears in the picker an
 _Avoid_: active/inactive, enabled/disabled, unpublished
 
 **Purchase**:
-One attempt by a Creator to buy a Paid theme with a single KHQR payment. It becomes paid, expired or failed; a Creator owns a Theme once one of their Purchases for it is paid.
+One attempt by a Creator to buy a Paid theme or a Bundle with a single KHQR payment. It becomes paid, expired or failed; a Creator owns a Theme once one of their paid Purchases includes that Theme (directly or through a Bundle).
 _Avoid_: order, transaction, payment
+
+**Bundle**:
+A fixed group of Published Paid themes unlocked together in a single Purchase (such as the seasonal Valentine's Trio or the All-Themes Pass). Buying a Bundle grants permanent ownership of every Theme in it, identical to owning each Theme individually.
+_Avoid_: pack, subscription, tier
 
 ### Answers
 

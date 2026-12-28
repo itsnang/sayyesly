@@ -3,6 +3,9 @@ import { amountMatchesCents, verifyCutluySignature } from "./cutluy-webhook";
 
 describe("amountMatchesCents", () => {
   test("a paid amount matches the Purchase's price exactly", () => {
+    expect(amountMatchesCents("0.99", 99)).toBe(true);
+    expect(amountMatchesCents("1.49", 149)).toBe(true);
+    expect(amountMatchesCents("2.49", 249)).toBe(true);
     expect(amountMatchesCents("1.99", 199)).toBe(true);
     expect(amountMatchesCents("0.10", 10)).toBe(true);
     expect(amountMatchesCents("1.9", 190)).toBe(true);

@@ -149,23 +149,33 @@ export function RefundsContent() {
   return (
     <LegalPage
       title="Refunds"
-      intro="Paid Themes are a one-time purchase that unlocks right away. Here's what happens if something goes wrong."
+      intro="Paid Themes and Bundles are one-time Bakong KHQR purchases covered by our No-Risk Date Guarantee. Here is exactly when we swap or refund."
     >
-      <LegalSection title="Once a Theme is unlocked">
+      <LegalSection title="24-hour unopened swap or 100% KHQR refund">
         <p>
-          It&apos;s yours for every invite after that, so we don&apos;t refund an unlocked Theme.
+          Changed your mind before sharing? If you unlocked a Paid Theme or Bundle and have not used it on an opened or
+          shared Invite yet, message <Support /> within 24 hours of paying for either a free swap to another Theme or a
+          100% KHQR refund.
         </p>
       </LegalSection>
 
-      <LegalSection title="If you paid and it didn't unlock">
+      <LegalSection title="7-day broken-magic refund">
         <p>
-          Message <Support /> within 7 days of paying, with the time you paid and the Theme&apos;s name. We&apos;ll check the
-          payment and either unlock the Theme for you or refund you in full.
+          If anything glitches — a paid Theme or Bundle didn&apos;t unlock, your Song won&apos;t play properly, or a
+          Telegram answer notification failed to arrive — message <Support /> within 7 days of paying with the time you
+          paid and the Theme or Bundle name. We&apos;ll fix it right away or refund you in full via KHQR.
         </p>
       </LegalSection>
 
       <LegalSection title="If a QR code expired or a payment failed">
-        <p>No money is taken. Try again from the Theme; each attempt makes a new code.</p>
+        <p>No money is taken. You can safely start a fresh KHQR code from the Theme or Bundle card.</p>
+      </LegalSection>
+
+      <LegalSection title="How to request a swap or refund">
+        <p>
+          Message <Support /> directly with your Telegram handle, the approximate time you paid, and the Theme or Bundle
+          name. Approved refunds are sent back directly via Bakong KHQR.
+        </p>
       </LegalSection>
     </LegalPage>
   );

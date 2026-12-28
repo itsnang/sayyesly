@@ -43,7 +43,7 @@ function createStudioStore({ sharing }: { sharing: boolean }) {
   return createStore<StudioState>()(
     persist(
       (set) => ({
-        openSections: [StudioSection.Extras],
+        openSections: [StudioSection.Plan],
         device: PreviewDevice.Phone,
         previewOpen: false,
         sharing,

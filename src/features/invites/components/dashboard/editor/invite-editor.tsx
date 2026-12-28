@@ -8,9 +8,12 @@ import type { ThemeChoice } from "../../../server/theme-choices";
 import { useStudio } from "../../../stores/studio-store";
 import { inviteTitle } from "../../../utils";
 import { withExample } from "../../../utils/example";
+import { hasPaidPerks, invitePerkAccess } from "../../../utils/theme-perks";
 import { ExtrasSection } from "./extras-section";
 import { PreviewSheet } from "./live-preview";
 import { QuestionFields, ThemeSection } from "./main-fields";
+import { OccasionPresets } from "./occasion-presets";
+import { StudioPerksProvider, type StudioPerksValue } from "./photos-field";
 import { PlanSection } from "./plan-section";
 import { ShareDrawer } from "./share-drawer";
 import { ExampleTag, StudioCanvas } from "./studio-canvas";
@@ -47,6 +50,32 @@ export function InviteEditor({ inviteId, defaults, answered, themes, uploadsEnab
 
   // The preview fills what's still empty from the Theme's example, so the Creator sees what it can hold.
   const preview = useMemo(() => withExample(values, content), [values, content]);
+  const studioPerks = useMemo<StudioPerksValue>(() => {
+    const existing = isNew
+      ? null
+      : {
+          themeId: defaults.themeId,
+          hasPlanPhotos: defaults.planPhotos.some((p) => p.url.trim() !== ""),
+          hasSong: defaults.songUrl.trim() !== "",
+        };
+    const selectedTheme = themes.find((t) => t.id === values.themeId);
+    const access = invitePerkAccess(
+      selectedTheme ? { id: selectedTheme.id, priceCents: selectedTheme.priceCents } : (values.themeId ?? ""),
+      existing,
+    );
+    const suggestedPaidTheme = themes.find((t) => hasPaidPerks(t) && t.usable) ?? themes.find((t) => hasPaidPerks(t)) ?? null;
+    return {
+      access,
+      answered,
+      suggestedPaidTheme,
+      onSwitchToPaidTheme: () => {
+        if (suggestedPaidTheme && !answered) form.setValue("themeId", suggestedPaidTheme.id, { shouldDirty: true });
+      },
+      onUnlockPaidTheme: () => {
+        if (suggestedPaidTheme && !answered) unlock(suggestedPaidTheme);
+      },
+    };
+  }, [answered, defaults.planPhotos, defaults.songUrl, defaults.themeId, form, isNew, themes, unlock, values.themeId]);
   const exampleTag = preview.filled.length > 0 ? <ExampleTag filled={preview.filled} /> : null;
   const title = isNew ? "New invite" : inviteTitle(values.recipientName ?? "", values.question ?? "");
   const action = <PrimaryAction isNew={isNew} lockedTheme={lockedTheme} onUnlock={unlock} />;
@@ -71,11 +100,14 @@ export function InviteEditor({ inviteId, defaults, answered, themes, uploadsEnab
                 <Note>They&apos;ve answered, so the question, times and theme are locked. You can still change the plan.</Note>
               </div>
             )}
+            {!answered && <OccasionPresets themes={themes} />}
             <QuestionFields content={content} answered={answered} />
-            <ThemeSection themes={themes} savedThemeId={defaults.themeId} answered={answered} onUnlock={unlock} />
+            <ThemeSection themes={themes} savedThemeId={isNew ? "" : defaults.themeId} answered={answered} onUnlock={unlock} />
             {/* Right after the Theme, which decides whether there's a note or picture at all */}
-            <ExtrasSection content={content} uploadsEnabled={uploadsEnabled} />
-            <PlanSection content={content} uploadsEnabled={uploadsEnabled} />
+            <StudioPerksProvider value={studioPerks}>
+              <ExtrasSection content={content} uploadsEnabled={uploadsEnabled} />
+              <PlanSection content={content} uploadsEnabled={uploadsEnabled} />
+            </StudioPerksProvider>
             <WhenSection content={content} answered={answered} />
             {footer && <div className="border-t border-ink/10 px-5 py-6">{footer}</div>}
           </form>

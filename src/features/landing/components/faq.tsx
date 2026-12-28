@@ -1,9 +1,10 @@
 import { FaqMotion } from "./closing-motion";
 
-const QUESTIONS = [
+/** English FAQ items kept as a server-readable export for structured JSON-LD in `src/app/page.tsx`. */
+export const FAQ_QUESTIONS = [
   {
     q: "Can they say no?",
-    a: "In Kitten Soft, yes: \"maybe another time\" is always there, and you get a kind message either way. Envelope is a letter they answer by picking a time, so it has no way to decline.",
+    a: "In Kitten Soft and Valentine Kitten, yes: \"maybe another time\" is always there after a few playful dodges, and you get a kind message either way. Envelope and Love Notes are letters they answer by picking a time.",
   },
   {
     q: "Do they need an account or the app?",
@@ -22,8 +23,8 @@ const QUESTIONS = [
     a: "One invite is for one person and takes one answer, the first one sent. To ask several people, make one invite each; Duplicate copies an invite in a tap. You can still link a group chat so your friends hear the answer as it comes in.",
   },
   {
-    q: "Can I add music?",
-    a: "Yes, on every Theme, for free. Paste a YouTube link to a song and pick the part that plays: 15, 30 or 60 seconds. It starts in the background the moment they open your invite, and loops that part.",
+    q: "Can I add music and photos?",
+    a: "Yes — Paid themes ($0.99 one-time or a Bundle) include up to 3 photos, a looping YouTube song clip (15, 30, or 60 seconds), and a clean keepsake Story Card. Kitten Soft is always free for unlimited 1-stop invites.",
   },
   {
     q: "What if none of my times work for them?",
@@ -35,11 +36,11 @@ const QUESTIONS = [
   },
   {
     q: "How do paid Themes work?",
-    a: "You pay once per Theme with any banking app that scans KHQR. It unlocks as soon as the payment is confirmed, and it's yours for every invite after that.",
+    a: "Pay once ($0.99, ~4,000 KHR per Theme, or save with a Bundle) with any banking app that scans Bakong KHQR (ABA, ACLEDA, Wing). It unlocks the moment payment is confirmed and stays yours for every invite after.",
   },
   {
     q: "Can I get a refund?",
-    a: "An unlocked Theme isn't refunded, since it's yours to keep. If you paid and it didn't unlock, message @itsamnang on Telegram within 7 days and we'll unlock it or refund you in full. The Refunds page has the details.",
+    a: "Yes, under our No-Risk Date Guarantee: if you haven't opened or shared your Theme yet, ask within 24 hours for a free Theme swap or 100% KHQR refund. If an unlock, song, or Telegram ping glitches, message @itsamnang on Telegram within 7 days for a full refund.",
   },
   {
     q: "Can I change the plan after they say yes?",
@@ -49,7 +50,7 @@ const QUESTIONS = [
     q: "Can I delete an invite?",
     a: "Yes, from the invite's page in your dashboard. It's deleted for good, with its answer and linked groups, and the link stops working.",
   },
-];
+] as const;
 
 export function Faq() {
   return (
@@ -58,21 +59,21 @@ export function Faq() {
         Things people ask
       </h2>
       <FaqMotion>
-      <div className="mt-10 border-t-[1.5px] border-ink">
-        {QUESTIONS.map(({ q, a }) => (
-          <details key={q} className="group border-b border-ink/15">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[16.5px] text-ink [&::-webkit-details-marker]:hidden">
-              {q}
-              <span aria-hidden="true" className="font-mono text-[20px] leading-none text-ink transition-transform group-open:rotate-45">
-                +
-              </span>
-            </summary>
-            <div data-answer="" className="overflow-hidden">
-              <p className="max-w-[62ch] pb-6 text-[15px] leading-relaxed text-muted">{a}</p>
-            </div>
-          </details>
-        ))}
-      </div>
+        <div className="mt-10 border-t-[1.5px] border-ink">
+          {FAQ_QUESTIONS.map(({ q, a }) => (
+            <details key={q} className="group border-b border-ink/15">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-[16.5px] leading-snug text-ink [&::-webkit-details-marker]:hidden">
+                {q}
+                <span aria-hidden="true" className="shrink-0 font-mono text-[20px] leading-none text-ink transition-transform group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <div data-answer="" className="overflow-hidden">
+                <p className="max-w-[62ch] pb-6 text-[15px] leading-relaxed text-muted">{a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
       </FaqMotion>
     </section>
   );

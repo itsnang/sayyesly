@@ -12,8 +12,8 @@
   --accent-2:    #c879ff;
   --grid:        rgba(180,60,110,.06);
   --tape:        rgba(255,180,205,.6);
-  --marker:      var(--font-architects-daughter), 'Comic Sans MS', cursive;
-  --hand:        var(--font-caveat), var(--font-architects-daughter), cursive;
+  --marker:      var(--font-architects-daughter), var(--font-khmer), 'Comic Sans MS', cursive;
+  --hand:        var(--font-caveat), var(--font-architects-daughter), var(--font-khmer), cursive;
 }
 
 /* Product UI (landing, login, dashboard): warm paper, ink doodles, scrapbook pink */
@@ -36,10 +36,10 @@
   --color-sage: #c3d69a;
   --color-coral: #e8694b;
   --color-sun: #f1c84b;
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-mono: var(--font-courier-prime), ui-monospace, "Courier New", monospace;
-  --font-hand: var(--font-caveat), cursive;
+  --font-sans: var(--font-instrument-sans), var(--font-khmer), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), var(--font-khmer), ui-serif, Georgia, serif;
+  --font-mono: var(--font-courier-prime), var(--font-khmer), ui-monospace, "Courier New", monospace;
+  --font-hand: var(--font-caveat), var(--font-khmer), cursive;
 }
 
 /* Base styles sit in a layer so Tailwind utilities (p-4, m-2, …) can override them. */
@@ -94,11 +94,11 @@
   50% { transform: translateY(-8px) rotate(0.5deg); }
 }
 
-/* The landing hero's intro (hero-motion.tsx): what it animates starts hidden,
-   so nothing flashes before GSAP takes over. If the script never runs, the
-   fallback shows it all after 2.5s. With "reduce motion" nothing is hidden. */
+/* The landing hero's doodles & envelope (hero-motion.tsx) start hidden until
+   GSAP draws them in. Headline and CTAs stay visible from frame 0 so cold
+   traffic never sees a blank hero. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-doodles] svg, [data-hero-line], [data-hero-cta], [data-hero-envelope] {
+  [data-doodles] svg, [data-hero-envelope] {
     visibility: hidden;
     animation: hero-fallback 0s 2.5s forwards;
   }

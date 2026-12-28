@@ -64,6 +64,34 @@
       "when": 1792418584993,
       "tag": "0008_theme-sale",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798183600000,
+      "tag": "0009_christmas-cat-and-sale-99c",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798188000000,
+      "tag": "0010_love-notes-theme",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798192000000,
+      "tag": "0011_valentine-kitten-theme",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798196000000,
+      "tag": "0012_honest-pricing-and-bundles",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { answers, invites, inviteTimeSlots } from "@/lib/db/schema";
+import { answers, invites, inviteTimeSlots, themes } from "@/lib/db/schema";
 import { RateLimit, rateLimitError } from "@/lib/rate-limit";
 import { idSchema } from "@/lib/validation";
 import type { InviteFormValues } from "../schemas";
@@ -12,6 +12,7 @@ import { readInviteForm } from "../server/invite-form";
 import { canUseTheme } from "../server/theme-choices";
 import { newInviteSlug, newLinkCode } from "../utils";
 import { formToSaved } from "../utils/invite-content";
+import { evaluateThemePerksSave } from "../utils/theme-perks";
 import { diffTimeSlots } from "../utils/time-slots";
 
 type SaveResult = {
@@ -57,6 +58,18 @@ export async function saveInvite(inviteId: string | null, input: InviteFormValue
   const now = Date.now();
 
   if (!existing) {
+    const themeRow = await db.query.themes.findFirst({
+      where: eq(themes.id, values.themeId),
+      columns: { id: true, priceCents: true },
+    });
+    const perks = evaluateThemePerksSave({
+      theme: themeRow ?? values.themeId,
+      hasPlanPhotos: editable.planPhotos.length > 0,
+      hasSong: editable.songUrl !== null,
+      existing: null,
+    });
+    if (!perks.ok) return { error: perks.error };
+
     const slots = diffTimeSlots([], wanted, now);
     if (!slots.ok) return PAST_ERROR;
     const created = await db.transaction(async (tx) => {
@@ -77,13 +90,35 @@ export async function saveInvite(inviteId: string | null, input: InviteFormValue
   const result = await db.transaction(async (tx): Promise<SaveResult> => {
     // Same lock submitAnswer takes: "is it answered?" is decided while no Answer can land.
     const [locked] = await tx
-      .select({ id: invites.id })
+      .select({
+        id: invites.id,
+        themeId: invites.themeId,
+        planPhotos: invites.planPhotos,
+        songUrl: invites.songUrl,
+      })
       .from(invites)
       .where(and(eq(invites.id, existing.id), eq(invites.creatorId, user.id)))
       .for("update");
     if (!locked) return { error: "Invite not found." };
 
     const [answered] = await tx.select({ id: answers.id }).from(answers).where(eq(answers.inviteId, existing.id));
+
+    const effectiveThemeId = answered ? locked.themeId : values.themeId;
+    const [themeRow] = await tx
+      .select({ id: themes.id, priceCents: themes.priceCents })
+      .from(themes)
+      .where(eq(themes.id, effectiveThemeId));
+    const perks = evaluateThemePerksSave({
+      theme: themeRow ?? effectiveThemeId,
+      hasPlanPhotos: editable.planPhotos.length > 0,
+      hasSong: editable.songUrl !== null,
+      existing: {
+        themeId: locked.themeId,
+        hasPlanPhotos: locked.planPhotos.length > 0,
+        hasSong: Boolean(locked.songUrl?.trim()),
+      },
+    });
+    if (!perks.ok) return { error: perks.error };
 
     if (!answered) {
       const current = await tx

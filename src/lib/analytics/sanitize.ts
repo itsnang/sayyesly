@@ -14,14 +14,37 @@
  * attaches (`$set`, `$set_once`), which repeat the first URL and referrer.
  */
 
+import { sanitizeUtmValue } from "./utm";
+
 type Props = Record<string, unknown>;
 type Event = { properties: Props; $set?: Props | undefined; $set_once?: Props | undefined };
 
-const INVITE_PATH = /\/(invite|i)\/[^/?#\s]+/g;
+const INVITE_PATH = /\/(invite|i|api\/invites)\/[^/?#\s]+/g;
 const URL_KEY = /url|referrer|pathname/i;
 const TITLE_KEY = /^\$?title$/;
+const UTM_KEY = /^(?:\$initial_)?utm_/i;
 
 const MESSAGE_KEYS = new Set(["$exception_message", "$exception_values"]);
+const ALLOWED_UTM_KEYS = new Set([
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "$initial_utm_source",
+  "$initial_utm_medium",
+  "$initial_utm_campaign",
+]);
+const PII_KEYS = new Set([
+  "slug",
+  "inviteSlug",
+  "invite_slug",
+  "name",
+  "recipientName",
+  "recipient_name",
+  "question",
+  "note",
+  "message",
+  "username",
+]);
 
 function cleanUrl(value: string): string {
   return value.replace(/[?#].*$/, "").replace(INVITE_PATH, "/$1/[slug]");
@@ -52,7 +75,13 @@ function cleanException(item: unknown): unknown {
 function clean(props: Props): Props {
   const out: Props = {};
   for (const [key, value] of Object.entries(props)) {
-    if (TITLE_KEY.test(key) || MESSAGE_KEYS.has(key)) continue;
+    if (TITLE_KEY.test(key) || MESSAGE_KEYS.has(key) || PII_KEYS.has(key)) continue;
+    if (UTM_KEY.test(key)) {
+      if (!ALLOWED_UTM_KEYS.has(key)) continue;
+      const cleanTag = sanitizeUtmValue(value);
+      if (cleanTag !== null) out[key] = cleanTag;
+      continue;
+    }
     if (key === "$exception_list" && Array.isArray(value)) {
       out[key] = value.map(cleanException);
       continue;

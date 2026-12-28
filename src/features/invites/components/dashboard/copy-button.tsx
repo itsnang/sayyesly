@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ShareChannel } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/track";
 import { buttonClass, type ButtonSize, type ButtonVariant } from "@/components/shared/ui";
 
@@ -29,7 +30,10 @@ export function CopyButton({
         try {
           await navigator.clipboard.writeText(text);
           setCopied(true);
-          if (shareLink) track("link_copied");
+          if (shareLink) {
+            track("link_copied");
+            track("link_shared", { channel: ShareChannel.Copy });
+          }
           setTimeout(() => setCopied(false), 1600);
         } catch {
           window.prompt("Copy this:", text);

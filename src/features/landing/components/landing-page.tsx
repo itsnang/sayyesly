@@ -13,22 +13,21 @@ import { SiteNav } from "./site-nav";
 import { Story } from "./story";
 import { StudioShowcase } from "./studio-showcase";
 import { ThemesBoard } from "./themes-board";
-import type { ThemePrice } from "@/lib/format";
+import type { LandingThemePrices } from "../server/theme-prices";
 
 const CLOSING = "Go on. Ask them.";
 
-/** `envelopePrice` is undefined while Envelope isn't on sale; the page then leaves it out. */
-export function LandingPage({ envelopePrice }: { envelopePrice: ThemePrice | undefined }) {
+export function LandingPage({ prices }: { prices: LandingThemePrices }) {
   return (
     <div className="studio w-full overflow-x-clip">
       <SiteNav />
       <main>
-        <Hero />
+        <Hero prices={prices} />
         <Scrapbook />
         <HowItGoes />
-        <StudioShowcase envelopePrice={envelopePrice} />
-        <ThemesBoard envelopePrice={envelopePrice} />
-        <Pricing envelopePrice={envelopePrice} />
+        <StudioShowcase prices={prices} />
+        <ThemesBoard prices={prices} />
+        <Pricing prices={prices} />
         <Story />
         <Faq />
 
@@ -60,7 +59,7 @@ export function LandingPage({ envelopePrice }: { envelopePrice: ThemePrice | und
         </section>
       </main>
 
-      <footer className="mt-28 bg-surface">
+      <footer className="mt-28 border-t border-ink/12 bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 gap-y-4 px-5 py-9 sm:px-8">
           <Wordmark className="h-[38px] w-auto" />
           <p className="font-mono text-[12px] leading-relaxed text-muted">
@@ -69,6 +68,7 @@ export function LandingPage({ envelopePrice }: { envelopePrice: ThemePrice | und
             answers arrive on telegram
           </p>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 text-[14px] text-muted sm:ml-auto">
+            <Link href="/valentine" className="py-2 hover:text-ink">Valentine&apos;s</Link>
             <Link href="/demo" className="py-2 hover:text-ink">Demo</Link>
             <Link href="/login" className="py-2 hover:text-ink">Log in</Link>
             <Link href="/dashboard" className="py-2 hover:text-ink">Dashboard</Link>

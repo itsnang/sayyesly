@@ -54,7 +54,7 @@ export function Scrapbook() {
           </h2>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <PaperButton href="/dashboard/invites/new" className="whitespace-nowrap" {...trackClick("make_invite_clicked", { location: CtaLocation.Scrapbook })}>Make an invite</PaperButton>
-            <PaperButton href="/demo" className="whitespace-nowrap">Try the demo ▷</PaperButton>
+            <PaperButton href="/demo?theme=envelope" className="whitespace-nowrap">Try the demo ▷</PaperButton>
           </div>
 
           {/* The collage */}

@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ThemePreview } from "@/features/invites/components/theme-preview";
 import { DEFAULT_THEME_ID, getTheme, hasTheme } from "@/features/invites/themes";
-import { withExample } from "@/features/invites/utils/example";
-import { blankInviteForm } from "@/features/invites/utils/invite-content";
+import { buildDemoFormValues } from "@/features/invites/utils/demo-values";
+import { decodeGuestDraft } from "@/features/invites/utils/guest-draft";
 import { TrackOnMount } from "@/lib/analytics/track-on-mount";
+import { GUEST_DRAFT_QUERY_PARAM } from "@/lib/guest-draft-url";
 import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_TITLE } from "@/lib/site";
 
 const DEMO_TITLE = "Try a demo invite";
@@ -19,26 +20,27 @@ export const metadata: Metadata = {
   twitter: { ...BASE_TWITTER, title: `${DEMO_TITLE} · ${SITE_TITLE}`, description: DEMO_DESCRIPTION },
 };
 
-// A public example invite: the Theme's own example (the same one the studio
-// preview shows) with a plan. Answers stay in the browser: nothing is saved or sent.
-const DEMO_OVERRIDES = {
-  recipientName: "you",
-  // No real place: the demo shouldn't look like it's promoting a venue. The
-  // Theme's example picture and plan photos are drawings, so they stay.
-  planActivity: "dinner, then a walk",
-};
-
 export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
-  const { theme: requested } = await searchParams;
-  const theme = getTheme(typeof requested === "string" && hasTheme(requested) ? requested : DEFAULT_THEME_ID);
+  const params = await searchParams;
+  const requested = params.theme;
+  const rawDraft = params[GUEST_DRAFT_QUERY_PARAM];
+  const initialDraft = decodeGuestDraft(typeof rawDraft === "string" ? rawDraft : null);
+
+  const resolvedId =
+    typeof requested === "string" && hasTheme(requested)
+      ? requested
+      : initialDraft && hasTheme(initialDraft.themeId)
+        ? initialDraft.themeId
+        : DEFAULT_THEME_ID;
+  const theme = getTheme(resolvedId) ?? getTheme(DEFAULT_THEME_ID);
   if (!theme) notFound();
-  // A Theme with several Stops shows its own example Stops; a plain activity would stand in for them instead.
-  const overrides = theme.content.stops ? { recipientName: DEMO_OVERRIDES.recipientName } : DEMO_OVERRIDES;
-  const { values } = withExample(blankInviteForm(theme.id, overrides), theme.content);
+
+  const values = buildDemoFormValues(theme, initialDraft);
+
   return (
     <>
-      <ThemePreview fixedValues={values} />
-      <TrackOnMount event="demo_opened" props={{ theme: theme.id }} />
+      <ThemePreview fixedValues={values} initialDraft={initialDraft ?? undefined} demoMode />
+      <TrackOnMount key={`track-${theme.id}`} event="demo_opened" props={{ theme: theme.id }} />
     </>
   );
 }

@@ -1,1 +1,1 @@
-export { buyTheme, getPurchaseStatus } from "./buy";
+export { buyBundle, buyTheme, getPurchaseStatus } from "./buy";

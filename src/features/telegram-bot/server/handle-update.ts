@@ -5,13 +5,34 @@ import { db } from "@/lib/db";
 import { invites, linkedGroups, users } from "@/lib/db/schema";
 import { allow, RateLimit } from "@/lib/rate-limit";
 import { escapeHtml, getBotUsername, sendMessage } from "@/lib/telegram";
+import type { InlineKeyboardMarkup } from "@/lib/telegram/client";
+import { safeHttpUrl } from "@/lib/validation";
 import { ChatType, MemberStatus, type Chat, type Update } from "../types";
-import { Command, GroupAction, interpretGroupCommand, parseCommand } from "../utils/commands";
+import {
+  buildStartInviteReply,
+  GroupAction,
+  interpretGroupCommand,
+  interpretPrivateCommand,
+  parseCommand,
+  PrivateAction,
+} from "../utils/commands";
 
 const isGroup = (chat: Chat) => chat.type === ChatType.Group || chat.type === ChatType.Supergroup;
 
-function reply(chat: Chat, text: string) {
-  return sendMessage(chat.id, text, { parseMode: "HTML", disablePreview: true });
+function reply(chat: Chat, text: string, replyMarkup?: InlineKeyboardMarkup) {
+  return sendMessage(chat.id, text, {
+    parseMode: "HTML",
+    disablePreview: true,
+    ...(replyMarkup ? { replyMarkup } : {}),
+  });
+}
+
+function dashboardKeyboard(label: string): InlineKeyboardMarkup | undefined {
+  const dashboard = safeHttpUrl(new URL("/dashboard", env.NEXT_PUBLIC_APP_URL).toString());
+  if (!dashboard) return undefined;
+  return {
+    inline_keyboard: [[{ text: label, url: dashboard }]],
+  };
 }
 
 function helpText(): string {
@@ -19,7 +40,7 @@ function helpText(): string {
   return [
     "💌 <b>Hi! I'm the sayyesly bot.</b>",
     "",
-    `Make an invite at ${dashboard}. When someone answers it, I'll message you right here.`,
+    `Make an invite at ${escapeHtml(dashboard)}. When someone answers it, I'll message you right here.`,
     "",
     "Want a group to hear the news too? Tap <b>Add the bot to a group chat</b> on your invite in the dashboard, " +
       "or add me to the group and send <code>/link CODE</code> there.",
@@ -60,9 +81,39 @@ async function handleMessage(message: NonNullable<Update["message"]>) {
     return;
   }
 
-  switch (parsed.command) {
-    case Command.Start:
-    case Command.Help: {
+  const meaning = interpretPrivateCommand(parsed);
+  if (!meaning) return;
+
+  switch (meaning.kind) {
+    case PrivateAction.StartInvite: {
+      if (chat.type === ChatType.Private && message.from) {
+        const senderTelegramId = BigInt(message.from.id);
+        // Talking to the bot means it may message this Creator again.
+        await db
+          .update(users)
+          .set({ canDm: true, updatedAt: new Date() })
+          .where(eq(users.telegramId, senderTelegramId));
+
+        const invite = await db.query.invites.findFirst({
+          where: eq(invites.slug, meaning.slug),
+          columns: { id: true, slug: true, recipientName: true },
+          with: { creator: { columns: { telegramId: true } } },
+        });
+        if (invite && invite.creator.telegramId === senderTelegramId) {
+          const ready = buildStartInviteReply({
+            inviteId: invite.id,
+            slug: invite.slug,
+            recipientName: invite.recipientName,
+            appUrl: env.NEXT_PUBLIC_APP_URL,
+          });
+          await reply(chat, ready.text, ready.replyMarkup);
+          return;
+        }
+      }
+      await reply(chat, helpText(), dashboardKeyboard("💌 Back to dashboard"));
+      return;
+    }
+    case PrivateAction.Help: {
       if (chat.type === ChatType.Private && message.from) {
         // Talking to the bot means it may message this Creator again.
         await db
@@ -70,10 +121,10 @@ async function handleMessage(message: NonNullable<Update["message"]>) {
           .set({ canDm: true, updatedAt: new Date() })
           .where(eq(users.telegramId, BigInt(message.from.id)));
       }
-      await reply(chat, helpText());
+      await reply(chat, helpText(), dashboardKeyboard("💌 Open dashboard"));
       return;
     }
-    case Command.Link: {
+    case PrivateAction.LinkInPrivate: {
       await reply(chat, "Add me to a group first, then send <code>/link CODE</code> in that group.");
       return;
     }

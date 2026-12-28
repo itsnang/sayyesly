@@ -4,6 +4,22 @@ import { cache, DAY_SECONDS } from "@/lib/cache";
 
 export type ChatId = bigint | number | string;
 
+/** One button inside a Telegram inline keyboard row. */
+export type InlineKeyboardButton =
+  | { text: string; url: string }
+  | { text: string; callback_data: string };
+
+/** Telegram Bot API `InlineKeyboardMarkup` payload attached via `reply_markup`. */
+export type InlineKeyboardMarkup = {
+  inline_keyboard: InlineKeyboardButton[][];
+};
+
+export type SendMessageOptions = {
+  parseMode?: "HTML";
+  disablePreview?: boolean;
+  replyMarkup?: InlineKeyboardMarkup;
+};
+
 export type SendResult =
   | { ok: true }
   // `status` 403 means the bot is blocked by the user or was removed from the chat.
@@ -32,10 +48,11 @@ export async function getBotUsername(): Promise<string> {
 export async function sendMessage(
   chatId: ChatId,
   text: string,
-  options: { parseMode?: "HTML"; disablePreview?: boolean } = {},
+  options: SendMessageOptions = {},
 ): Promise<SendResult> {
   try {
     const token = requireEnv("TELEGRAM_BOT_TOKEN");
+    const hasKeyboard = (options.replyMarkup?.inline_keyboard.length ?? 0) > 0;
     const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -44,6 +61,7 @@ export async function sendMessage(
         text,
         ...(options.parseMode ? { parse_mode: options.parseMode } : {}),
         ...(options.disablePreview ? { link_preview_options: { is_disabled: true } } : {}),
+        ...(hasKeyboard && options.replyMarkup ? { reply_markup: options.replyMarkup } : {}),
       }),
       cache: "no-store",
     });

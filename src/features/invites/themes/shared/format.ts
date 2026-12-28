@@ -28,3 +28,16 @@ export function formatInZone(iso: string, timeZone: string) {
     time: f({ hour: "numeric", minute: "2-digit" }),
   };
 }
+
+/** Short, human-readable label for an IANA time zone, e.g. `Phnom Penh (GMT+7)` or `UTC`. */
+export function timezoneLabel(timeZone: string, at: Date = new Date()): string {
+  try {
+    const city = timeZone.includes("/") ? (timeZone.split("/").at(-1)?.replaceAll("_", " ") ?? timeZone) : timeZone;
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" }).formatToParts(at);
+    const shortName = parts.find((p) => p.type === "timeZoneName")?.value;
+    if (!shortName || shortName === city) return city;
+    return `${city} (${shortName})`;
+  } catch {
+    return timeZone;
+  }
+}

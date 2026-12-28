@@ -1,8 +1,11 @@
 import { currentThemeId } from "@/lib/theme-ids";
 import { binder } from "./binder";
+import { christmasCat } from "./christmas-cat";
 import { envelope } from "./envelope";
 import { kittenNight } from "./kitten-night";
 import { kittenSoft } from "./kitten-soft";
+import { loveNotes } from "./love-notes";
+import { valentineKitten } from "./valentine-kitten";
 import type { ThemeDefinition } from "./types";
 
 // Adding a Theme: build it under themes/<id>/ (component + `content`, which tells the
@@ -11,9 +14,12 @@ import type { ThemeDefinition } from "./types";
 // same id (price, availability). Nothing else changes.
 const registry: Record<string, ThemeDefinition> = {
   [kittenSoft.id]: kittenSoft,
+  [loveNotes.id]: loveNotes,
+  [valentineKitten.id]: valentineKitten,
   [kittenNight.id]: kittenNight,
   [envelope.id]: envelope,
   [binder.id]: binder,
+  [christmasCat.id]: christmasCat,
 };
 
 export const DEFAULT_THEME_ID = kittenSoft.id;

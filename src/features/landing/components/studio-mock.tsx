@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { buttonClass, cx, SalePrice } from "@/components/shared/ui";
-import type { ThemePrice } from "@/lib/format";
+import type { LandingThemePrices } from "../server/theme-prices";
 import type { ReactNode } from "react";
 import { PhoneFrame } from "./phone-frame";
 
@@ -36,8 +36,11 @@ const WAVE = [0.4, 0.7, 0.5, 0.9, 0.6, 1, 0.7, 0.45, 0.8, 0.55, 0.95, 0.6, 0.75,
  * (inputs, Theme cards, rows, the Song's part picker, the iPhone preview on
  * the grey stage). Its `data-studio` parts are what StudioMotion's demo reel animates.
  */
-export function StudioMock({ envelopePrice, className }: { envelopePrice: ThemePrice | undefined; className?: string }) {
+export function StudioMock({ prices, className }: { prices: LandingThemePrices; className?: string }) {
   const words = ["will", "you", "have", "dinner", "with", "me?"];
+  const envelopePrice = prices.envelope;
+  const christmasPrice = prices["christmas-cat"];
+  const binderPrice = prices.binder;
   // Envelope leads while it's on sale; otherwise the free Theme stands in.
   const showEnvelope = envelopePrice !== undefined;
   return (
@@ -57,7 +60,7 @@ export function StudioMock({ envelopePrice, className }: { envelopePrice: ThemeP
       </div>
 
       <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]" aria-hidden="true">
-        <div className="hidden border-r border-hairline md:block">
+        <div className="md:border-r md:border-hairline">
           <div className="p-4">
             <p className="text-[12.5px] font-medium text-ink">Question</p>
             <div className="mt-2 rounded-[7px] border border-ink/20 bg-white px-3 py-2 text-[13px] text-ink">
@@ -87,9 +90,15 @@ export function StudioMock({ envelopePrice, className }: { envelopePrice: ThemeP
               <p className="text-[12.5px] font-medium text-ink">Theme</p>
               <p className="text-[11px] text-muted">Tap to try one on</p>
             </div>
-            <div className="mt-3 flex gap-3">
+            <div className="mt-3 flex gap-3 overflow-x-auto pb-1 no-scrollbar">
               <ThemeCard id="kitten" src="/landing/step-ask.png" name="Kitten Soft" price="Free" selected={!showEnvelope} />
+              {christmasPrice !== undefined && (
+                <ThemeCard id="christmas-cat" src="/themes/christmas-cat.png" name="Christmas Cat" price={<SalePrice price={christmasPrice} />} />
+              )}
               {showEnvelope && <ThemeCard id="envelope" src="/landing/envelope-card.png" name="Envelope" price={<SalePrice price={envelopePrice} />} selected />}
+              {binderPrice !== undefined && (
+                <ThemeCard id="binder" src="/landing/binder-card.png" name="Binder" price={<SalePrice price={binderPrice} />} />
+              )}
             </div>
           </div>
 
@@ -124,7 +133,8 @@ export function StudioMock({ envelopePrice, className }: { envelopePrice: ThemeP
           ))}
         </div>
 
-        <div className="flex flex-col items-center bg-stage px-6 pt-5">
+        {/* Desktop shows the live phone preview beside the editor; mobile stays a compact studio UI without repeating Scrapbook's phone screenshot */}
+        <div className="hidden flex-col items-center bg-stage px-6 pt-5 md:flex">
           <div className="flex rounded-[8px] border border-hairline bg-card p-0.5 text-[11.5px]">
             <span className="rounded-[6px] bg-ink px-2.5 py-1 text-canvas">Phone</span>
             <span className="px-2.5 py-1 text-muted">Desktop</span>

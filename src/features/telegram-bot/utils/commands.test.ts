@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { interpretGroupCommand, parseCommand, parseLinkCode } from "./commands";
+import {
+  buildStartInviteReply,
+  interpretGroupCommand,
+  interpretPrivateCommand,
+  parseCommand,
+  parseLinkCode,
+  parseStartInviteSlug,
+} from "./commands";
 
 describe("parseLinkCode", () => {
   test("accepts a code typed in lowercase or with spaces around it", () => {
@@ -59,5 +66,98 @@ describe("interpretGroupCommand", () => {
 
   test("other commands are ignored", () => {
     expect(inGroup("/settings")).toBeNull();
+  });
+});
+
+describe("parseStartInviteSlug", () => {
+  test("extracts a valid invite slug from an inv_<slug> payload while preserving case", () => {
+    expect(parseStartInviteSlug("inv_k1tten-d1n")).toBe("k1tten-d1n");
+    expect(parseStartInviteSlug("  inv_Ab12_cd-34 ")).toBe("Ab12_cd-34");
+  });
+
+  test("rejects missing, empty, or unsafe payloads", () => {
+    expect(parseStartInviteSlug("")).toBeNull();
+    expect(parseStartInviteSlug("hello")).toBeNull();
+    expect(parseStartInviteSlug("inv_")).toBeNull();
+    expect(parseStartInviteSlug("inv_bad slug")).toBeNull();
+    expect(parseStartInviteSlug("inv_../secret")).toBeNull();
+    expect(parseStartInviteSlug("inv_'; drop table--")).toBeNull();
+    expect(parseStartInviteSlug(`inv_${"a".repeat(61)}`)).toBeNull();
+  });
+});
+
+describe("interpretPrivateCommand", () => {
+  const inPrivate = (text: string) => interpretPrivateCommand(parseCommand(text, "askherout_bot")!);
+
+  test("/start inv_<slug> resolves to start-invite with the parsed slug", () => {
+    expect(inPrivate("/start inv_k1tten-d1n")).toEqual({ kind: "start-invite", slug: "k1tten-d1n" });
+    expect(inPrivate("/start@AskHerOut_bot inv_Ab12_cd-34")).toEqual({ kind: "start-invite", slug: "Ab12_cd-34" });
+  });
+
+  test("bare /start, non-invite /start payloads, and /help resolve to help", () => {
+    expect(inPrivate("/start")).toEqual({ kind: "help" });
+    expect(inPrivate("/start hello")).toEqual({ kind: "help" });
+    expect(inPrivate("/start inv_")).toEqual({ kind: "help" });
+    expect(inPrivate("/help")).toEqual({ kind: "help" });
+  });
+
+  test("/link in private chat explains to use it in a group", () => {
+    expect(inPrivate("/link K7PQ2XRM")).toEqual({ kind: "link-in-private" });
+  });
+
+  test("unknown commands are ignored", () => {
+    expect(inPrivate("/settings")).toBeNull();
+  });
+});
+
+describe("buildStartInviteReply", () => {
+  test("builds a ready-to-share reply with Telegram share and studio inline buttons", () => {
+    const reply = buildStartInviteReply({
+      inviteId: "11111111-1111-4111-8111-111111111111",
+      slug: "k1tten-d1n",
+      recipientName: "Sreyneang",
+      appUrl: "https://sayyesly.com",
+    });
+
+    expect(reply.text).toBe(
+      [
+        "✨ <b>You're all set!</b> I'll message you right here the moment they answer.",
+        "",
+        "Your invite for <b>Sreyneang</b> is ready to send:",
+        "https://sayyesly.com/invite/k1tten-d1n",
+      ].join("\n"),
+    );
+
+    const shareButton = reply.replyMarkup.inline_keyboard[0]?.[0];
+    const studioButton = reply.replyMarkup.inline_keyboard[1]?.[0];
+    expect(shareButton).toBeDefined();
+    expect(shareButton && "url" in shareButton ? shareButton.text : null).toBe("💌 Share invite");
+    const parsedShareUrl = new URL(shareButton && "url" in shareButton ? shareButton.url : "https://invalid");
+    expect(parsedShareUrl.origin + parsedShareUrl.pathname).toBe("https://t.me/share/url");
+    expect(parsedShareUrl.searchParams.get("url")).toBe("https://sayyesly.com/invite/k1tten-d1n");
+    expect(parsedShareUrl.searchParams.get("text")).toBe("I made you a little invite 💌");
+
+    expect(studioButton).toEqual({
+      text: "✏️ Open in studio",
+      url: "https://sayyesly.com/dashboard/invites/11111111-1111-4111-8111-111111111111",
+    });
+  });
+
+  test("escapes recipient names and handles blank recipient names cleanly", () => {
+    const escaped = buildStartInviteReply({
+      inviteId: "11111111-1111-4111-8111-111111111111",
+      slug: "k1tten-d1n",
+      recipientName: "<b>Bo & Co</b>",
+      appUrl: "https://sayyesly.com",
+    });
+    expect(escaped.text).toContain("Your invite for <b>&lt;b&gt;Bo &amp; Co&lt;/b&gt;</b> is ready to send:");
+
+    const blank = buildStartInviteReply({
+      inviteId: "11111111-1111-4111-8111-111111111111",
+      slug: "k1tten-d1n",
+      recipientName: "   ",
+      appUrl: "https://sayyesly.com",
+    });
+    expect(blank.text).toContain("Your invite is ready to send:");
   });
 });

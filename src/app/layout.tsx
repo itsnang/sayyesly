@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Architects_Daughter, Caveat, Courier_Prime, Fraunces, Instrument_Sans } from "next/font/google";
+import { Architects_Daughter, Caveat, Courier_Prime, Fraunces, Instrument_Sans, Kantumruy_Pro } from "next/font/google";
 import { connection } from "next/server";
 import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_DESCRIPTION, SITE_HOME_TITLE, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { env } from "@/env";
@@ -42,6 +42,14 @@ const architectsDaughter = Architects_Daughter({
   weight: "400",
 });
 
+// Khmer script fallback across the app and Themes. Not preloaded so Latin-only
+// pages don't fetch Khmer glyphs upfront; browsers load it whenever Khmer text appears.
+const kantumruyPro = Kantumruy_Pro({
+  variable: "--font-khmer",
+  subsets: ["khmer", "latin"],
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   // Child pages read "log in · sayyesly"; the home page uses the default.
@@ -68,7 +76,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${caveat.variable} ${architectsDaughter.variable} ${instrumentSans.variable} ${fraunces.variable} ${courierPrime.variable} h-full`}
+      className={`${caveat.variable} ${architectsDaughter.variable} ${instrumentSans.variable} ${fraunces.variable} ${courierPrime.variable} ${kantumruyPro.variable} h-full`}
     >
       <body className="min-h-full flex flex-col">
         <QueryProvider>{children}</QueryProvider>

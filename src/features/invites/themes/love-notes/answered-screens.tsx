@@ -1,0 +1,193 @@
+"use client";
+
+import type { Plan, PublicAnswer } from "../../types";
+import { formatInZone, timezoneLabel } from "../shared/format";
+import { GRAIN } from "../shared/paper";
+import { Rosebud, WaxSeal } from "./ornaments";
+import { COLORS } from "./palette";
+
+/** Confirmed Valentine's keepsake shown after saying Yes and on every later visit. */
+export function YesScreen({
+  answer,
+  plan,
+  timezone,
+  justAnswered,
+}: {
+  answer: PublicAnswer;
+  plan: Plan;
+  timezone: string;
+  justAnswered: boolean;
+}) {
+  const when = answer.startsAt ? formatInZone(answer.startsAt, timezone) : null;
+  const tz = answer.startsAt ? timezoneLabel(timezone, new Date(answer.startsAt)) : timezoneLabel(timezone);
+  const headline = plan.activity?.trim() || plan.place?.trim() || plan.stops[0]?.title || null;
+  const place = plan.activity?.trim() ? plan.place?.trim() || plan.stops[0]?.place || null : null;
+
+  return (
+    <div
+      style={{
+        minHeight: "100svh",
+        width: "100%",
+        backgroundColor: COLORS.paper,
+        backgroundImage: GRAIN,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "40px 20px",
+      }}
+    >
+      <div className="ln-rise" style={{ width: "min(400px, 100%)", textAlign: "center" }}>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
+          <WaxSeal size={54} />
+        </div>
+
+        <div
+          style={{
+            fontFamily: "var(--ln-marker)",
+            fontSize: 11.5,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            color: COLORS.inkSoft,
+          }}
+        >
+          {justAnswered ? "sealed" : "it's a plan"}
+        </div>
+
+        <h1
+          style={{
+            margin: "10px 0 0",
+            fontFamily: "var(--ln-hand)",
+            fontWeight: 700,
+            fontSize: "clamp(42px, 11vw, 54px)",
+            lineHeight: 0.98,
+            letterSpacing: "-0.01em",
+            color: COLORS.burgundyDeep,
+          }}
+        >
+          see you then
+        </h1>
+
+        {when && (
+          <div style={{ marginTop: 24, padding: "18px 16px", borderRadius: 4, background: "#fffdf9", border: `1px solid ${COLORS.border}` }}>
+            <div style={{ fontFamily: "var(--ln-hand)", fontWeight: 700, fontSize: 26, lineHeight: 1.1, color: COLORS.burgundyDeep }}>
+              {when.weekday}, {when.date}
+            </div>
+            <div
+              style={{
+                marginTop: 4,
+                fontFamily: "var(--ln-print)",
+                fontSize: 15,
+                fontWeight: 600,
+                letterSpacing: "0.03em",
+                fontVariantNumeric: "tabular-nums",
+                color: COLORS.burgundyBright,
+              }}
+            >
+              {when.time}
+            </div>
+            <div style={{ marginTop: 4, fontFamily: "var(--ln-print)", fontSize: 11.5, letterSpacing: "0.04em", color: COLORS.inkSoft }}>
+              {tz}
+            </div>
+          </div>
+        )}
+
+        {headline && (
+          <div style={{ marginTop: 20 }}>
+            <div style={{ fontFamily: "var(--ln-hand)", fontWeight: 700, fontSize: 28, lineHeight: 1.1, color: COLORS.ink }}>{headline}</div>
+            {place && (
+              <div style={{ marginTop: 5, fontFamily: "var(--ln-marker)", fontSize: 15.5, letterSpacing: "0.02em", color: COLORS.inkSoft }}>
+                {place}
+              </div>
+            )}
+            {plan.mapUrl && (
+              <a
+                href={plan.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "inline-block",
+                  marginTop: 8,
+                  fontFamily: "var(--ln-marker)",
+                  fontSize: 14.5,
+                  letterSpacing: "0.03em",
+                  color: COLORS.burgundyBright,
+                  textDecoration: "underline",
+                  textUnderlineOffset: 4,
+                }}
+              >
+                → open in maps
+              </a>
+            )}
+          </div>
+        )}
+
+        {answer.note && (
+          <p
+            style={{
+              marginTop: 22,
+              fontFamily: "var(--ln-hand)",
+              fontWeight: 500,
+              fontSize: 25,
+              lineHeight: 1.2,
+              color: COLORS.inkSoft,
+              whiteSpace: "pre-line",
+            }}
+          >
+            &ldquo;{answer.note}&rdquo;
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Quiet screen shown when the Recipient picks Maybe later. */
+export function MaybeLaterScreen({ justAnswered }: { justAnswered: boolean }) {
+  return (
+    <div
+      style={{
+        minHeight: "100svh",
+        width: "100%",
+        backgroundColor: COLORS.paper,
+        backgroundImage: GRAIN,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "40px 20px",
+      }}
+    >
+      <div className="ln-rise" style={{ width: "min(380px, 100%)", textAlign: "center" }}>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
+          <Rosebud width={52} />
+        </div>
+        <div
+          style={{
+            fontFamily: "var(--ln-marker)",
+            fontSize: 11.5,
+            letterSpacing: "0.14em",
+            textTransform: "uppercase",
+            color: COLORS.inkSoft,
+          }}
+        >
+          {justAnswered ? "reply sent" : "your reply"}
+        </div>
+        <h1
+          style={{
+            margin: "10px 0 0",
+            fontFamily: "var(--ln-hand)",
+            fontWeight: 700,
+            fontSize: "clamp(36px, 9.5vw, 46px)",
+            lineHeight: 0.98,
+            letterSpacing: "-0.01em",
+            color: COLORS.burgundyDeep,
+          }}
+        >
+          maybe another time
+        </h1>
+        <p style={{ margin: "12px 0 0", fontFamily: "var(--ln-marker)", fontSize: 15.5, lineHeight: 1.5, color: COLORS.inkSoft }}>
+          thanks for letting me know.
+        </p>
+      </div>
+    </div>
+  );
+}

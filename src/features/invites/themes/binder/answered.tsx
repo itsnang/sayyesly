@@ -41,7 +41,7 @@ export function Answered({ answer, plan, timezone, justAnswered }: { answer: Pub
               animation: justAnswered ? "binder-stamp .55s cubic-bezier(.3,1.4,.6,1) both" : undefined,
             }}
           >
-            {yes ? "it's a date!" : "another time ♡"}
+            {yes ? "it's a plan!" : "another time ♡"}
           </h1>
           {when && (
             <Script size={30} rotate={-2} style={{ marginTop: 12, textTransform: "lowercase" }}>

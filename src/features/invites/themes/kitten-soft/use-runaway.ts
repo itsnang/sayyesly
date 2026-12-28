@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const EDGE_PAD = 18;
+const MIN_JUMP_PX = 90;
 
 /**
- * The runaway "No": the first Dodge pins it where it sits, every later one sends
- * it to a random spot fully on screen, and a resize or rotation never strands it.
- * `onDodge` hears where it was just before it ran.
+ * The runaway "No": jumps to a fresh on-screen spot starting on Dodge #1,
+ * staying far enough from its previous position to visibly dodge a tap, and a
+ * resize or rotation never strands it off screen. `onDodge` hears where it was
+ * just before it ran.
  */
 export function useRunaway(onDodge: (count: number, from: DOMRect | null) => void) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -15,29 +17,40 @@ export function useRunaway(onDodge: (count: number, from: DOMRect | null) => voi
   const [loose, setLoose] = useState(false);
   const [pos, setPos] = useState({ left: 0, top: 0 });
 
-  const randomSpot = useCallback(() => {
+  const randomSpot = useCallback((from: DOMRect | null) => {
     const w = ref.current?.offsetWidth ?? 80;
     const h = ref.current?.offsetHeight ?? 50;
-    const maxX = window.innerWidth - w - EDGE_PAD;
-    const maxY = window.innerHeight - h - EDGE_PAD;
-    return {
-      left: EDGE_PAD + Math.random() * Math.max(maxX - EDGE_PAD, 0),
-      top: EDGE_PAD + Math.random() * Math.max(maxY - EDGE_PAD, 0),
-    };
+    const maxX = Math.max(window.innerWidth - w - EDGE_PAD, EDGE_PAD);
+    const maxY = Math.max(window.innerHeight - h - EDGE_PAD, EDGE_PAD);
+    const spanX = Math.max(maxX - EDGE_PAD, 0);
+    const spanY = Math.max(maxY - EDGE_PAD, 0);
+
+    let best = { left: EDGE_PAD, top: EDGE_PAD };
+    let bestDist = -1;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const candidate = {
+        left: EDGE_PAD + Math.random() * spanX,
+        top: EDGE_PAD + Math.random() * spanY,
+      };
+      if (!from) return candidate;
+      const dist = Math.hypot(candidate.left - from.left, candidate.top - from.top);
+      if (dist >= MIN_JUMP_PX) return candidate;
+      if (dist > bestDist) {
+        best = candidate;
+        bestDist = dist;
+      }
+    }
+    return best;
   }, []);
 
   const dodge = useCallback(() => {
     const n = dodges + 1;
+    const from = ref.current?.getBoundingClientRect() ?? null;
     setDodges(n);
-    onDodge(n, ref.current?.getBoundingClientRect() ?? null);
-    if (!loose && ref.current) {
-      const r = ref.current.getBoundingClientRect();
-      setPos({ left: r.left, top: r.top });
-      setLoose(true);
-    } else {
-      setPos(randomSpot());
-    }
-  }, [dodges, loose, onDodge, randomSpot]);
+    onDodge(n, from);
+    setLoose(true);
+    setPos(randomSpot(from));
+  }, [dodges, onDodge, randomSpot]);
 
   useEffect(() => {
     if (!loose) return;

@@ -1,5 +1,7 @@
+import { sql } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/env";
+import { captureServerEvent } from "@/lib/analytics/server";
 import { takePendingLogin } from "@/lib/auth/oauth-state";
 import { createSession, safeNextPath } from "@/lib/auth/session";
 import { BOT_ACCESS_SCOPE, exchangeCode, isTelegramLoginConfigured, verifyIdToken } from "@/lib/auth/telegram";
@@ -52,11 +54,20 @@ export async function GET(req: NextRequest) {
     .insert(users)
     .values({ telegramId: identity.telegramId, ...profile })
     .onConflictDoUpdate({ target: users.telegramId, set: profile })
-    .returning({ id: users.id });
+    .returning({
+      id: users.id,
+      canDm: users.canDm,
+      // PostgreSQL sets xmax = 0 on freshly inserted rows and nonzero on conflict updates.
+      isNew: sql<boolean>`xmax::text = '0'`,
+    });
 
   if (!user) return redirectTo("/login?error=failed");
 
   await createSession(user.id);
+  const analyticsEvents = [captureServerEvent("login_completed", { canDm: user.canDm })];
+  if (user.isNew) analyticsEvents.push(captureServerEvent("creator_signed_up", { canDm: user.canDm }));
+  await Promise.all(analyticsEvents);
+
   // Checked when the login started too; checking again here is cheap and this is the redirect that matters.
   return redirectTo(safeNextPath(pending.next));
 }
