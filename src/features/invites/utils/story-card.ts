@@ -4,6 +4,7 @@ import { type EnumValue } from "@/lib/enums";
 import type { PublicAnswer, PublicInvite } from "../types";
 import { formatInZone, timezoneLabel } from "../themes/shared/format";
 import { questionText } from "./question";
+import { showsStoryCardWatermark } from "./theme-perks";
 
 const CARD_WIDTH = 1080;
 const CARD_HEIGHT = 1920;
@@ -219,6 +220,17 @@ function drawPattern(ctx: CanvasRenderingContext2D, palette: CardPalette) {
   ctx.restore();
 }
 
+export type StoryCardFooter = { primary: string; secondary: string } | null;
+
+/**
+ * Attribution footer for a Story Card: free Kitten Soft Invites keep the
+ * "made with sayyesly" badge, while Paid themes omit it for a clean keepsake.
+ */
+export function storyCardFooter(themeId: string): StoryCardFooter {
+  if (!showsStoryCardWatermark(themeId)) return null;
+  return { primary: "made with sayyesly", secondary: "sayyesly.com" };
+}
+
 /** Safe PNG filename for a Story Card download/share. */
 export function storyCardFilename(invite: Pick<PublicInvite, "slug">): string {
   const safe = invite.slug.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48) || "invite";
@@ -432,12 +444,15 @@ export async function renderStoryCardBlob(invite: PublicInvite, answer: PublicAn
     }
   }
 
-  // Subtle brand footer
-  ctx.fillStyle = headerSubInk;
-  ctx.font = `600 30px ${sansFont}`;
-  ctx.fillText("made with sayyesly", CARD_WIDTH / 2, CARD_HEIGHT - 140);
-  ctx.font = `400 24px ${sansFont}`;
-  ctx.fillText("sayyesly.com", CARD_WIDTH / 2, CARD_HEIGHT - 98);
+  // Brand footer on free Kitten Soft only; Paid themes keep a clean 9:16 keepsake card
+  const footer = storyCardFooter(invite.themeId);
+  if (footer) {
+    ctx.fillStyle = headerSubInk;
+    ctx.font = `600 30px ${sansFont}`;
+    ctx.fillText(footer.primary, CARD_WIDTH / 2, CARD_HEIGHT - 140);
+    ctx.font = `400 24px ${sansFont}`;
+    ctx.fillText(footer.secondary, CARD_WIDTH / 2, CARD_HEIGHT - 98);
+  }
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {

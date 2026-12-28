@@ -1,12 +1,95 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type ReactNode } from "react";
-import { buttonClass, cx, inputClass } from "@/components/shared/ui";
+import Link from "next/link";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { buttonClass, cx, inputClass, Stamp } from "@/components/shared/ui";
+import { formatUsd } from "@/lib/format";
 import { isOptimizable } from "@/lib/media";
+import type { ThemeChoice } from "../../../server/theme-choices";
+import type { InvitePerkAccess } from "../../../utils/theme-perks";
 import { ImageIcon, useDropTarget } from "../image-field";
 import { useImageUpload } from "../../../hooks/use-image-upload";
 import { ACCEPTED_IMAGE_TYPES, imageFiles } from "../upload-image";
+
+export type StudioPerksValue = {
+  access: InvitePerkAccess;
+  answered: boolean;
+  suggestedPaidTheme: ThemeChoice | null;
+  onSwitchToPaidTheme: () => void;
+  onUnlockPaidTheme: () => void;
+};
+
+const StudioPerksContext = createContext<StudioPerksValue | null>(null);
+
+export function StudioPerksProvider({ value, children }: { value: StudioPerksValue; children: ReactNode }) {
+  return <StudioPerksContext.Provider value={value}>{children}</StudioPerksContext.Provider>;
+}
+
+export function useStudioPerks(): StudioPerksValue | null {
+  return useContext(StudioPerksContext);
+}
+
+type PaidPerkCardProps = {
+  perkLabel: string;
+  description: string;
+  perks: StudioPerksValue;
+  staleNotice?: string | undefined;
+  staleActionLabel?: string | undefined;
+  onClearStale?: (() => void) | undefined;
+};
+
+/** Inline upgrade prompt shown on Paid-only studio fields when free Kitten Soft is active. */
+export function PaidPerkCard({
+  perkLabel,
+  description,
+  perks,
+  staleNotice,
+  staleActionLabel,
+  onClearStale,
+}: PaidPerkCardProps) {
+  const { answered, suggestedPaidTheme, onSwitchToPaidTheme, onUnlockPaidTheme } = perks;
+
+  return (
+    <div className="rounded-[8px] border border-ink/15 bg-surface px-3.5 py-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Stamp tone="rose">Paid theme</Stamp>
+        <span className="text-[13px] font-medium text-ink">{perkLabel}</span>
+      </div>
+      <p className="mt-1.5 text-[13px] leading-snug text-muted">{description}</p>
+      {staleNotice && (
+        <p role="alert" className="mt-2 text-[12.5px] font-medium text-red-700">
+          {staleNotice}
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {!answered && suggestedPaidTheme && (
+          <button type="button" onClick={onSwitchToPaidTheme} className={buttonClass("secondary", "sm")}>
+            {suggestedPaidTheme.usable
+              ? `Switch to ${suggestedPaidTheme.name}`
+              : `Try ${suggestedPaidTheme.name} (${formatUsd(suggestedPaidTheme.priceCents)})`}
+          </button>
+        )}
+        {!answered && suggestedPaidTheme && !suggestedPaidTheme.usable && (
+          <button type="button" onClick={onUnlockPaidTheme} className={buttonClass("primary", "sm")}>
+            Unlock {formatUsd(suggestedPaidTheme.priceCents)}
+          </button>
+        )}
+        {!answered && (
+          <Link href="/dashboard/themes" className="text-[12.5px] font-medium text-muted underline-offset-4 hover:text-ink hover:underline">
+            Browse themes
+          </Link>
+        )}
+        {answered && <span className="text-[12.5px] text-muted">Theme is locked once they&apos;ve answered.</span>}
+        {staleActionLabel && onClearStale && (
+          <button type="button" onClick={onClearStale} className="text-[12.5px] font-medium text-red-700 underline-offset-4 hover:underline">
+            {staleActionLabel}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 
 type Photo = { key: string; url: string };
 type Pending = { key: string; preview: string; progress: number };
@@ -46,7 +129,46 @@ function RemoveButton({ onClick, disabled }: { onClick: () => void; disabled?: b
  * becomes a row with its thumbnail, a caption, and remove. Links still work,
  * and are the only way when uploads aren't set up.
  */
-export function PhotosField({ photos, max, uploadsEnabled, disabled, onAdd, onRemove, onUrlChange, caption, error }: PhotosFieldProps) {
+export function PhotosField(props: PhotosFieldProps) {
+  const studioPerks = useStudioPerks();
+
+  if (studioPerks && !studioPerks.access.planPhotos) {
+    const filledCount = props.photos.filter((p) => p.url.trim() !== "").length;
+    return (
+      <PaidPerkCard
+        perkLabel="3-photo gallery"
+        description="Add up to 3 photos to your Plan on any $0.99 Paid theme or Bundle."
+        perks={studioPerks}
+        staleNotice={
+          filledCount > 0
+            ? `${filledCount} ${filledCount === 1 ? "photo" : "photos"} attached from another theme won't save on free Kitten Soft.`
+            : undefined
+        }
+        staleActionLabel={props.photos.length > 0 ? "Remove photos" : undefined}
+        onClearStale={
+          props.photos.length > 0
+            ? () => {
+                for (let i = props.photos.length - 1; i >= 0; i--) props.onRemove(i);
+              }
+            : undefined
+        }
+      />
+    );
+  }
+
+  return (
+    <>
+      <PhotosFieldControls {...props} />
+      {studioPerks?.access.grandfatheredPlanPhotos && (
+        <p className="mt-2 text-[12.5px] leading-snug text-muted">
+          Kept from your earlier Kitten Soft invite. New free invites need a Paid theme for photos.
+        </p>
+      )}
+    </>
+  );
+}
+
+function PhotosFieldControls({ photos, max, uploadsEnabled, disabled, onAdd, onRemove, onUrlChange, caption, error }: PhotosFieldProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<Pending[]>([]);
   const [uploadError, setUploadError] = useState<string | null>(null);
