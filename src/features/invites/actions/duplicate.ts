@@ -11,6 +11,8 @@ import { canUseTheme } from "../server/theme-choices";
 import { DEFAULT_THEME_ID } from "../themes";
 import { newInviteSlug, newLinkCode } from "../utils";
 import { copyOfInvite } from "../utils/invite-content";
+import { DEFAULT_SONG_LENGTH } from "../utils/song";
+import { stripPaidPerksIfFree } from "../utils/theme-perks";
 
 type DuplicateResult = { error?: string; id?: string; /** The copy uses the free Theme; the original one is no longer usable */ themeSwapped?: boolean };
 
@@ -38,6 +40,8 @@ export async function duplicateInvite(inviteId: string): Promise<DuplicateResult
   // would otherwise be invisible to the Creator.
   const stillOwns = await canUseTheme(user.id, source.themeId);
   const themeId = stillOwns ? source.themeId : DEFAULT_THEME_ID;
+  const copied = copyOfInvite({ ...source, timeSlots: [] }, themeId, new Date());
+  const content = stripPaidPerksIfFree(themeId, copied, DEFAULT_SONG_LENGTH);
 
   const [created] = await db
     .insert(invites)
@@ -46,7 +50,7 @@ export async function duplicateInvite(inviteId: string): Promise<DuplicateResult
       slug: newInviteSlug(),
       linkCode: newLinkCode(),
       // Its old Time slots stay behind; the copy lets them pick a time instead.
-      ...copyOfInvite({ ...source, timeSlots: [] }, themeId, new Date()),
+      ...content,
     })
     .returning({ id: invites.id });
   if (!created) return { error: "Couldn't duplicate. Please try again." };

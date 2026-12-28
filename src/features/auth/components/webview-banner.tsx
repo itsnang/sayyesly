@@ -2,8 +2,12 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Note } from "@/components/shared/ui";
+import type { EnumValue } from "@/lib/enums";
 import { GUEST_DRAFT_QUERY_PARAM, readStoredDraftToken } from "@/lib/guest-draft-url";
 import { buildAndroidBrowserIntentUrl, buildWebViewRescueUrl, isAndroidUserAgent, isInAppWebView } from "../utils/webview";
+
+const CopyState = { Idle: "idle", Copied: "copied", Failed: "failed" } as const;
+type CopyState = EnumValue<typeof CopyState>;
 
 const subscribe = () => () => {};
 const getInAppSnapshot = () => (typeof navigator !== "undefined" ? isInAppWebView(navigator.userAgent) : false);
@@ -45,7 +49,7 @@ export function WebViewBanner({ draft = null }: { draft?: string | null | undefi
   const inApp = useSyncExternalStore(subscribe, getInAppSnapshot, getBoolServerSnapshot);
   const isAndroid = useSyncExternalStore(subscribe, getAndroidSnapshot, getBoolServerSnapshot);
   const currentHref = useSyncExternalStore(subscribe, getHrefSnapshot, getHrefServerSnapshot);
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const [copyState, setCopyState] = useState<CopyState>(CopyState.Idle);
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -64,9 +68,9 @@ export function WebViewBanner({ draft = null }: { draft?: string | null | undefi
   async function handleCopy() {
     if (!rescueUrl) return;
     const ok = await copyText(rescueUrl);
-    setCopyState(ok ? "copied" : "failed");
+    setCopyState(ok ? CopyState.Copied : CopyState.Failed);
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setCopyState("idle"), 2600);
+    timerRef.current = window.setTimeout(() => setCopyState(CopyState.Idle), 2600);
   }
 
   return (
@@ -81,7 +85,7 @@ export function WebViewBanner({ draft = null }: { draft?: string | null | undefi
           onClick={handleCopy}
           className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-[5px] border-[1.5px] border-amber-900/70 bg-amber-950 px-3 py-1.5 text-[13px] font-medium text-amber-50 transition hover:bg-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
         >
-          {copyState === "copied" ? "Link copied — paste in Safari/Chrome" : "Copy link for Safari/Chrome"}
+          {copyState === CopyState.Copied ? "Link copied — paste in Safari/Chrome" : "Copy link for Safari/Chrome"}
         </button>
         {androidIntentUrl && (
           <a
@@ -92,7 +96,7 @@ export function WebViewBanner({ draft = null }: { draft?: string | null | undefi
           </a>
         )}
       </div>
-      {copyState === "failed" && (
+      {copyState === CopyState.Failed && (
         <p className="mt-2 text-[12.5px] text-amber-900">
           Tap <b className="font-semibold">··· → Open in Safari/Chrome</b> in the corner menu.
         </p>

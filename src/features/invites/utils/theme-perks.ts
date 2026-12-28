@@ -123,3 +123,21 @@ export function evaluateThemePerksSave(input: {
     error: "A looping Song comes with any $0.99 Paid theme. Switch themes to keep it, or clear it to stay on free Kitten Soft.",
   };
 }
+
+/**
+ * Strips Paid-only fields (Plan photos and looping Song) when creating a fresh
+ * Invite on a free Theme, e.g. duplicating an Invite whose target Theme is free
+ * Kitten Soft so duplication never bypasses `saveInvite`'s Paid-perk gate.
+ */
+export function stripPaidPerksIfFree<
+  T extends { planPhotos: unknown[]; songUrl: string | null; songStart: number; songLength: number },
+>(theme: ThemePerkSubject, content: T, defaultSongLength = 30): T {
+  if (hasPaidPerks(theme)) return content;
+  return {
+    ...content,
+    planPhotos: [],
+    songUrl: null,
+    songStart: 0,
+    songLength: defaultSongLength,
+  };
+}

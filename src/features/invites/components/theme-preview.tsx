@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { type MouseEvent, useEffect, useState } from "react";
+import { cx } from "@/components/shared/ui";
 import { track } from "@/lib/analytics/track";
 import { AnswerKind } from "@/lib/enums";
 import { buildLoginDraftHref, GUEST_DRAFT_QUERY_PARAM, NEW_INVITE_PATH } from "@/lib/guest-draft-url";
+import { LocaleToggle, useLocale } from "@/lib/i18n";
 import { zonedTimeToUtc } from "@/lib/time";
 import { TimeChoiceKind } from "../enums";
 import type { InviteFormValues } from "../schemas";
 import { DEFAULT_THEME_ID, getTheme } from "../themes";
 import type { AnswerInput, PublicInvite, SubmitAnswerResult } from "../types";
-import { withExample } from "../utils/example";
+import { buildDemoFormValues } from "../utils/demo-values";
 import {
   encodeGuestDraft,
   GUEST_DRAFT_MAX_NAME,
@@ -20,7 +23,7 @@ import {
 } from "../utils/guest-draft";
 import { previewInvite } from "../utils/invite-content";
 import {
-  OCCASION_PRESETS,
+  getOccasionPresets,
   occasionPresetPatch,
   type OccasionPreset,
   type OccasionPresetId,
@@ -37,7 +40,12 @@ const DEMO_THEMES = [
 ] as const;
 
 const DEMO_THEME_IDS: readonly string[] = DEMO_THEMES.map((t) => t.id);
-const DEMO_PRESETS = OCCASION_PRESETS.filter((preset) => !preset.themeId || DEMO_THEME_IDS.includes(preset.themeId));
+
+function buildDemoHref(themeId: string, draft: GuestDraft | null): string {
+  if (!draft) return `/demo?theme=${themeId}`;
+  const token = encodeGuestDraft({ ...draft, themeId });
+  return token ? `/demo?theme=${themeId}&${GUEST_DRAFT_QUERY_PARAM}=${token}` : `/demo?theme=${themeId}`;
+}
 
 /**
  * What the preview shows: the Invite as it would be once saved, plus the
@@ -77,13 +85,25 @@ export function ThemePreview({
   demoMode?: boolean;
   initialDraft?: GuestDraft | undefined;
 }) {
+  const router = useRouter();
+  const { locale, isKhmer, t } = useLocale();
   const [values, setValues] = useState<InviteFormValues | null>(fixedValues ?? null);
+  const [prevFixedThemeId, setPrevFixedThemeId] = useState<string | undefined>(fixedValues?.themeId);
   const [answered, setAnswered] = useState<AnswerKind | null>(null);
   const [replayKey, setReplayKey] = useState(0);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [draftName, setDraftName] = useState(initialDraft?.recipientName ?? "");
   const [draftQuestion, setDraftQuestion] = useState(initialDraft?.question ?? "");
   const [draftPresetId, setDraftPresetId] = useState<OccasionPresetId | null>(initialDraft?.presetId ?? null);
+
+  // Sync when the URL-driven `fixedValues` switches Themes externally (e.g. browser Back/Forward).
+  if (fixedValues && fixedValues.themeId !== prevFixedThemeId) {
+    setPrevFixedThemeId(fixedValues.themeId);
+    if (values?.themeId !== fixedValues.themeId) {
+      setValues(fixedValues);
+      setAnswered(null);
+    }
+  }
 
   useEffect(() => {
     if (fixedValues) return;
@@ -100,6 +120,17 @@ export function ThemePreview({
   const theme = getTheme(values.themeId) ?? getTheme(DEFAULT_THEME_ID);
   if (!theme) return null;
   const invite = toPreviewInvite(values, theme.content.example.question, demoMode);
+
+  const demoPresets = getOccasionPresets(locale).filter(
+    (preset) => !preset.themeId || DEMO_THEME_IDS.includes(preset.themeId),
+  );
+  const khmerText = isKhmer ? "font-[family-name:var(--font-khmer)] tracking-normal" : "";
+  const labelStyle = isKhmer
+    ? "font-[family-name:var(--font-khmer)] tracking-normal normal-case"
+    : "font-mono tracking-[0.06em] uppercase";
+  const ctaStyle = isKhmer
+    ? "font-[family-name:var(--font-khmer)] tracking-normal normal-case"
+    : "font-mono tracking-[0.05em] uppercase";
 
   const trimmedName = draftName.trim();
   const trimmedQuestion = draftQuestion.trim();
@@ -133,35 +164,42 @@ export function ThemePreview({
   }
 
   function handleApplyPreset(preset: OccasionPreset) {
-    const patch = occasionPresetPatch(preset, DEMO_THEME_IDS);
+    const patch = occasionPresetPatch(preset, DEMO_THEME_IDS, locale);
     const nextThemeId = patch.themeId ?? invite.themeId;
     const nextTheme = getTheme(nextThemeId) ?? theme;
+    if (!nextTheme) return;
+
+    const nextDraft: GuestDraft = {
+      themeId: nextTheme.id,
+      ...(trimmedName ? { recipientName: trimmedName } : {}),
+      question: patch.question,
+      presetId: preset.id,
+    };
+
     setDraftPresetId(preset.id);
     setDraftQuestion(patch.question);
     setAnswered(null);
-    setValues((prev) => {
-      if (!prev) return prev;
-      const merged: InviteFormValues = {
-        ...prev,
-        themeId: nextThemeId,
-        question: patch.question,
-        message: patch.message,
-        timeOfDay: patch.timeOfDay,
-        planPlace: patch.planPlace,
-        planActivity: patch.planActivity,
-        planDressCode: patch.planDressCode,
-        planNotes: patch.planNotes,
-        planTitle: patch.planTitle,
-        planStops: patch.planStops,
-      };
-      return nextTheme ? withExample(merged, nextTheme.content).values : merged;
-    });
+    setValues(buildDemoFormValues(nextTheme, nextDraft, locale));
+    router.replace(buildDemoHref(nextTheme.id, nextDraft), { scroll: false });
   }
 
   function themeTabHref(id: string): string {
-    if (!hasCustomDraft) return `/demo?theme=${id}`;
-    const tabToken = encodeGuestDraft({ ...currentDraft, themeId: id });
-    return tabToken ? `/demo?theme=${id}&${GUEST_DRAFT_QUERY_PARAM}=${tabToken}` : `/demo?theme=${id}`;
+    return buildDemoHref(id, hasCustomDraft ? { ...currentDraft, themeId: id } : null);
+  }
+
+  function handleSelectTheme(id: string, e: MouseEvent<HTMLAnchorElement>) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    if (id === invite.themeId) return;
+
+    const nextTheme = getTheme(id);
+    if (!nextTheme) return;
+
+    const nextDraft: GuestDraft = { ...currentDraft, themeId: nextTheme.id };
+    if (hasCustomDraft) saveGuestDraft(nextDraft);
+    setAnswered(null);
+    setValues(buildDemoFormValues(nextTheme, hasCustomDraft ? nextDraft : null, locale));
+    router.push(themeTabHref(nextTheme.id), { scroll: false });
   }
 
   async function submitAnswer(input: AnswerInput): Promise<SubmitAnswerResult> {
@@ -184,22 +222,20 @@ export function ThemePreview({
 
       {demoMode && (
         <div
-          aria-label="Demo controls"
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center font-sans"
+          aria-label={t.demo.controlsAria}
+          className={cx("pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col items-center font-sans", khmerText)}
         >
           {customizeOpen && (
             <section
-              aria-label="Customize demo draft"
+              aria-label={t.demo.customizeCta}
               className="pointer-events-auto mb-2 w-[calc(100%-20px)] max-w-[460px] rounded-[4px] border-[1.5px] border-ink bg-card p-3.5 text-ink shadow-[0_14px_28px_-14px_rgba(45,22,15,0.45)]"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[11px] font-bold tracking-[0.08em] text-muted uppercase">
-                  Customize draft
-                </span>
+                <span className={cx("text-[11px] font-bold text-muted", labelStyle)}>{t.demo.presetLabel}</span>
                 <button
                   type="button"
                   onClick={() => setCustomizeOpen(false)}
-                  aria-label="Close customize drawer"
+                  aria-label={t.checkout.close}
                   className="inline-flex size-7 cursor-pointer items-center justify-center rounded-[3px] border border-ink/20 bg-surface/80 font-mono text-[14px] leading-none text-ink transition hover:border-ink hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
                 >
                   ×
@@ -208,10 +244,10 @@ export function ThemePreview({
 
               <div
                 role="group"
-                aria-label="Occasion presets"
+                aria-label={t.occasionPresets.groupAria}
                 className="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5 no-scrollbar"
               >
-                {DEMO_PRESETS.map((preset) => {
+                {demoPresets.map((preset) => {
                   const active = draftPresetId === preset.id;
                   return (
                     <button
@@ -233,22 +269,22 @@ export function ThemePreview({
 
               <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-1 block font-mono text-[10.5px] font-semibold tracking-[0.06em] text-muted uppercase">
-                    Recipient name
+                  <span className={cx("mb-1 block text-[10.5px] font-semibold text-muted", labelStyle)}>
+                    {t.demo.recipientLabel}
                   </span>
                   <input
                     type="text"
                     value={draftName}
                     onChange={(e) => handleNameChange(e.target.value)}
-                    placeholder="e.g. Maly"
+                    placeholder={isKhmer ? "ឧ. ម៉ាលី" : "e.g. Maly"}
                     maxLength={GUEST_DRAFT_MAX_NAME}
                     className="w-full rounded-[4px] border border-ink/25 bg-white px-2.5 py-1.5 text-[16px] text-ink outline-none placeholder:text-faint focus:border-ink sm:text-[13.5px]"
                   />
                 </label>
 
                 <label className="block">
-                  <span className="mb-1 block font-mono text-[10.5px] font-semibold tracking-[0.06em] text-muted uppercase">
-                    Question
+                  <span className={cx("mb-1 block text-[10.5px] font-semibold text-muted", labelStyle)}>
+                    {t.demo.questionLabel}
                   </span>
                   <input
                     type="text"
@@ -265,9 +301,12 @@ export function ThemePreview({
                 <Link
                   href={saveHref}
                   onClick={handleSaveDraftClick}
-                  className="inline-flex min-h-9 flex-1 items-center justify-center rounded-[3px] border-[1.5px] border-ink bg-ink px-3.5 py-1.5 font-mono text-[11.5px] font-bold tracking-[0.05em] text-canvas uppercase transition hover:border-rose-deep hover:bg-rose-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+                  className={cx(
+                    "inline-flex min-h-9 flex-1 items-center justify-center rounded-[3px] border-[1.5px] border-ink bg-ink px-3.5 py-1.5 text-[11.5px] font-bold text-canvas transition hover:border-rose-deep hover:bg-rose-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose",
+                    ctaStyle,
+                  )}
                 >
-                  Save &amp; get my link →
+                  {t.demo.saveAndGetLinkCta} →
                 </Link>
               </div>
             </section>
@@ -275,14 +314,17 @@ export function ThemePreview({
 
           {answered !== null && !customizeOpen && (
             <div className="pointer-events-auto mb-2.5 w-[calc(100%-24px)] max-w-[368px] rounded-[3px] border-[1.5px] border-ink bg-card px-4 py-3 text-ink shadow-[0_14px_28px_-14px_rgba(45,22,15,0.42)]">
-              <p className="text-[14px] font-semibold tracking-[-0.01em] text-ink">Ready to send yours?</p>
+              <p className="text-[14px] font-semibold tracking-[-0.01em] text-ink">{t.demo.readyPrompt}</p>
               <div className="mt-2.5 flex items-center gap-2">
                 <Link
                   href={saveHref}
                   onClick={handleSaveDraftClick}
-                  className="inline-flex min-h-9 flex-1 items-center justify-center rounded-[3px] border-[1.5px] border-ink bg-ink px-3.5 py-1.5 font-mono text-[11.5px] font-bold tracking-[0.05em] text-canvas uppercase transition hover:border-rose-deep hover:bg-rose-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+                  className={cx(
+                    "inline-flex min-h-9 flex-1 items-center justify-center rounded-[3px] border-[1.5px] border-ink bg-ink px-3.5 py-1.5 text-[11.5px] font-bold text-canvas transition hover:border-rose-deep hover:bg-rose-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose",
+                    ctaStyle,
+                  )}
                 >
-                  Save &amp; get my link →
+                  {t.demo.saveAndGetLinkCta} →
                 </Link>
                 <button
                   type="button"
@@ -290,9 +332,12 @@ export function ThemePreview({
                     setAnswered(null);
                     setReplayKey((k) => k + 1);
                   }}
-                  className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-[3px] border border-ink/25 bg-surface/80 px-3 py-1.5 font-mono text-[11.5px] text-ink transition hover:border-ink hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+                  className={cx(
+                    "inline-flex min-h-9 cursor-pointer items-center justify-center rounded-[3px] border border-ink/25 bg-surface/80 px-3 py-1.5 text-[11.5px] text-ink transition hover:border-ink hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose",
+                    isKhmer ? "font-[family-name:var(--font-khmer)]" : "font-mono",
+                  )}
                 >
-                  Replay
+                  {t.demo.replay}
                 </button>
               </div>
             </div>
@@ -301,17 +346,15 @@ export function ThemePreview({
           {/* Slim vintage stationery folder index tabs tucked along the bottom edge */}
           <div className="pointer-events-auto relative w-full bg-card/95 text-ink shadow-[0_-8px_24px_-16px_rgba(45,22,15,0.32)] backdrop-blur-sm">
             <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-ink/25" />
-            <div className="mx-auto flex max-w-[800px] items-end justify-between gap-1.5 px-2.5 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))] sm:gap-2 sm:px-4">
-              <nav aria-label="Switch demo Theme" className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto no-scrollbar">
+            <div className="mx-auto flex max-w-[960px] flex-col gap-1.5 px-2.5 pt-1.5 pb-[max(8px,env(safe-area-inset-bottom))] sm:flex-row sm:items-end sm:justify-between sm:gap-2 sm:px-4">
+              <nav aria-label={t.demo.switchThemeAria} className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto no-scrollbar">
                 {DEMO_THEMES.map(({ id, label }) => {
                   const active = invite.themeId === id;
                   return (
                     <Link
                       key={id}
                       href={themeTabHref(id)}
-                      onClick={() => {
-                        if (hasCustomDraft) saveGuestDraft({ ...currentDraft, themeId: id });
-                      }}
+                      onClick={(e) => handleSelectTheme(id, e)}
                       aria-current={active ? "page" : undefined}
                       className={
                         active
@@ -325,31 +368,39 @@ export function ThemePreview({
                 })}
               </nav>
 
-              <button
-                type="button"
-                aria-expanded={customizeOpen}
-                onClick={() => setCustomizeOpen((open) => !open)}
-                className={
-                  customizeOpen
-                    ? "relative inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 rounded-[3px] border-[1.5px] border-ink bg-rose-soft px-2.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.04em] whitespace-nowrap text-ink uppercase transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
-                    : "relative inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 rounded-[3px] border border-ink/35 bg-surface px-2.5 py-1.5 font-mono text-[11px] font-semibold tracking-[0.04em] whitespace-nowrap text-ink uppercase transition hover:border-ink hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
-                }
-              >
-                <span aria-hidden="true">✎</span>
-                <span className="sm:hidden">Edit</span>
-                <span className="hidden sm:inline">Customize</span>
-                {hasCustomDraft && !customizeOpen && (
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-rose-deep" />
-                )}
-              </button>
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                <LocaleToggle size="compact" />
 
-              <Link
-                href={saveHref}
-                onClick={handleSaveDraftClick}
-                className="inline-flex min-h-[36px] shrink-0 items-center rounded-[3px] border-[1.5px] border-ink bg-ink px-2.5 py-1.5 font-mono text-[10.5px] font-bold tracking-[0.04em] whitespace-nowrap text-canvas uppercase transition hover:-translate-y-px hover:border-rose-deep hover:bg-rose-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose motion-reduce:hover:translate-y-0 sm:px-3.5 sm:text-[11px] sm:tracking-[0.06em]"
-              >
-                Save &amp; get my link
-              </Link>
+                <button
+                  type="button"
+                  aria-expanded={customizeOpen}
+                  onClick={() => setCustomizeOpen((open) => !open)}
+                  className={cx(
+                    "relative inline-flex min-h-[36px] shrink-0 cursor-pointer items-center gap-1 rounded-[3px] px-2.5 py-1.5 text-[11px] whitespace-nowrap text-ink transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose",
+                    ctaStyle,
+                    customizeOpen
+                      ? "border-[1.5px] border-ink bg-rose-soft font-bold"
+                      : "border border-ink/35 bg-surface font-semibold hover:border-ink hover:bg-card",
+                  )}
+                >
+                  <span aria-hidden="true">✎</span>
+                  <span>{t.demo.customizeCta}</span>
+                  {hasCustomDraft && !customizeOpen && (
+                    <span aria-hidden="true" className="size-1.5 rounded-full bg-rose-deep" />
+                  )}
+                </button>
+
+                <Link
+                  href={saveHref}
+                  onClick={handleSaveDraftClick}
+                  className={cx(
+                    "inline-flex min-h-[36px] flex-1 items-center justify-center rounded-[3px] border-[1.5px] border-ink bg-ink px-2.5 py-1.5 text-[11px] font-bold whitespace-nowrap text-canvas transition hover:-translate-y-px hover:border-rose-deep hover:bg-rose-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose motion-reduce:hover:translate-y-0 sm:flex-initial sm:px-3.5",
+                    ctaStyle,
+                  )}
+                >
+                  {t.demo.saveAndGetLinkCta}
+                </Link>
+              </div>
             </div>
           </div>
         </div>

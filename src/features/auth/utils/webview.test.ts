@@ -72,6 +72,20 @@ describe("buildAndroidBrowserIntentUrl", () => {
     );
   });
 
+  test("strips crafted #Intent fragments to prevent Android intent URI injection", () => {
+    const malicious = `https://sayyesly.com/login?draft=${token}#Intent;scheme=https;S.browser_fallback_url=https://evil.example;end`;
+    expect(buildAndroidBrowserIntentUrl(malicious)).toBe(
+      `intent://sayyesly.com/login?draft=${token}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`,
+    );
+  });
+
+  test("strips benign hash fragments while preserving path and query parameters", () => {
+    const withHash = `https://sayyesly.com/login?next=%2Fdashboard&draft=${token}#section`;
+    expect(buildAndroidBrowserIntentUrl(withHash)).toBe(
+      `intent://sayyesly.com/login?next=%2Fdashboard&draft=${token}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`,
+    );
+  });
+
   test("refuses non-http(s) URLs", () => {
     expect(buildAndroidBrowserIntentUrl("javascript:alert(1)")).toBeNull();
     expect(buildAndroidBrowserIntentUrl("not-a-url")).toBeNull();

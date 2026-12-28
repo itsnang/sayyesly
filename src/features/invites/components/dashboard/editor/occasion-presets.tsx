@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { cx } from "@/components/shared/ui";
+import { useLocale } from "@/lib/i18n";
 import type { InviteFormValues } from "../../../schemas";
 import type { ThemeChoice } from "../../../server/theme-choices";
-import { OCCASION_PRESETS, occasionPresetPatch, type OccasionPreset, type OccasionPresetId } from "../../../utils/occasion-presets";
+import { getOccasionPresets, occasionPresetPatch, type OccasionPreset, type OccasionPresetId } from "../../../utils/occasion-presets";
 
 type OccasionPresetsProps = {
   themes: ThemeChoice[];
@@ -16,12 +17,15 @@ type OccasionPresetsProps = {
  * question, note, part of day, Plan/Stops, and (when relevant & offered) Theme.
  */
 export function OccasionPresets({ themes }: OccasionPresetsProps) {
+  const { locale, isKhmer, t } = useLocale();
   const { setValue } = useFormContext<InviteFormValues>();
   const [selectedId, setSelectedId] = useState<OccasionPresetId | null>(null);
-  const availableThemeIds = themes.map((t) => t.id);
+  const availableThemeIds = themes.map((theme) => theme.id);
+  const presets = getOccasionPresets(locale);
+  const khmerText = isKhmer ? "font-[family-name:var(--font-khmer)] tracking-normal" : "";
 
   function applyPreset(preset: OccasionPreset) {
-    const patch = occasionPresetPatch(preset, availableThemeIds);
+    const patch = occasionPresetPatch(preset, availableThemeIds, locale);
     const opts = { shouldDirty: true, shouldValidate: true } as const;
     setValue("question", patch.question, opts);
     setValue("message", patch.message, opts);
@@ -39,13 +43,13 @@ export function OccasionPresets({ themes }: OccasionPresetsProps) {
   }
 
   return (
-    <div className="border-b border-ink/10 px-5 pt-4 pb-4">
+    <div className={cx("border-b border-ink/10 px-5 pt-4 pb-4", khmerText)}>
       <div className="mb-2.5 flex items-baseline justify-between gap-2">
-        <h2 className="text-[12.5px] font-medium text-muted">Quick start</h2>
-        <span className="text-[12px] text-faint">1-tap fill</span>
+        <h2 className="text-[12.5px] font-medium text-muted">{t.occasionPresets.quickStartHeading}</h2>
+        <span className="text-[12px] text-faint">{t.occasionPresets.oneTapFill}</span>
       </div>
-      <div role="group" aria-label="Occasion presets" className="flex flex-wrap gap-1.5">
-        {OCCASION_PRESETS.map((preset) => {
+      <div role="group" aria-label={t.occasionPresets.groupAria} className="flex flex-wrap gap-1.5">
+        {presets.map((preset) => {
           const active = selectedId === preset.id;
           return (
             <button

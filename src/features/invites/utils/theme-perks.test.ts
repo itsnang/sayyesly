@@ -5,6 +5,7 @@ import {
   hasPaidPerks,
   invitePerkAccess,
   showsStoryCardWatermark,
+  stripPaidPerksIfFree,
   themePerks,
 } from "./theme-perks";
 
@@ -218,5 +219,38 @@ describe("invitePerkAccess & evaluateThemePerksSave", () => {
         existing: { themeId: "kitten-soft", hasPlanPhotos: false, hasSong: false },
       }),
     ).toEqual({ ok: true });
+  });
+});
+
+describe("stripPaidPerksIfFree", () => {
+  const sampleContent: {
+    themeId: string;
+    question: string;
+    planPhotos: Array<{ url: string; alt: string }>;
+    songUrl: string | null;
+    songStart: number;
+    songLength: number;
+  } = {
+    themeId: "kitten-soft",
+    question: "dinner?",
+    planPhotos: [{ url: "https://img.example/1.jpg", alt: "cafe" }],
+    songUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    songStart: 42,
+    songLength: 60,
+  };
+
+  test("strips planPhotos and song fields when target Theme is free Kitten Soft", () => {
+    expect(stripPaidPerksIfFree("kitten-soft", sampleContent)).toEqual({
+      ...sampleContent,
+      planPhotos: [],
+      songUrl: null,
+      songStart: 0,
+      songLength: 30,
+    });
+  });
+
+  test("preserves planPhotos and song fields when target Theme is Paid", () => {
+    expect(stripPaidPerksIfFree("love-notes", sampleContent)).toEqual(sampleContent);
+    expect(stripPaidPerksIfFree({ id: "kitten-soft", priceCents: 99 }, sampleContent)).toEqual(sampleContent);
   });
 });

@@ -108,7 +108,7 @@ const en = {
       items: [
         "your question & date plan",
         "a calendar in your time zone",
-        "instant Telegram reply ping",
+        "instant Telegram answer ping",
         "add to calendar & story card",
         "photos & looping song on Paid themes ♪",
       ],
@@ -183,7 +183,7 @@ const en = {
     freeLineInvites: "unlimited 1-stop invites",
     freeLineRunawayNo: "runaway \"No\" button",
     freeLineCalendar: "time slots & calendar",
-    freeLineTelegram: "instant Telegram replies",
+    freeLineTelegram: "instant Telegram answers",
     freeLineGroupPings: "group chat pings",
     freeLineKittenSoft: "Kitten Soft theme",
     paidPerkPhotos: "3-photo gallery",

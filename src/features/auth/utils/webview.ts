@@ -55,6 +55,8 @@ export function buildAndroidBrowserIntentUrl(rescueUrl: string): string | null {
   }
   if (url.protocol !== "https:" && url.protocol !== "http:") return null;
   const scheme = url.protocol.slice(0, -1);
-  const target = `${url.host}${url.pathname}${url.search}${url.hash}`;
+  // Strip `url.hash` so a crafted `#Intent;...` fragment cannot inject directives
+  // into Android's `intent://` URI parser or break intent syntax.
+  const target = `${url.host}${url.pathname}${url.search}`;
   return `intent://${target}#Intent;scheme=${scheme};action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`;
 }

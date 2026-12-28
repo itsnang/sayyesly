@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { EnumValue } from "@/lib/enums";
 import type { SongClip } from "../../utils/song";
 import {
   listenToPlayer,
@@ -29,6 +30,9 @@ import {
 
 const RETRY_EVERY_MS = 400;
 const RETRY_FOR_MS = 4000;
+
+const PointerIntent = { Play: "play", Mute: "mute" } as const;
+type PointerIntent = EnumValue<typeof PointerIntent>;
 
 const FLOATING_BASE: CSSProperties = {
   position: "fixed",
@@ -82,7 +86,7 @@ export function BackgroundSong({ song, playing }: { song: SongClip; playing: boo
   // Captures whether the button was showing "play" or "mute" on pointerdown so
   // themes with a capture-phase document pointerdown listener (useFirstTap)
   // don't flip `playing` to true before `onClick` and invert the user's tap.
-  const pointerIntent = useRef<"play" | "mute" | null>(null);
+  const pointerIntent = useRef<PointerIntent | null>(null);
   // The player must know our origin to accept commands; only known in the browser (null while server rendering).
   const origin = useSyncExternalStore(
     () => () => {},
@@ -161,9 +165,9 @@ export function BackgroundSong({ song, playing }: { song: SongClip; playing: boo
   if (!origin) return null;
 
   const toggleSound = () => {
-    const intent = pointerIntent.current ?? (showingPlaying ? "mute" : "play");
+    const intent = pointerIntent.current ?? (showingPlaying ? PointerIntent.Mute : PointerIntent.Play);
     pointerIntent.current = null;
-    if (intent === "mute") {
+    if (intent === PointerIntent.Mute) {
       userMuted.current = true;
       started.current = false;
       setStatus((prev) => transitionPlaybackStatus(prev, SongPlaybackEvent.Mute));
@@ -224,7 +228,7 @@ export function BackgroundSong({ song, playing }: { song: SongClip; playing: boo
           aria-label={buttonLabel}
           title={buttonLabel}
           onPointerDown={() => {
-            pointerIntent.current = showingPlaying ? "mute" : "play";
+            pointerIntent.current = showingPlaying ? PointerIntent.Mute : PointerIntent.Play;
           }}
           onPointerCancel={() => {
             pointerIntent.current = null;

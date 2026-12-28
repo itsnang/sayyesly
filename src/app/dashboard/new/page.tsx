@@ -2,10 +2,8 @@ import { redirect } from "next/navigation";
 import { appendDraftToPath, GUEST_DRAFT_QUERY_PARAM, NEW_INVITE_PATH } from "@/lib/guest-draft-url";
 import { currentThemeId } from "@/lib/theme-ids";
 
-type SearchParams = Promise<Record<string, string | string[] | undefined>>;
-
 /** Alias for `/dashboard/invites/new` that preserves `?theme=` and `?draft=`. */
-export default async function DashboardNewRedirectPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function DashboardNewRedirectPage({ searchParams }: PageProps<"/dashboard/new">) {
   const query = await searchParams;
   const rawTheme = typeof query.theme === "string" ? query.theme.trim() : "";
   const requestedTheme = rawTheme ? currentThemeId(rawTheme) : null;

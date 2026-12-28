@@ -31,7 +31,7 @@ function InviteBackedBanner({ botUsername, inviteId }: { botUsername: string | n
     return (
       <Note tone="ok" className="mb-6">
         <p className="font-medium">Telegram alerts are on.</p>
-        <p className="mt-0.5 text-[13px] text-emerald-900/80">You&apos;ll get their answer in Telegram the moment they reply.</p>
+        <p className="mt-0.5 text-[13px] text-emerald-900/80">You&apos;ll get a Telegram ping the moment they answer.</p>
       </Note>
     );
   }

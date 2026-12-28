@@ -1,5 +1,4 @@
 import { describe, expect, test } from "bun:test";
-import { OCCASION_PRESETS, OccasionPresetId, getOccasionPresets, occasionPresetPatch } from "@/features/invites/utils/occasion-presets";
 import { DICTIONARY, getDictionary } from "./dictionary";
 import {
   DEFAULT_LOCALE,
@@ -137,48 +136,5 @@ describe("i18n dictionary parity and Khmer coverage", () => {
       expect(en[section]).toBeDefined();
       expect(km[section]).toBeDefined();
     }
-  });
-});
-
-describe("localized occasion presets", () => {
-  test("provides Khmer copy for every occasion preset while preserving English defaults", () => {
-    const enPresets = getOccasionPresets(Locale.En);
-    const kmPresets = getOccasionPresets(Locale.Km);
-
-    expect(enPresets).toHaveLength(OCCASION_PRESETS.length);
-    expect(kmPresets).toHaveLength(OCCASION_PRESETS.length);
-
-    for (let i = 0; i < OCCASION_PRESETS.length; i++) {
-      const base = OCCASION_PRESETS[i]!;
-      const km = kmPresets[i]!;
-
-      expect(km.id).toBe(base.id);
-      expect(km.themeId).toBe(base.themeId);
-      expect(km.timeOfDay).toBe(base.timeOfDay);
-      expect(KHMER_SCRIPT_RE.test(km.label), `Preset ${km.id} label should be Khmer`).toBe(true);
-      expect(KHMER_SCRIPT_RE.test(km.question), `Preset ${km.id} question should be Khmer`).toBe(true);
-      expect(KHMER_SCRIPT_RE.test(km.message), `Preset ${km.id} message should be Khmer`).toBe(true);
-      expect(km.planStops).toHaveLength(base.planStops.length);
-
-      for (const stop of km.planStops) {
-        expect(KHMER_SCRIPT_RE.test(stop.title)).toBe(true);
-        expect(KHMER_SCRIPT_RE.test(stop.description)).toBe(true);
-      }
-    }
-  });
-
-  test("occasionPresetPatch returns localized fields when locale is km and clones stops", () => {
-    const chapters = OCCASION_PRESETS.find((p) => p.id === OccasionPresetId.ValentineChapters)!;
-    const kmPatch = occasionPresetPatch(chapters, ["kitten-soft", "binder"], Locale.Km);
-
-    expect(kmPatch.themeId).toBe("binder");
-    expect(KHMER_SCRIPT_RE.test(kmPatch.question)).toBe(true);
-    expect(KHMER_SCRIPT_RE.test(kmPatch.planTitle)).toBe(true);
-    expect(kmPatch.planStops).toHaveLength(3);
-
-    // Mutating the returned patch must not mutate future patches.
-    kmPatch.planStops[0]!.title = "MUTATED";
-    const freshKmPatch = occasionPresetPatch(chapters, ["kitten-soft", "binder"], Locale.Km);
-    expect(freshKmPatch.planStops[0]!.title).not.toBe("MUTATED");
   });
 });

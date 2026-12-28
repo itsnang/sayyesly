@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { TimeOfDay } from "@/lib/enums";
 import { GUEST_DRAFT_MAX_ENCODED_LENGTH, GUEST_DRAFT_STORAGE_KEY } from "@/lib/guest-draft-url";
+import { Locale } from "@/lib/i18n/locale";
 import {
   applyGuestDraftToForm,
   clearGuestDraft,
@@ -183,5 +184,26 @@ describe("applyGuestDraftToForm", () => {
     expect(hydrated.question).toBe("spend *valentine's* day with me?");
     expect(hydrated.planTitle).toBe("Our Valentine's Day");
     expect(hydrated.planStops).toHaveLength(3);
+  });
+
+  test("expands preset fields in Khmer when locale is km while preserving explicit draft overrides", () => {
+    const base = blankInviteForm("kitten-soft");
+    const hydrated = applyGuestDraftToForm(
+      base,
+      {
+        themeId: "binder",
+        recipientName: "ម៉ាលី",
+        presetId: OccasionPresetId.ValentineChapters,
+      },
+      ["kitten-soft", "binder"],
+      Locale.Km,
+    );
+
+    expect(hydrated.themeId).toBe("binder");
+    expect(hydrated.recipientName).toBe("ម៉ាលី");
+    expect(/[\u1780-\u17FF]/.test(hydrated.question)).toBe(true);
+    expect(/[\u1780-\u17FF]/.test(hydrated.planTitle)).toBe(true);
+    expect(hydrated.planStops).toHaveLength(3);
+    expect(/[\u1780-\u17FF]/.test(hydrated.planStops[0]!.title)).toBe(true);
   });
 });
