@@ -1,4 +1,5 @@
-import { buttonClass, Note, PageHeading } from "@/components/shared/ui";
+import { PageHeading } from "@/components/shared/ui";
+import { CanDmBanner } from "@/features/invites/components/dashboard/can-dm-banner";
 import { InviteList } from "@/features/invites/components/dashboard/invite-list";
 import { listMyInvites } from "@/features/invites/server/dashboard-data";
 import { requireUser } from "@/lib/auth/session";
@@ -18,18 +19,7 @@ export default async function DashboardPage() {
         title="Your invites"
         description={invites.length > 0 ? "Open one to change the plan or send its link again." : undefined}
       />
-      {!user.canDm && (
-        <Note tone="warn" className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <span>
-            The bot can&apos;t message you yet. Open it and press <b>Start</b>, so the answers reach you.
-          </span>
-          {botUsername && (
-            <a href={`https://t.me/${botUsername}?start=hello`} target="_blank" rel="noopener noreferrer" className={buttonClass("telegram", "sm")}>
-              Open @{botUsername}
-            </a>
-          )}
-        </Note>
-      )}
+      {!user.canDm && <CanDmBanner botUsername={botUsername} firstInviteId={invites[0]?.id ?? null} />}
       <InviteList invites={invites} siteUrl={SITE_URL} />
     </>
   );

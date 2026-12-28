@@ -1,8 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { SongClip } from "../../utils/song";
-import { listenToPlayer, PlayerCommand, PlayerState, playerCommand, playerSrc } from "../../utils/youtube-player";
+import {
+  listenToPlayer,
+  PlayerCommand,
+  PlayerState,
+  playerCommand,
+  playerSrc,
+  playerWatchUrl,
+  SongPlaybackEvent,
+  SongPlaybackStatus,
+  transitionPlaybackStatus,
+} from "../../utils/youtube-player";
 
 /*
  * The Song as background audio: a YouTube player kept out of sight, started by
@@ -11,20 +21,64 @@ import { listenToPlayer, PlayerCommand, PlayerState, playerCommand, playerSrc } 
  * and over.
  *
  * It loads with the Invite (not at the tap), so the player is ready and the tap
- * itself can start it: browsers only allow sound shortly after a tap.
+ * itself can start it: browsers only allow sound shortly after a tap. If mobile
+ * autoplay stalls after 4s, the control expands into a subtle "Tap for music"
+ * pill; if YouTube reports an embed error, it switches to an honest "Open song ↗"
+ * link rather than pretending music is playing.
  */
 
 const RETRY_EVERY_MS = 400;
 const RETRY_FOR_MS = 4000;
 
+const FLOATING_BASE: CSSProperties = {
+  position: "fixed",
+  top: "max(14px, env(safe-area-inset-top))",
+  right: 14,
+  zIndex: 65,
+  height: 36,
+  background: "rgba(251, 246, 239, 0.92)",
+  border: "1px solid rgba(35, 27, 23, 0.16)",
+  color: "#231b17",
+  boxShadow: "0 2px 10px -2px rgba(35, 27, 23, 0.16)",
+  backdropFilter: "blur(6px)",
+  WebkitBackdropFilter: "blur(6px)",
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  cursor: "pointer",
+  touchAction: "manipulation",
+  WebkitTapHighlightColor: "transparent",
+};
+
+const COMPACT_BUTTON_STYLE: CSSProperties = {
+  ...FLOATING_BASE,
+  width: 36,
+  borderRadius: "50%",
+  padding: 0,
+};
+
+const PILL_STYLE: CSSProperties = {
+  ...FLOATING_BASE,
+  borderRadius: 9999,
+  padding: "0 12px 0 10px",
+  gap: 6,
+  fontSize: 12.5,
+  fontWeight: 500,
+  lineHeight: 1,
+  whiteSpace: "nowrap",
+  textDecoration: "none",
+};
+
 /** Plays the chosen part of `song` in the background, repeating, once `playing` turns true (the first tap). */
 export function BackgroundSong({ song, playing }: { song: SongClip; playing: boolean }) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [loadSeq, setLoadSeq] = useState(0);
   const [userStarted, setUserStarted] = useState(false);
+  const [status, setStatus] = useState<SongPlaybackStatus>(SongPlaybackStatus.Idle);
+  const [retryAttempt, setRetryAttempt] = useState(0);
   const started = useRef(false);
   const userMuted = useRef(false);
+  const errored = useRef(false);
   // Captures whether the button was showing "play" or "mute" on pointerdown so
   // themes with a capture-phase document pointerdown listener (useFirstTap)
   // don't flip `playing` to true before `onClick` and invert the user's tap.
@@ -36,7 +90,12 @@ export function BackgroundSong({ song, playing }: { song: SongClip; playing: boo
     () => null,
   );
 
-  const active = (playing || userStarted) && !muted;
+  const loaded = loadSeq > 0;
+  const isError = status === SongPlaybackStatus.EmbedError;
+  const isMuted = status === SongPlaybackStatus.Muted;
+  const isStalled = status === SongPlaybackStatus.AutoplayBlocked;
+  const active = (playing || userStarted) && !isMuted && !isError;
+  const showingPlaying = active && !isStalled;
 
   // Keep it inside the part: YouTube honours `end` only on the first pass, so
   // jump back to the start whenever it reaches the end (or the video ends).
@@ -47,15 +106,26 @@ export function BackgroundSong({ song, playing }: { song: SongClip; playing: boo
       playerCommand(frame.current, PlayerCommand.SeekTo, [song.start, true]);
       playerCommand(frame.current, PlayerCommand.Play);
     };
-    return listenToPlayer(frame.current, (info) => {
-      if (info.playerState === PlayerState.Playing) started.current = true;
-      if (!started.current || userMuted.current) return;
-      if (info.playerState === PlayerState.Ended || (info.currentTime !== undefined && info.currentTime >= end)) repeat();
-    });
-  }, [loaded, song.start, song.length]);
+    return listenToPlayer(
+      frame.current,
+      (info) => {
+        if (info.playerState === PlayerState.Playing) {
+          started.current = true;
+          setStatus((prev) => transitionPlaybackStatus(prev, SongPlaybackEvent.Playing));
+        }
+        if (!started.current || userMuted.current || errored.current) return;
+        if (info.playerState === PlayerState.Ended || (info.currentTime !== undefined && info.currentTime >= end)) repeat();
+      },
+      () => {
+        errored.current = true;
+        started.current = false;
+        setStatus((prev) => transitionPlaybackStatus(prev, SongPlaybackEvent.Error));
+      },
+    );
+  }, [loaded, loadSeq, song.start, song.length]);
 
   useEffect(() => {
-    if (!active || !loaded) return;
+    if (!active || !loaded || isStalled) return;
     const play = () => {
       playerCommand(frame.current, PlayerCommand.UnMute);
       playerCommand(frame.current, PlayerCommand.Play);
@@ -63,48 +133,59 @@ export function BackgroundSong({ song, playing }: { song: SongClip; playing: boo
     play();
     const until = Date.now() + RETRY_FOR_MS;
     const timer = setInterval(() => {
-      if (started.current || userMuted.current || Date.now() > until) clearInterval(timer);
-      else play();
+      if (started.current || userMuted.current || errored.current) {
+        clearInterval(timer);
+        return;
+      }
+      if (Date.now() >= until) {
+        clearInterval(timer);
+        setStatus((prev) => transitionPlaybackStatus(prev, SongPlaybackEvent.AutoplayStalled));
+        return;
+      }
+      play();
     }, RETRY_EVERY_MS);
     return () => clearInterval(timer);
-  }, [active, loaded]);
+  }, [active, loaded, loadSeq, isStalled, retryAttempt]);
 
   // Stop when they leave the tab or app; carry on when they come back (unless they muted it).
   useEffect(() => {
-    if (!active) return;
+    if (!active || isStalled) return;
     const onVisibility = () => {
-      if (userMuted.current) return;
+      if (userMuted.current || errored.current) return;
       playerCommand(frame.current, document.hidden ? PlayerCommand.Pause : PlayerCommand.Play);
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [active]);
+  }, [active, isStalled]);
 
   if (!origin) return null;
 
   const toggleSound = () => {
-    const intent = pointerIntent.current ?? (active ? "mute" : "play");
+    const intent = pointerIntent.current ?? (showingPlaying ? "mute" : "play");
     pointerIntent.current = null;
     if (intent === "mute") {
       userMuted.current = true;
       started.current = false;
-      setMuted(true);
+      setStatus((prev) => transitionPlaybackStatus(prev, SongPlaybackEvent.Mute));
       playerCommand(frame.current, PlayerCommand.Pause);
     } else {
       userMuted.current = false;
-      setMuted(false);
+      started.current = false;
       setUserStarted(true);
+      setStatus((prev) => transitionPlaybackStatus(prev, SongPlaybackEvent.Unmute));
+      setRetryAttempt((n) => n + 1);
       // Kick playback synchronously inside the click handler so iOS Safari honours the user gesture.
       playerCommand(frame.current, PlayerCommand.UnMute);
       playerCommand(frame.current, PlayerCommand.Play);
     }
   };
 
-  const buttonLabel = active ? "Mute song" : muted ? "Unmute song" : "Play song";
+  const buttonLabel = isStalled ? "Tap for music" : showingPlaying ? "Mute song" : isMuted ? "Unmute song" : "Play song";
 
   return (
     <>
       <iframe
+        key={song.id}
         ref={frame}
         title="Background song"
         aria-hidden="true"
@@ -116,52 +197,51 @@ export function BackgroundSong({ song, playing }: { song: SongClip; playing: boo
         })}
         allow="autoplay; encrypted-media"
         referrerPolicy="strict-origin-when-cross-origin"
-        onLoad={() => setLoaded(true)}
+        onLoad={() => {
+          errored.current = false;
+          started.current = false;
+          setStatus(userMuted.current ? SongPlaybackStatus.Muted : SongPlaybackStatus.Idle);
+          setLoadSeq((n) => n + 1);
+        }}
         // Out of sight but still "on screen": a zero-size or off-page player is more likely to be paused.
         style={{ position: "fixed", right: 0, bottom: 0, width: 2, height: 2, opacity: 0, pointerEvents: "none", border: 0 }}
       />
-      <button
-        type="button"
-        aria-label={buttonLabel}
-        title={buttonLabel}
-        onPointerDown={() => {
-          pointerIntent.current = active ? "mute" : "play";
-        }}
-        onPointerCancel={() => {
-          pointerIntent.current = null;
-        }}
-        onKeyDown={() => {
-          pointerIntent.current = null;
-        }}
-        onClick={(e) => {
-          e.stopPropagation();
-          toggleSound();
-        }}
-        style={{
-          position: "fixed",
-          top: "max(14px, env(safe-area-inset-top))",
-          right: 14,
-          zIndex: 65,
-          width: 36,
-          height: 36,
-          borderRadius: "50%",
-          background: "rgba(251, 246, 239, 0.88)",
-          border: "1px solid rgba(35, 27, 23, 0.16)",
-          color: "#231b17",
-          boxShadow: "0 2px 10px -2px rgba(35, 27, 23, 0.16)",
-          backdropFilter: "blur(6px)",
-          WebkitBackdropFilter: "blur(6px)",
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 0,
-          cursor: "pointer",
-          touchAction: "manipulation",
-          WebkitTapHighlightColor: "transparent",
-        }}
-      >
-        <SpeakerIcon playing={active} />
-      </button>
+      {isError ? (
+        <a
+          href={playerWatchUrl(song.id, song.start)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open song on YouTube"
+          onClick={(e) => e.stopPropagation()}
+          style={PILL_STYLE}
+        >
+          <MusicNoteIcon />
+          <span>Open song ↗</span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          aria-label={buttonLabel}
+          title={buttonLabel}
+          onPointerDown={() => {
+            pointerIntent.current = showingPlaying ? "mute" : "play";
+          }}
+          onPointerCancel={() => {
+            pointerIntent.current = null;
+          }}
+          onKeyDown={() => {
+            pointerIntent.current = null;
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleSound();
+          }}
+          style={isStalled ? PILL_STYLE : COMPACT_BUTTON_STYLE}
+        >
+          <SpeakerIcon playing={showingPlaying} />
+          {isStalled && <span>Tap for music</span>}
+        </button>
+      )}
     </>
   );
 }
@@ -188,6 +268,26 @@ function SpeakerIcon({ playing }: { playing: boolean }) {
       ) : (
         <line x1="3" y1="3" x2="21" y2="21" />
       )}
+    </svg>
+  );
+}
+
+function MusicNoteIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 18V5l12-2v13" />
+      <circle cx="6" cy="18" r="3" />
+      <circle cx="18" cy="16" r="3" />
     </svg>
   );
 }

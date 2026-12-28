@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Button, buttonClass, inputClass, Note } from "@/components/shared/ui";
 import { ShareChannel } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/track";
@@ -50,6 +50,7 @@ export function SharePanel({
   justCreated: boolean;
 }) {
   const { canDm, linkedGroups, refetch, isFetching } = useShareState(inviteId, initialShareState);
+  const [checkedAlerts, setCheckedAlerts] = useState(false);
   const canNativeShare = useSyncExternalStore(subscribe, getNativeShareSupport, getServerNativeShareSupport);
   const trimmedName = recipientName.trim();
   const who = trimmedName || "them";
@@ -113,23 +114,43 @@ export function SharePanel({
         <p className="mt-2 text-[12.5px] text-muted">If you open it while logged in, you see a preview. Nothing you tap there is saved.</p>
 
         {!hasChannel && (
-          <Note tone="warn" className="mt-3">
-            <p>
-              <b className="font-semibold">Turn on Telegram replies</b> — press <b>Start</b> in the bot (or link a group below) so their
-              answer reaches you.
+          <Note tone="warn" className="mt-3 border-[1.5px] border-amber-700/60 bg-amber-50/90">
+            <p className="text-[14px] font-semibold text-amber-950">Enable Telegram alerts</p>
+            <p className="mt-0.5 text-[13px] text-amber-950/85">
+              Tap <b>Start</b> in {botUsername ? `@${botUsername}` : "the bot"} (or link a group below) so their answer reaches you.
             </p>
             <div className="mt-2.5 grid gap-2">
               {openBotUrl ? (
                 <a href={openBotUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("telegram", "sm", "w-full")}>
-                  Open @{botUsername}
+                  Enable Telegram alerts ↗
                 </a>
               ) : (
-                <p className="text-[12.5px]">Open the bot in Telegram and press Start.</p>
+                <p className="text-[12.5px]">Open the bot in Telegram and tap Start.</p>
               )}
-              <Button variant="secondary" size="sm" onClick={refetch} disabled={isFetching} className="w-full">
-                {isFetching ? "Checking…" : "I pressed Start — check again"}
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setCheckedAlerts(true);
+                  refetch();
+                }}
+                disabled={isFetching}
+                className="w-full"
+              >
+                {isFetching ? "Checking…" : "I tapped Start — check now"}
               </Button>
             </div>
+            {checkedAlerts && !isFetching && (
+              <p className="mt-2 text-[12.5px] font-medium text-amber-900">
+                Still not connected — tap <b>Start</b> in {botUsername ? `@${botUsername}` : "the bot"}, then check again.
+              </p>
+            )}
+          </Note>
+        )}
+
+        {hasChannel && checkedAlerts && (
+          <Note tone="ok" className="mt-3">
+            Telegram alerts are on — you&apos;ll get their answer right away.
           </Note>
         )}
       </section>
