@@ -1,11 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import type { PublicInvite } from "../../types";
 import { timesFor } from "../../utils/time-of-day";
 import { formatInZone, MONTHS, parseIsoDate, timeLabel, timezoneLabel, WEEKDAYS } from "../shared/format";
 import { GRAIN } from "../shared/paper";
 import { isoDate, type PlanSelection } from "../shared/use-plan-selection";
-import { HeartDateCircle, KissMark, SketchHeart } from "./ornaments";
+import { HeartDateCircle, KissMark, SketchHeart, WaxSeal } from "./ornaments";
 import { COLORS } from "./palette";
 
 const DAY_HEADERS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -54,6 +55,8 @@ export function RsvpSpread({
   const { calendar } = selection;
   const summary = selectionSummary(selection, invite.timezone);
   const polaroidPhoto = invite.imageUrl || invite.plan.photos[0]?.url || invite.plan.stops[0]?.photos[0]?.url || null;
+  const [stampingSeal, setStampingSeal] = useState(false);
+  const [stampTick, setStampTick] = useState(0);
 
   return (
     <article
@@ -259,7 +262,11 @@ export function RsvpSpread({
                     disabled={past}
                     aria-pressed={selected}
                     aria-label={`${MONTHS[calendar.month]} ${day}`}
-                    onClick={() => selection.pickDate(iso)}
+                    onClick={() => {
+                      selection.pickDate(iso);
+                      setStampTick((n) => n + 1);
+                    }}
+                    className={past ? undefined : "ln-day-btn ln-focus-light"}
                     style={{
                       position: "relative",
                       height: 35,
@@ -276,10 +283,11 @@ export function RsvpSpread({
                       textDecoration: today ? "underline" : undefined,
                       textUnderlineOffset: 3,
                       padding: 0,
+                      WebkitTapHighlightColor: "transparent",
                     }}
                   >
                     {day}
-                    {selected && <HeartDateCircle color={COLORS.crimson} />}
+                    {selected && <HeartDateCircle key={`${iso}-${stampTick}`} color={COLORS.crimson} />}
                   </button>
                 );
               })}
@@ -406,27 +414,63 @@ export function RsvpSpread({
         </p>
       )}
 
-      {/* Bottom crimson footer with kiss stamp & script (Ref #5 bottom-left) */}
+      {/* Bottom crimson footer with tactile stationery wax-seal RSVP button & kiss stamp (Ref #5 bottom-left) */}
       <div style={{ marginTop: 18, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
         <button
           type="button"
           disabled={!selection.choice || busy}
+          onPointerDown={() => {
+            if (selection.choice && !busy) setStampingSeal(true);
+          }}
+          onPointerUp={() => setStampingSeal(false)}
+          onPointerLeave={() => setStampingSeal(false)}
+          onPointerCancel={() => setStampingSeal(false)}
+          onKeyDown={(e) => {
+            if ((e.key === "Enter" || e.key === " ") && selection.choice && !busy) setStampingSeal(true);
+          }}
+          onKeyUp={() => setStampingSeal(false)}
           onClick={onYes}
+          className={selection.choice && !busy ? "ln-seal-btn ln-focus-dark" : "ln-focus-dark"}
           style={{
+            position: "relative",
             width: "100%",
-            padding: "13px 20px",
-            borderRadius: 3,
-            border: `1.5px solid ${COLORS.goldCream}`,
-            background: selection.choice ? "#ffffff" : "rgba(255, 255, 255, 0.22)",
-            color: selection.choice ? COLORS.crimson : "rgba(255, 255, 255, 0.72)",
+            padding: "11px 18px",
+            borderRadius: 2,
+            border: selection.choice ? `1px solid ${COLORS.goldCream}` : "1px solid rgba(255, 244, 232, 0.34)",
+            backgroundColor: selection.choice ? "#fbf6ec" : "rgba(255, 248, 240, 0.16)",
+            backgroundImage: selection.choice ? GRAIN : undefined,
+            color: selection.choice ? COLORS.oxblood : "rgba(255, 244, 232, 0.72)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 11,
             fontFamily: "var(--ln-marker)",
             fontSize: 17,
-            letterSpacing: "0.05em",
+            letterSpacing: "0.04em",
             cursor: selection.choice && !busy ? "pointer" : "not-allowed",
-            boxShadow: selection.choice ? "0 10px 22px rgba(20, 2, 5, 0.35)" : "none",
+            boxShadow: selection.choice
+              ? stampingSeal || busy
+                ? "inset 0 0 0 3px #fbf6ec, inset 0 0 0 4px rgba(163, 13, 23, 0.28), 0 2px 6px rgba(20, 2, 5, 0.32)"
+                : "inset 0 0 0 3px #fbf6ec, inset 0 0 0 4px rgba(163, 13, 23, 0.24), 0 10px 22px rgba(20, 2, 5, 0.36)"
+              : "none",
+            transform: selection.choice && (stampingSeal || busy) ? "translateY(2px)" : "translateY(0px)",
+            transition: "transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease",
+            WebkitTapHighlightColor: "transparent",
           }}
         >
-          {busy ? "sending…" : "yes, be my valentine"}
+          <span
+            aria-hidden="true"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexShrink: 0,
+              opacity: selection.choice ? 1 : 0.48,
+            }}
+          >
+            <WaxSeal size={30} pressed={stampingSeal || busy} />
+          </span>
+          <span>{busy ? "sealing your yes…" : "yes, be my valentine"}</span>
         </button>
 
         <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 2 }}>

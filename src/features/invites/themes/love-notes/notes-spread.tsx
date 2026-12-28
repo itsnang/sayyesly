@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { PublicInvite } from "../../types";
 import { GRAIN } from "../shared/paper";
 import { CurvedArrow, MaskingTape, MetalBinderClip, Rosebud, SketchHeart } from "./ornaments";
@@ -46,9 +47,17 @@ function collectBoothFrames(invite: PublicInvite): BoothFrame[] {
  */
 export function NotesSpread({ invite }: { invite: PublicInvite }) {
   const frames = collectBoothFrames(invite);
+  const [developed, setDeveloped] = useState(false);
+  const [flashCount, setFlashCount] = useState(0);
+
   const noteText =
     invite.message?.trim() ||
     "We were wandering through the city when we stumbled upon a photo booth. On a whim, we stepped inside, took a few photos, and continued our day.";
+
+  const handleToggleDevelop = () => {
+    setFlashCount((n) => n + 1);
+    setDeveloped((prev) => !prev);
+  };
 
   return (
     <div style={{ position: "relative", padding: "10px 6px 4px" }}>
@@ -181,28 +190,55 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
           {noteText}
         </p>
 
-        {/* Tilted 4-cut B&W photo-booth strip with diagonal masking tape over right frame */}
+        {/* Tilted 4-cut interactive photo-booth strip (tap to flash & develop from vintage B&W to warm Kodachrome) */}
         <div style={{ position: "relative", margin: "28px 0 22px", padding: "8px 0" }}>
           <SketchHeart size={28} rotate={-18} style={{ position: "absolute", left: 10, top: -18, zIndex: 3 }} />
           <SketchHeart size={30} rotate={18} style={{ position: "absolute", right: 20, top: -24, zIndex: 3 }} />
 
           <div
             style={{
+              textAlign: "center",
+              marginBottom: 8,
+              fontFamily: "var(--ln-marker)",
+              fontSize: 11.5,
+              letterSpacing: "0.04em",
+              color: developed ? "#7c1118" : "#6c5a5c",
+              transition: "color 0.45s ease",
+              transform: "rotate(-2deg)",
+            }}
+          >
+            {developed ? "kodachrome · tap for b&w ✦" : "tap strip to develop ✦"}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleToggleDevelop}
+            aria-pressed={developed}
+            aria-label={developed ? "Photo strip developed in color. Tap to switch back to vintage black and white." : "Tap photo strip to develop from black and white into warm color."}
+            className="ln-strip-btn ln-focus-light"
+            style={{
               position: "relative",
+              width: "100%",
               background: "#ffffff",
               padding: "6px 12px 6px 6px",
-              boxShadow: "0 8px 20px rgba(45, 16, 20, 0.22)",
+              boxShadow: developed
+                ? "0 11px 24px rgba(72, 18, 22, 0.28)"
+                : "0 8px 20px rgba(45, 16, 20, 0.22)",
               border: "1px solid rgba(43, 23, 25, 0.1)",
               transform: "rotate(-6.5deg)",
               display: "grid",
               gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
               gap: 3.5,
+              cursor: "pointer",
+              textAlign: "left",
+              WebkitTapHighlightColor: "transparent",
             }}
           >
             {frames.map((frame, i) => (
               <div
                 key={i}
                 style={{
+                  position: "relative",
                   aspectRatio: "3 / 4",
                   background: "#261b1c",
                   overflow: "hidden",
@@ -212,18 +248,57 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
                 }}
               >
                 {frame.kind === "photo" ? (
-                  <img
-                    src={frame.url}
-                    alt={frame.alt}
-                    style={{ width: "100%", height: "100%", objectFit: "cover", filter: "grayscale(100%) contrast(1.08)", display: "block" }}
-                  />
+                  <>
+                    <img
+                      src={frame.url}
+                      alt={frame.alt}
+                      className="ln-photo-img"
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        filter: developed
+                          ? "grayscale(0%) saturate(1.22) contrast(1.06) sepia(0.14) brightness(1.02)"
+                          : "grayscale(100%) contrast(1.1) brightness(0.96)",
+                        transition: "filter 0.78s cubic-bezier(0.22, 1, 0.36, 1)",
+                        display: "block",
+                      }}
+                    />
+                    {/* Warm Kodachrome amber film-bloom layer */}
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        background:
+                          "radial-gradient(circle at 30% 25%, rgba(255, 220, 168, 0.22), rgba(163, 13, 23, 0.08) 85%)",
+                        mixBlendMode: "soft-light",
+                        opacity: developed ? 1 : 0,
+                        transition: "opacity 0.75s ease",
+                        pointerEvents: "none",
+                      }}
+                    />
+                  </>
                 ) : (
                   <div
                     style={{
                       width: "100%",
                       height: "100%",
-                      background: i % 2 === 0 ? "#2e2829" : "#eae4dc",
-                      color: i % 2 === 0 ? "#f4f1ec" : "#7c1118",
+                      background: developed
+                        ? i % 2 === 0
+                          ? "#68131b"
+                          : "#f5ead6"
+                        : i % 2 === 0
+                          ? "#2e2829"
+                          : "#eae4dc",
+                      color: developed
+                        ? i % 2 === 0
+                          ? "#f6deb4"
+                          : "#8d111a"
+                        : i % 2 === 0
+                          ? "#f4f1ec"
+                          : "#544749",
+                      transition: "background-color 0.72s ease, color 0.72s ease",
                       display: "flex",
                       flexDirection: "column",
                       alignItems: "center",
@@ -232,9 +307,9 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
                     }}
                   >
                     {frame.symbol === "rose" ? (
-                      <Rosebud width={28} color={i % 2 === 0 ? "#f4f1ec" : "#7c1118"} />
+                      <Rosebud width={28} color="currentColor" />
                     ) : (
-                      <SketchHeart size={18} color={i % 2 === 0 ? "#f4f1ec" : "#7c1118"} />
+                      <SketchHeart size={18} color="currentColor" />
                     )}
                     <span
                       style={{
@@ -252,13 +327,30 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
               </div>
             ))}
 
+            {/* Crisp camera shutter flash overlay (380ms fade) */}
+            {flashCount > 0 && (
+              <span
+                key={flashCount}
+                aria-hidden="true"
+                className="ln-shutter-flash"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  opacity: 0,
+                  background: "radial-gradient(circle at 50% 45%, #fffef9 0%, #fff6e6 65%, rgba(255, 246, 230, 0.92) 100%)",
+                  pointerEvents: "none",
+                  zIndex: 3,
+                }}
+              />
+            )}
+
             {/* Bold diagonal masking tape covering bottom-right corner of the photo strip (Ref #2) */}
             <MaskingTape
               width={116}
               height={32}
               style={{ position: "absolute", right: -16, bottom: -6, transform: "rotate(-42deg)", zIndex: 4 }}
             />
-          </div>
+          </button>
         </div>
 
         {/* Ref #2 annotation row: "a small memory" (wf-note marker) + curved arrow left, Caveat reflection + heart right */}

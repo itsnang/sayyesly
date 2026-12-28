@@ -1,44 +1,109 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { COLORS } from "./palette";
 
-/** Glossy deep-red poured wax seal (Ref #1). */
-export function WaxSeal({ size = 62, cracked = false, style }: { size?: number; cracked?: boolean; style?: CSSProperties }) {
+/** Glossy deep-red poured wax seal (Ref #1) with tactile spring-split halves & wax-stamp press. */
+export function WaxSeal({
+  size = 62,
+  cracked = false,
+  pressed = false,
+  style,
+}: {
+  size?: number;
+  cracked?: boolean;
+  pressed?: boolean;
+  style?: CSSProperties;
+}) {
+  const uid = useId().replace(/:/g, "");
+  const gradId = `ln-wax-${uid}`;
+  const leftClipId = `ln-wax-l-${uid}`;
+  const rightClipId = `ln-wax-r-${uid}`;
+
+  const sealBody = (
+    <>
+      <path
+        d="M41 5 C55 3, 70 10, 76 23 C81 36, 79 53, 69 66 C59 77, 42 81, 27 76 C13 71, 5 58, 5 43 C5 27, 13 13, 25 8 C31 5, 36 5, 41 5 Z"
+        fill={`url(#${gradId})`}
+      />
+      <circle cx="42" cy="42" r="24" fill="none" stroke="rgba(255,214,218,0.34)" strokeWidth="2.6" />
+      <circle cx="42" cy="42" r="20.5" fill="none" stroke="rgba(55,4,10,0.45)" strokeWidth="1.2" />
+      <path d="M23 24 C29 15, 42 12, 52 15" fill="none" stroke="rgba(255,236,238,0.42)" strokeWidth="2.5" strokeLinecap="round" />
+      <path
+        d="M42 52.5 C39.5 50, 29 42.5, 29 35.5 C29 30.8, 32.8 28, 36.8 29 C39.4 29.6, 41 31.4, 42 33.4 C43 31.4, 44.6 29.6, 47.2 29 C51.2 28, 55 30.8, 55 35.5 C55 42.5, 44.5 50, 42 52.5 Z"
+        fill="none"
+        stroke="rgba(255,222,226,0.72)"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  );
+
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 84 84"
       aria-hidden="true"
-      style={{ display: "block", filter: "drop-shadow(0 5px 9px rgba(64, 6, 12, 0.42))", ...style }}
+      style={{
+        display: "block",
+        overflow: "visible",
+        filter: pressed
+          ? "drop-shadow(0 1px 2px rgba(64, 6, 12, 0.52))"
+          : "drop-shadow(0 5px 9px rgba(64, 6, 12, 0.42))",
+        transform: pressed ? "scale(0.84) translateY(1px)" : "scale(1)",
+        transition: "transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease",
+        ...style,
+      }}
     >
       <defs>
-        <radialGradient id="ln-wax" cx="32%" cy="24%" r="74%">
+        <radialGradient id={gradId} cx="32%" cy="24%" r="74%">
           <stop offset="0%" stopColor={COLORS.waxBright} />
           <stop offset="48%" stopColor={COLORS.wax} />
           <stop offset="100%" stopColor={COLORS.waxDark} />
         </radialGradient>
+        <clipPath id={leftClipId}>
+          <path d="M0 0 L41 0 L37 22 L44 41 L36 60 L43 84 L0 84 Z" />
+        </clipPath>
+        <clipPath id={rightClipId}>
+          <path d="M41 0 L84 0 L84 84 L43 84 L36 60 L44 41 L37 22 Z" />
+        </clipPath>
       </defs>
-      {/* Organic melted wax edge */}
-      <path
-        d="M41 5 C55 3, 70 10, 76 23 C81 36, 79 53, 69 66 C59 77, 42 81, 27 76 C13 71, 5 58, 5 43 C5 27, 13 13, 25 8 C31 5, 36 5, 41 5 Z"
-        fill="url(#ln-wax)"
-      />
-      <circle cx="42" cy="42" r="24" fill="none" stroke="rgba(255,214,218,0.34)" strokeWidth="2.6" />
-      <circle cx="42" cy="42" r="20.5" fill="none" stroke="rgba(55,4,10,0.45)" strokeWidth="1.2" />
-      <path d="M23 24 C29 15, 42 12, 52 15" fill="none" stroke="rgba(255,236,238,0.42)" strokeWidth="2.5" strokeLinecap="round" />
-      {/* Embossed calligraphic SA / heart flourish */}
-      <path
-        d="M42 52.5 C39.5 50, 29 42.5, 29 35.5 C29 30.8, 32.8 28, 36.8 29 C39.4 29.6, 41 31.4, 42 33.4 C43 31.4, 44.6 29.6, 47.2 29 C51.2 28, 55 30.8, 55 35.5 C55 42.5, 44.5 50, 42 52.5 Z"
-        fill="none"
-        stroke="rgba(255,222,226,0.68)"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {cracked && (
-        <path d="M30 14 L39 36 L34 50 L48 70" fill="none" stroke="#260206" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+
+      {!cracked ? (
+        sealBody
+      ) : (
+        <>
+          {/* Left snapped half springing apart */}
+          <g className="ln-wax-half-left" style={{ transformOrigin: "32px 42px" }}>
+            <g clipPath={`url(#${leftClipId})`}>{sealBody}</g>
+            <path
+              d="M40 6 L37 22 L44 41 L36 60 L42 78"
+              fill="none"
+              stroke="rgba(42, 3, 8, 0.72)"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+          {/* Right snapped half springing apart */}
+          <g className="ln-wax-half-right" style={{ transformOrigin: "52px 42px" }}>
+            <g clipPath={`url(#${rightClipId})`}>{sealBody}</g>
+            <path
+              d="M41 6 L38 22 L45 41 L37 60 L43 78"
+              fill="none"
+              stroke="rgba(255, 206, 212, 0.35)"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
+          {/* Tiny wax crumbs popping out of the seam */}
+          <circle cx="38" cy="18" r="2.2" fill={COLORS.waxBright} className="ln-wax-fleck-a" style={{ opacity: 0 }} />
+          <circle cx="46" cy="52" r="1.9" fill={COLORS.wax} className="ln-wax-fleck-b" style={{ opacity: 0 }} />
+          <circle cx="39" cy="68" r="1.6" fill={COLORS.waxBright} className="ln-wax-fleck-c" style={{ opacity: 0 }} />
+        </>
       )}
     </svg>
   );
@@ -209,35 +274,40 @@ export function PeekingCat({ width = 62, style }: { width?: number; style?: CSSP
   );
 }
 
-/** Scalloped cream postage-stamp frame (Ref #3 bottom-left) with subtle red stars. */
+/** Scalloped cream postage-stamp frame (Ref #3 bottom-left), tappable for paper lightbox. */
 export function ScallopedStampFrame({
   children,
   caption,
   withCat = false,
+  onOpen,
+  openLabel,
   style,
 }: {
   children: ReactNode;
   caption?: string | undefined;
   withCat?: boolean;
+  onOpen?: (() => void) | undefined;
+  openLabel?: string | undefined;
   style?: CSSProperties | undefined;
 }) {
-  return (
-    <div
-      style={{
-        position: "relative",
-        background: "#fbf7ef",
-        padding: "11px 11px 13px",
-        borderRadius: 2,
-        boxShadow: "0 10px 26px rgba(20, 3, 6, 0.36)",
-        border: "2px dotted rgba(120, 20, 28, 0.28)",
-        ...style,
-      }}
-    >
+  const frameStyle: CSSProperties = {
+    position: "relative",
+    background: "#fbf7ef",
+    padding: "11px 11px 13px",
+    borderRadius: 2,
+    boxShadow: "0 10px 26px rgba(20, 3, 6, 0.36)",
+    border: "2px dotted rgba(120, 20, 28, 0.3)",
+    ...style,
+  };
+
+  const inner = (
+    <>
       <div style={{ overflow: "hidden", borderRadius: 1, background: "#ece3d6" }}>{children}</div>
       {caption && (
         <p
           style={{
             marginTop: 7,
+            marginBottom: 0,
             textAlign: "center",
             fontFamily: "var(--ln-hand)",
             fontWeight: 600,
@@ -250,56 +320,214 @@ export function ScallopedStampFrame({
         </p>
       )}
       {withCat && <PeekingCat width={64} style={{ position: "absolute", right: -10, bottom: -12, zIndex: 4 }} />}
-    </div>
+    </>
   );
+
+  if (onOpen) {
+    return (
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={openLabel || (caption ? `View stamp photo: ${caption}` : "View stamp photo closer")}
+        className="ln-stamp-btn ln-focus-dark"
+        style={{
+          ...frameStyle,
+          display: "block",
+          width: "100%",
+          textAlign: "left",
+          cursor: "pointer",
+          appearance: "none",
+          WebkitTapHighlightColor: "transparent",
+        }}
+      >
+        {inner}
+      </button>
+    );
+  }
+
+  return <div style={frameStyle}>{inner}</div>;
 }
 
-/** Spinning black vinyl disc peeking out from behind its square album sleeve (Ref #5). */
-export function VinylSleeve({ coverUrl, size = 84 }: { coverUrl: string; size?: number }) {
+/** Tactile mini record player: sleeve + slide-out spinning vinyl with heart label, warm sheen & pivoting tonearm. */
+export function VinylSleeve({
+  coverUrl,
+  size = 72,
+  playing = false,
+  onToggle,
+}: {
+  coverUrl: string;
+  size?: number;
+  playing?: boolean;
+  onToggle?: (() => void) | undefined;
+}) {
+  const uid = useId().replace(/:/g, "");
+  const sheenId = `ln-vinyl-sheen-${uid}`;
+  const armGradId = `ln-tonearm-${uid}`;
   const discSize = Math.round(size * 0.94);
+  const deckWidth = Math.round(size * 1.75);
+  const deckHeight = size + 8;
+  const sleeveTop = 4;
+  const discLeft = Math.round(size * 0.53);
+  const discTop = sleeveTop + Math.round((size - discSize) / 2);
+
   return (
-    <div style={{ position: "relative", width: Math.round(size * 1.48), height: size, flexShrink: 0 }}>
-      <svg
-        width={discSize}
-        height={discSize}
-        viewBox="0 0 80 80"
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={playing}
+      aria-label={playing ? "Slide vinyl record back in and lift tonearm" : "Slide vinyl record out and drop tonearm to spin"}
+      className="ln-vinyl-btn ln-focus-dark"
+      style={{
+        position: "relative",
+        width: deckWidth,
+        height: deckHeight,
+        flexShrink: 0,
+        padding: 0,
+        border: "none",
+        background: "none",
+        cursor: onToggle ? "pointer" : "default",
+        WebkitTapHighlightColor: "transparent",
+      }}
+    >
+      {/* Slide-out vinyl disc wrapper */}
+      <div
         aria-hidden="true"
-        className="ln-vinyl-spin"
-        style={{ position: "absolute", right: 0, top: Math.round((size - discSize) / 2), filter: "drop-shadow(0 5px 12px rgba(0,0,0,0.5))" }}
+        className="ln-vinyl-disc"
+        style={{
+          position: "absolute",
+          left: discLeft,
+          top: discTop,
+          width: discSize,
+          height: discSize,
+          transform: playing ? "translateX(14px)" : "translateX(0px)",
+          transition: "transform 0.54s cubic-bezier(0.34, 1.38, 0.64, 1)",
+          zIndex: 1,
+        }}
       >
-        <circle cx="40" cy="40" r="38" fill="#141012" stroke="#2d2326" strokeWidth="1.5" />
-        <circle cx="40" cy="40" r="31" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-        <circle cx="40" cy="40" r="24" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="0.9" />
-        <circle cx="40" cy="40" r="18" fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="0.8" />
-        <path d="M16 18 A32 32 0 0 1 44 8" fill="none" stroke="rgba(255,255,255,0.22)" strokeWidth="3.2" strokeLinecap="round" />
-        <circle cx="40" cy="40" r="12.5" fill={COLORS.crimson} />
-        <circle cx="40" cy="40" r="3.2" fill={COLORS.cream} />
-      </svg>
+        <svg
+          width={discSize}
+          height={discSize}
+          viewBox="0 0 80 80"
+          className="ln-vinyl-spin"
+          style={{
+            display: "block",
+            animationPlayState: playing ? "running" : "paused",
+            filter: playing
+              ? "drop-shadow(0 6px 14px rgba(0, 0, 0, 0.62))"
+              : "drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45))",
+          }}
+        >
+          <defs>
+            <linearGradient id={sheenId} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ffe4b5" stopOpacity={playing ? "0.46" : "0.2"} />
+              <stop offset="50%" stopColor="#f4a8b0" stopOpacity={playing ? "0.24" : "0.08"} />
+              <stop offset="100%" stopColor="#ffe4b5" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <circle cx="40" cy="40" r="38" fill="#130f11" stroke="#302428" strokeWidth="1.4" />
+          {/* Micro-grooves */}
+          <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,244,230,0.08)" strokeWidth="0.9" />
+          <circle cx="40" cy="40" r="28" fill="none" stroke="rgba(255,244,230,0.11)" strokeWidth="0.9" />
+          <circle cx="40" cy="40" r="23" fill="none" stroke="rgba(255,244,230,0.08)" strokeWidth="0.85" />
+          <circle cx="40" cy="40" r="18" fill="none" stroke="rgba(255,244,230,0.1)" strokeWidth="0.85" />
+          {/* Warm dual groove sheen arcs */}
+          <path d="M14 21 A31 31 0 0 1 46 9" fill="none" stroke={`url(#${sheenId})`} strokeWidth="5.5" strokeLinecap="round" />
+          <path d="M66 59 A31 31 0 0 1 34 71" fill="none" stroke={`url(#${sheenId})`} strokeWidth="4.2" strokeLinecap="round" />
+          {/* Crimson center label with tiny spinning heart */}
+          <circle cx="40" cy="40" r="13.2" fill={COLORS.crimson} stroke="rgba(246, 222, 180, 0.45)" strokeWidth="1" />
+          <path
+            d="M40 46.2 C38.5 44.8, 33.4 40.9, 33.4 37.3 C33.4 35, 35.2 33.6, 37.2 34.1 C38.5 34.4, 39.4 35.4, 40 36.5 C40.6 35.4, 41.5 34.4, 42.8 34.1 C44.8 33.6, 46.6 35, 46.6 37.3 C46.6 40.9, 41.5 44.8, 40 46.2 Z"
+            fill={COLORS.goldCream}
+          />
+          <circle cx="40" cy="40" r="2.2" fill="#2a070b" />
+        </svg>
+      </div>
+
+      {/* Album sleeve */}
       <div
         style={{
-          position: "relative",
+          position: "absolute",
+          left: 0,
+          top: sleeveTop,
           zIndex: 2,
           width: size,
           height: size,
           borderRadius: 2,
           overflow: "hidden",
           background: "#26060b",
-          border: "1px solid rgba(250, 244, 236, 0.3)",
-          boxShadow: "5px 5px 14px rgba(0, 0, 0, 0.45)",
+          border: "1px solid rgba(250, 244, 236, 0.32)",
+          boxShadow: "5px 5px 14px rgba(0, 0, 0, 0.46)",
         }}
       >
         <img src={coverUrl} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+        {/* Subtle vinyl sleeve spine crease */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            background: "linear-gradient(90deg, rgba(255,255,255,0.16) 0%, transparent 10%, transparent 92%, rgba(0,0,0,0.34) 100%)",
+            pointerEvents: "none",
+          }}
+        />
       </div>
-    </div>
+
+      {/* Sleek pivoting metallic tonearm */}
+      <svg
+        width="48"
+        height="68"
+        viewBox="0 0 48 68"
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          right: -2,
+          top: -2,
+          zIndex: 4,
+          pointerEvents: "none",
+          overflow: "visible",
+          filter: "drop-shadow(0 3px 4px rgba(10, 1, 3, 0.55))",
+        }}
+      >
+        <defs>
+          <linearGradient id={armGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#9f948b" />
+            <stop offset="45%" stopColor="#f6eee4" />
+            <stop offset="100%" stopColor="#8a7e76" />
+          </linearGradient>
+        </defs>
+        {/* Brushed metal tonearm mount & rest clip */}
+        <circle cx="38" cy="10" r="6.5" fill="#2c1719" stroke="#d9cbbd" strokeWidth="1.2" />
+        <circle cx="38" cy="10" r="3.4" fill={`url(#${armGradId})`} />
+        <rect x="37" y="42" width="4.5" height="3.2" rx="1.2" fill="#8b7d75" opacity="0.7" />
+        {/* Pivoting metallic arm swinging onto the grooves when playing */}
+        <g
+          className="ln-tonearm"
+          style={{
+            transformOrigin: "38px 10px",
+            transform: playing ? "rotate(12deg)" : "rotate(-10deg)",
+            transition: "transform 0.58s cubic-bezier(0.34, 1.32, 0.64, 1)",
+          }}
+        >
+          {/* Rear counterweight */}
+          <rect x="35.6" y="1" width="4.8" height="6" rx="1.4" fill="#c9bbb0" stroke="#473834" strokeWidth="0.6" />
+          {/* Curved metallic arm shaft */}
+          <path d="M38 10 L37.6 38 Q37.4 45 34 49" fill="none" stroke={`url(#${armGradId})`} strokeWidth="2.4" strokeLinecap="round" />
+          {/* Cartridge headshell & ruby stylus dot */}
+          <path d="M35.4 46.8 L30.6 54.6 L27.6 52.8 L32.2 45 Z" fill="#2b1216" stroke="#e9dccd" strokeWidth="0.8" />
+          <circle cx="29.4" cy="54.2" r="1.4" fill={playing ? COLORS.goldCream : "#c6b7ad"} />
+        </g>
+      </svg>
+    </button>
   );
 }
 
-/** Hand-drawn red heart circling the selected day on the calendar (Ref #3 & #5). */
+/** Hand-drawn red heart circling the selected day on the calendar (Ref #3 & #5) with tactile ink-stamp bounce. */
 export function HeartDateCircle({ color = COLORS.crimson }: { color?: string }) {
   return (
     <svg
       viewBox="0 0 48 44"
       aria-hidden="true"
+      className="ln-heart-stamp"
       style={{
         position: "absolute",
         inset: -5,
@@ -309,6 +537,7 @@ export function HeartDateCircle({ color = COLORS.crimson }: { color?: string }) 
         overflow: "visible",
       }}
     >
+      <circle cx="24" cy="22" r="14" fill="none" stroke={color} strokeWidth="1.4" className="ln-ink-ring" style={{ opacity: 0 }} />
       <path
         d="M24 39 C15 33, 5 24, 6.5 14.5 C7.5 8.5, 13.5 6, 18.5 9.2 C21.2 10.9, 23 13.2, 24 15.2 C25.2 13, 27.2 10.6, 30 9 C35.2 6.2, 41 9, 41.5 15 C42.2 24.5, 32.5 33.5, 24 39 Z"
         fill="rgba(163, 13, 23, 0.1)"
