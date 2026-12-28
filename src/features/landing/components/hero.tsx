@@ -18,7 +18,7 @@ function DoodleArc() {
     <div aria-hidden="true" data-doodles="" className="pointer-events-none absolute inset-0">
       {/* kept on phones: the top band */}
       <Heart className="absolute top-[3%] left-[8%] size-6 text-ink sm:top-[14%] sm:left-[9%] sm:size-7" />
-      <Leaf fill="var(--color-sage)" className="absolute top-[1%] left-[34%] w-9 text-ink sm:top-[3%] sm:left-[38%] sm:w-10" />
+      <Leaf fill="var(--color-sage)" className="absolute top-[2%] left-[22%] w-9 text-ink sm:top-[6%] sm:left-[26%] sm:w-10" />
       <Loop className="absolute top-[3%] right-[22%] w-16 -scale-x-100 text-ink sm:top-[5%] sm:right-[20%] sm:w-20" />
       <Cloud fill="var(--color-sky)" className="absolute top-[4%] right-[4%] w-12 -scale-x-100 text-ink sm:top-[42%] sm:right-[3%] sm:w-16" />
 

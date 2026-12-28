@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { PublicInvite } from "../../types";
 import { GRAIN } from "../shared/paper";
 import { ScallopedStampFrame, VinylSleeve } from "./ornaments";
@@ -393,29 +394,31 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
         ) : null}
       </article>
 
-      {/* Tactile paper stamp lightbox */}
-      {activeStamp && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeStamp.caption ? `Stamp photo: ${activeStamp.caption}` : "Enlarged stamp photo"}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeStamp();
-          }}
-          className="ln-backdrop-in"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 80,
-            backgroundColor: "rgba(24, 4, 7, 0.8)",
-            backdropFilter: "blur(5px)",
-            WebkitBackdropFilter: "blur(5px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "24px 18px",
-          }}
-        >
+      {/* Tactile paper stamp lightbox (portaled to document.body so fixed positioning always centers in viewport) */}
+      {activeStamp &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeStamp.caption ? `Stamp photo: ${activeStamp.caption}` : "Enlarged stamp photo"}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeStamp();
+            }}
+            className="ln-backdrop-in"
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 80,
+              backgroundColor: "rgba(24, 4, 7, 0.8)",
+              backdropFilter: "blur(5px)",
+              WebkitBackdropFilter: "blur(5px)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "24px 18px",
+            }}
+          >
           <div
             className="ln-stamp-pop"
             style={{
@@ -500,8 +503,9 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
               </p>
             )}
           </div>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
     </>
   );
 }
