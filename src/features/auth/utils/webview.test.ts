@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isInAppWebView } from "./webview";
+import { buildAndroidBrowserIntentUrl, buildWebViewRescueUrl, isAndroidUserAgent, isInAppWebView } from "./webview";
 
 describe("isInAppWebView", () => {
   test.each([
@@ -21,5 +21,59 @@ describe("isInAppWebView", () => {
     ["Empty UA", ""],
   ])("does not flag %s", (_label, ua) => {
     expect(isInAppWebView(ua)).toBe(false);
+  });
+});
+
+describe("isAndroidUserAgent", () => {
+  test("distinguishes Android from iOS and desktop user agents", () => {
+    expect(isAndroidUserAgent("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 TikTok/34.5.0")).toBe(true);
+    expect(isAndroidUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) Instagram 330.0.0")).toBe(false);
+    expect(isAndroidUserAgent("")).toBe(false);
+  });
+});
+
+describe("buildWebViewRescueUrl", () => {
+  const token = "eyJ2IjoxLCJ0IjoibG92ZS1ub3RlcyIsIm4iOiJNYWx5In0";
+
+  test("preserves an existing ?draft=... parameter along with next and other params", () => {
+    const url = `https://sayyesly.com/login?next=%2Fdashboard%2Finvites%2Fnew&draft=${token}&utm_source=tiktok`;
+    expect(buildWebViewRescueUrl(url)).toBe(url);
+  });
+
+  test("preserves a draft embedded inside ?next=... and ensures top-level ?draft=...", () => {
+    const url = `https://sayyesly.com/login?next=%2Fdashboard%2Finvites%2Fnew%3Fdraft%3D${token}`;
+    const rescued = new URL(buildWebViewRescueUrl(url));
+    expect(rescued.pathname).toBe("/login");
+    expect(rescued.searchParams.get("draft")).toBe(token);
+    expect(rescued.searchParams.get("next")).toBe(`/dashboard/invites/new?draft=${token}`);
+  });
+
+  test("attaches fallbackDraft when the current URL does not carry one yet", () => {
+    const url = "https://sayyesly.com/login?next=%2Fdashboard%2Finvites%2Fnew";
+    const rescued = new URL(buildWebViewRescueUrl(url, token));
+    expect(rescued.searchParams.get("next")).toBe("/dashboard/invites/new");
+    expect(rescued.searchParams.get("draft")).toBe(token);
+  });
+
+  test("ignores invalid fallbackDraft tokens and handles malformed URLs safely", () => {
+    const url = "https://sayyesly.com/login?next=%2Fdashboard";
+    expect(buildWebViewRescueUrl(url, "invalid token!")).toBe(url);
+    expect(buildWebViewRescueUrl("not a url", token)).toBe("not a url");
+  });
+});
+
+describe("buildAndroidBrowserIntentUrl", () => {
+  const token = "eyJ2IjoxLCJ0IjoibG92ZS1ub3RlcyJ9";
+
+  test("wraps https rescue URLs in an Android browsable intent while preserving ?draft=...", () => {
+    const rescue = `https://sayyesly.com/login?next=%2Fdashboard%2Finvites%2Fnew&draft=${token}`;
+    expect(buildAndroidBrowserIntentUrl(rescue)).toBe(
+      `intent://sayyesly.com/login?next=%2Fdashboard%2Finvites%2Fnew&draft=${token}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`,
+    );
+  });
+
+  test("refuses non-http(s) URLs", () => {
+    expect(buildAndroidBrowserIntentUrl("javascript:alert(1)")).toBeNull();
+    expect(buildAndroidBrowserIntentUrl("not-a-url")).toBeNull();
   });
 });

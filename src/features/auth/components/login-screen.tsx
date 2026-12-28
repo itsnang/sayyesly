@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { trackClick } from "@/lib/analytics/track";
+import { appendDraftToPath, extractDraftFromPath, GUEST_DRAFT_QUERY_PARAM } from "@/lib/guest-draft-url";
 import { WebViewBanner } from "./webview-banner";
 
 const ERRORS: Record<string, string> = {
@@ -10,8 +11,21 @@ const ERRORS: Record<string, string> = {
 };
 
 /** "Log in with Telegram": the only way in. */
-export function LoginScreen({ next, error, available }: { next: string; error: string | null; available: boolean }) {
-  const href = `/api/auth/telegram?next=${encodeURIComponent(next)}`;
+export function LoginScreen({
+  next,
+  draft = null,
+  error,
+  available,
+}: {
+  next: string;
+  draft?: string | null | undefined;
+  error: string | null;
+  available: boolean;
+}) {
+  const resolvedDraft = draft ?? extractDraftFromPath(next);
+  const resolvedNext = appendDraftToPath(next, resolvedDraft);
+  const href = `/api/auth/telegram?next=${encodeURIComponent(resolvedNext)}`;
+  const demoHref = resolvedDraft ? `/demo?${GUEST_DRAFT_QUERY_PARAM}=${encodeURIComponent(resolvedDraft)}` : "/demo";
   return (
     <div className="studio grid min-h-svh w-full lg:grid-cols-2">
       <main className="flex flex-col justify-center px-6 py-10 sm:px-12">
@@ -23,10 +37,12 @@ export function LoginScreen({ next, error, available }: { next: string; error: s
 
           <h1 className="mt-12 font-display text-[38px] leading-tight text-ink">Log in to send your invite</h1>
           <p className="mt-2.5 text-[16px] leading-snug text-muted">
-            Log in to write an invite and hear the answer on Telegram.
+            {resolvedDraft
+              ? "Your draft is ready — log in to get your share link."
+              : "Log in to write an invite and hear the answer on Telegram."}
           </p>
 
-          <WebViewBanner />
+          <WebViewBanner draft={resolvedDraft} />
 
           {(error || !available) && (
             <p
@@ -52,7 +68,7 @@ export function LoginScreen({ next, error, available }: { next: string; error: s
 
           <p className="mt-4 text-center text-[14px] text-muted">
             Just looking around?{" "}
-            <Link href="/demo" className="font-medium text-ink underline underline-offset-2 hover:text-rose-deep">
+            <Link href={demoHref} className="font-medium text-ink underline underline-offset-2 hover:text-rose-deep">
               Try the demo first
             </Link>
           </p>

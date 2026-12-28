@@ -2,14 +2,16 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { track } from "@/lib/analytics/track";
+import { GUEST_DRAFT_QUERY_PARAM } from "@/lib/guest-draft-url";
 import { errorMessage } from "@/lib/query/action";
 import { useSaveInvite } from "../../../hooks/use-invite-mutations";
 import { inviteFormSchema, type InviteFormValues } from "../../../schemas";
 import type { ThemeChoice } from "../../../server/theme-choices";
 import { useStudio } from "../../../stores/studio-store";
+import { applyGuestDraftToForm, clearGuestDraft, decodeGuestDraft, loadGuestDraft } from "../../../utils/guest-draft";
 import { ALL_CONTENT, hasError, MAIN_FIELDS, sectionsWithErrors } from "./sections";
 import { isThemeLocked } from "./theme-field";
 
@@ -39,13 +41,36 @@ export function useInviteForm({ inviteId, defaults, answered, themes }: Options)
   const form = useForm<InviteFormValues>({ resolver: zodResolver(inviteFormSchema), defaultValues: defaults, mode: "onTouched" });
   const { setValue, reset } = form;
   const values = useWatch({ control: form.control }) as InviteFormValues;
+  const initializedRef = useRef(false);
 
-  // New invites start in the Creator's own time zone.
+  // New invites start in the Creator's own time zone and hydrate any incoming
+  // Guest Draft (`?draft=...` already applied on SSR, falling back to localStorage),
+  // clearing temporary localStorage once hydrated.
   useEffect(() => {
-    if (!isNew) return;
+    if (!isNew || initializedRef.current) return;
+    initializedRef.current = true;
+
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const urlDraftToken = new URLSearchParams(window.location.search).get(GUEST_DRAFT_QUERY_PARAM);
+    const urlDraft = decodeGuestDraft(urlDraftToken);
+
+    if (urlDraft) {
+      clearGuestDraft();
+      if (zone && zone !== defaults.timezone) setValue("timezone", zone);
+      return;
+    }
+
+    const storedDraft = loadGuestDraft();
+    if (storedDraft) {
+      clearGuestDraft();
+      const availableThemeIds = themes.map((t) => t.id);
+      const hydrated = applyGuestDraftToForm(defaults, storedDraft, availableThemeIds);
+      reset(zone ? { ...hydrated, timezone: zone } : hydrated);
+      return;
+    }
+
     if (zone && zone !== defaults.timezone) setValue("timezone", zone);
-  }, [isNew, defaults.timezone, setValue]);
+  }, [isNew, defaults, themes, reset, setValue]);
 
   // The selected Theme decides which optional fields are worth asking for.
   const selectedTheme = themes.find((t) => t.id === values.themeId);

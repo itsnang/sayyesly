@@ -1,27 +1,102 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Note } from "@/components/shared/ui";
-import { isInAppWebView } from "../utils/webview";
+import { GUEST_DRAFT_QUERY_PARAM, readStoredDraftToken } from "@/lib/guest-draft-url";
+import { buildAndroidBrowserIntentUrl, buildWebViewRescueUrl, isAndroidUserAgent, isInAppWebView } from "../utils/webview";
 
 const subscribe = () => () => {};
-const getSnapshot = () => (typeof navigator !== "undefined" ? isInAppWebView(navigator.userAgent) : false);
-const getServerSnapshot = () => false;
+const getInAppSnapshot = () => (typeof navigator !== "undefined" ? isInAppWebView(navigator.userAgent) : false);
+const getAndroidSnapshot = () => (typeof navigator !== "undefined" ? isAndroidUserAgent(navigator.userAgent) : false);
+const getHrefSnapshot = () => (typeof window !== "undefined" ? window.location.href : "");
+const getBoolServerSnapshot = () => false;
+const getHrefServerSnapshot = () => "";
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Restricted social WebViews sometimes disallow navigator.clipboard.
+  }
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Shown on /login when opened inside TikTok, Instagram, Facebook, Messenger, or
  * Line's in-app browser, where Telegram OIDC cookies often expire mid-redirect.
+ * Copies/opens the full current URL including `?draft=...` so escaping never loses work.
  */
-export function WebViewBanner() {
-  const inApp = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+export function WebViewBanner({ draft = null }: { draft?: string | null | undefined }) {
+  const inApp = useSyncExternalStore(subscribe, getInAppSnapshot, getBoolServerSnapshot);
+  const isAndroid = useSyncExternalStore(subscribe, getAndroidSnapshot, getBoolServerSnapshot);
+  const currentHref = useSyncExternalStore(subscribe, getHrefSnapshot, getHrefServerSnapshot);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    };
+  }, []);
+
   if (!inApp) return null;
+
+  const fallbackDraft = draft ?? readStoredDraftToken();
+  const rescueUrl = currentHref ? buildWebViewRescueUrl(currentHref, fallbackDraft) : "";
+  const hasDraft = rescueUrl.includes(`${GUEST_DRAFT_QUERY_PARAM}=`);
+  const androidIntentUrl = isAndroid && rescueUrl ? buildAndroidBrowserIntentUrl(rescueUrl) : null;
+
+  async function handleCopy() {
+    if (!rescueUrl) return;
+    const ok = await copyText(rescueUrl);
+    setCopyState(ok ? "copied" : "failed");
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopyState("idle"), 2600);
+  }
 
   return (
     <Note tone="warn" className="mt-6">
       <p>
-        <b className="font-semibold">Opening inside an app?</b> Tap <b className="font-semibold">··· → Open in Safari/Chrome</b> so Telegram
-        login doesn&apos;t expire.
+        <b className="font-semibold">Opening inside an app?</b> Open this link in Safari or Chrome so Telegram login doesn&apos;t expire
+        {hasDraft ? " — your draft stays saved in the link." : "."}
       </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-[5px] border-[1.5px] border-amber-900/70 bg-amber-950 px-3 py-1.5 text-[13px] font-medium text-amber-50 transition hover:bg-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+        >
+          {copyState === "copied" ? "Link copied — paste in Safari/Chrome" : "Copy link for Safari/Chrome"}
+        </button>
+        {androidIntentUrl && (
+          <a
+            href={androidIntentUrl}
+            className="inline-flex min-h-9 items-center justify-center rounded-[5px] border border-amber-900/40 bg-white px-3 py-1.5 text-[13px] font-medium text-amber-950 transition hover:border-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
+          >
+            Open in browser ↗
+          </a>
+        )}
+      </div>
+      {copyState === "failed" && (
+        <p className="mt-2 text-[12.5px] text-amber-900">
+          Tap <b className="font-semibold">··· → Open in Safari/Chrome</b> in the corner menu.
+        </p>
+      )}
     </Note>
   );
 }
