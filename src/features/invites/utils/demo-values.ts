@@ -1,4 +1,3 @@
-import { Locale } from "@/lib/i18n/locale";
 import type { InviteFormValues } from "../schemas";
 import type { ThemeDefinition } from "../themes/types";
 import { withExample } from "./example";
@@ -25,17 +24,16 @@ const DEMO_OVERRIDES = {
 
 /**
  * Builds the live form values for `/demo` for `theme`, optionally applying a
- * visitor's `draft` (customized name, question, and/or Occasion Preset) in `locale`
+ * visitor's `draft` (customized name, question, and/or Occasion Preset)
  * while always targeting `theme.id`.
  */
 export function buildDemoFormValues(
   theme: Pick<ThemeDefinition, "id" | "content">,
   draft: GuestDraft | null,
-  locale: Locale = Locale.En,
 ): InviteFormValues {
   // A Theme with several Stops shows its own example Stops; a plain activity would stand in for them instead.
   const overrides = theme.content.stops ? { recipientName: DEMO_OVERRIDES.recipientName, ...DEMO_SONG } : DEMO_OVERRIDES;
   const baseForm = blankInviteForm(theme.id, overrides);
-  const draftForm = draft ? applyGuestDraftToForm(baseForm, { ...draft, themeId: theme.id }, undefined, locale) : baseForm;
+  const draftForm = draft ? applyGuestDraftToForm(baseForm, { ...draft, themeId: theme.id }) : baseForm;
   return withExample(draftForm, theme.content).values;
 }

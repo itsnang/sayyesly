@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { ThemePreview } from "@/features/invites/components/theme-preview";
 import { DEFAULT_THEME_ID, getTheme, hasTheme } from "@/features/invites/themes";
@@ -7,7 +6,6 @@ import { buildDemoFormValues } from "@/features/invites/utils/demo-values";
 import { decodeGuestDraft } from "@/features/invites/utils/guest-draft";
 import { TrackOnMount } from "@/lib/analytics/track-on-mount";
 import { GUEST_DRAFT_QUERY_PARAM } from "@/lib/guest-draft-url";
-import { LOCALE_COOKIE_NAME, parseLocale } from "@/lib/i18n";
 import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_TITLE } from "@/lib/site";
 
 const DEMO_TITLE = "Try a demo invite";
@@ -23,8 +21,7 @@ export const metadata: Metadata = {
 };
 
 export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
-  const [params, cookieStore] = await Promise.all([searchParams, cookies()]);
-  const locale = parseLocale(cookieStore.get(LOCALE_COOKIE_NAME)?.value);
+  const params = await searchParams;
   const requested = params.theme;
   const rawDraft = params[GUEST_DRAFT_QUERY_PARAM];
   const initialDraft = decodeGuestDraft(typeof rawDraft === "string" ? rawDraft : null);
@@ -38,7 +35,7 @@ export default async function DemoPage({ searchParams }: PageProps<"/demo">) {
   const theme = getTheme(resolvedId) ?? getTheme(DEFAULT_THEME_ID);
   if (!theme) notFound();
 
-  const values = buildDemoFormValues(theme, initialDraft, locale);
+  const values = buildDemoFormValues(theme, initialDraft);
 
   return (
     <>

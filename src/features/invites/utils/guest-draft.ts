@@ -7,10 +7,9 @@ import {
   readStoredDraftToken,
   writeStoredDraftToken,
 } from "@/lib/guest-draft-url";
-import { Locale } from "@/lib/i18n/locale";
 import { currentThemeId } from "@/lib/theme-ids";
 import type { InviteFormValues } from "../schemas";
-import { OCCASION_PRESETS, OccasionPresetId, occasionPresetPatch } from "./occasion-presets";
+import { getOccasionPreset, OccasionPresetId, occasionPresetPatch } from "./occasion-presets";
 
 export const GUEST_DRAFT_VERSION = 1;
 export const GUEST_DRAFT_MAX_BYTES = 768;
@@ -177,14 +176,13 @@ export function applyGuestDraftToForm(
   base: InviteFormValues,
   draft: GuestDraft,
   availableThemeIds?: readonly string[],
-  locale: Locale = Locale.En,
 ): InviteFormValues {
   let next: InviteFormValues = { ...base };
 
   if (draft.presetId) {
-    const preset = OCCASION_PRESETS.find((p) => p.id === draft.presetId);
+    const preset = getOccasionPreset(draft.presetId);
     if (preset) {
-      const patch = occasionPresetPatch(preset, availableThemeIds ?? [draft.themeId], locale);
+      const patch = occasionPresetPatch(preset, availableThemeIds ?? [draft.themeId]);
       next = {
         ...next,
         question: patch.question,

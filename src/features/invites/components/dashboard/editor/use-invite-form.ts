@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { track } from "@/lib/analytics/track";
 import { GUEST_DRAFT_QUERY_PARAM } from "@/lib/guest-draft-url";
-import { useLocale } from "@/lib/i18n";
 import { errorMessage } from "@/lib/query/action";
 import { useSaveInvite } from "../../../hooks/use-invite-mutations";
 import { inviteFormSchema, type InviteFormValues } from "../../../schemas";
@@ -31,7 +30,6 @@ type Options = {
  */
 export function useInviteForm({ inviteId, defaults, answered, themes }: Options) {
   const router = useRouter();
-  const { locale } = useLocale();
   const isNew = inviteId === null;
   const save = useSaveInvite(inviteId);
   const openCheckout = useStudio((s) => s.openCheckout);
@@ -66,13 +64,13 @@ export function useInviteForm({ inviteId, defaults, answered, themes }: Options)
     if (storedDraft) {
       clearGuestDraft();
       const availableThemeIds = themes.map((t) => t.id);
-      const hydrated = applyGuestDraftToForm(defaults, storedDraft, availableThemeIds, locale);
+      const hydrated = applyGuestDraftToForm(defaults, storedDraft, availableThemeIds);
       reset(zone ? { ...hydrated, timezone: zone } : hydrated);
       return;
     }
 
     if (zone && zone !== defaults.timezone) setValue("timezone", zone);
-  }, [isNew, defaults, themes, locale, reset, setValue]);
+  }, [isNew, defaults, themes, reset, setValue]);
 
   // The selected Theme decides which optional fields are worth asking for.
   const selectedTheme = themes.find((t) => t.id === values.themeId);
