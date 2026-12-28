@@ -3,11 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
-import { Button, buttonClass, cx, Note } from "@/components/shared/ui";
+import { Button, buttonClass, Note } from "@/components/shared/ui";
 import { track } from "@/lib/analytics/track";
 import type { BundleId } from "@/lib/bundles";
 import { formatUsd } from "@/lib/format";
-import { LocaleToggle, useLocale, type Dictionary } from "@/lib/i18n";
 import { PurchaseTargetKind, useThemePurchase, type PurchaseTarget } from "../hooks/use-theme-purchase";
 import { PurchasePhase } from "../utils/purchase-phase";
 
@@ -31,12 +30,12 @@ type BuyThemeDialogProps = (
   onPaid?: () => void;
 };
 
-function approxKhrLabel(cents: number, pricing: Dictionary["pricing"], isKhmer: boolean): string {
-  if (cents === 99) return pricing.approxKhrSingle;
-  if (cents === 149) return pricing.approxKhrTrio;
-  if (cents === 249) return pricing.approxKhrAll;
+function approxKhrLabel(cents: number): string {
+  if (cents === 99) return "~4,000 KHR";
+  if (cents === 149) return "~6,000 KHR";
+  if (cents === 249) return "~10,000 KHR";
   const rounded = Math.round(((cents / 100) * 4000) / 100) * 100;
-  return isKhmer ? `~${rounded.toLocaleString("en-US")} រៀល` : `~${rounded.toLocaleString("en-US")} KHR`;
+  return `~${rounded.toLocaleString("en-US")} KHR`;
 }
 
 function ShieldCheckIcon({ className }: { className?: string }) {
@@ -54,7 +53,6 @@ function ShieldCheckIcon({ className }: { className?: string }) {
  * Guarantee. The browser only ever asks our server for the status.
  */
 export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialogProps) {
-  const { isKhmer, t } = useLocale();
   const target: PurchaseTarget = bundle
     ? { kind: PurchaseTargetKind.Bundle, id: bundle.id }
     : { kind: PurchaseTargetKind.Theme, id: theme.id };
@@ -63,7 +61,7 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
 
   const { phase: shown, ticket, countdown, error, retry } = useThemePurchase(target, onPaid);
   const displayAmountCents = ticket?.amountCents ?? itemPriceCents;
-  const approxKhr = approxKhrLabel(displayAmountCents, t.pricing, isKhmer);
+  const approxKhr = approxKhrLabel(displayAmountCents);
 
   // Once per opening of the checkout.
   useEffect(() => track("checkout_opened", { theme: target.id }), [target.id]);
@@ -74,8 +72,6 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  const khmerText = isKhmer ? "font-[family-name:var(--font-khmer)]" : "";
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center sm:p-4"
@@ -85,19 +81,13 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
         role="dialog"
         aria-modal="true"
         aria-labelledby="checkout-title"
-        className={cx(
-          "max-h-[94dvh] w-full overflow-y-auto rounded-t-[16px] bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_24px_60px_-20px_rgba(35,27,23,0.38)] sm:max-w-[404px] sm:rounded-[10px] sm:border-[1.5px] sm:border-ink sm:pb-0",
-          khmerText,
-        )}
+        className="max-h-[94dvh] w-full overflow-y-auto rounded-t-[16px] bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_24px_60px_-20px_rgba(35,27,23,0.38)] sm:max-w-[404px] sm:rounded-[10px] sm:border-[1.5px] sm:border-ink sm:pb-0"
       >
         <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-ink/15 sm:hidden" />
 
         {/* Header */}
         <div className="border-b border-ink/10 px-5 pt-3.5 pb-3.5 sm:pt-4">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-[12px] text-muted">{t.checkout.payOnceLabel}</p>
-            <LocaleToggle size="compact" />
-          </div>
+          <p className="text-[12px] text-muted">Pay once to unlock</p>
           <div className="mt-1.5 flex items-baseline justify-between gap-3">
             <div className="min-w-0">
               <h2 id="checkout-title" className="truncate text-[17px] font-semibold text-ink">
@@ -117,9 +107,9 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
           <div className="mt-3 flex items-start gap-2 rounded-[6px] border border-emerald-800/25 bg-emerald-50/75 px-3 py-2 text-left text-emerald-950">
             <ShieldCheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-800" />
             <div className="min-w-0 leading-snug">
-              <p className="text-[12px] font-semibold">{t.checkout.trustMerchant}</p>
+              <p className="text-[12px] font-semibold">sayyesly · Verified Bakong KHQR</p>
               <p className="mt-0.5 text-[11.5px] text-emerald-900/85">
-                {formatUsd(displayAmountCents)} ({approxKhr}) · {t.checkout.trustMeta}
+                {formatUsd(displayAmountCents)} ({approxKhr}) · One-time · No subscription
               </p>
             </div>
           </div>
@@ -129,7 +119,7 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
           {shown === PurchasePhase.Starting && (
             <div className="grid place-items-center py-10" aria-live="polite">
               <span className="size-6 animate-spin rounded-full border-2 border-ink/15 border-t-ink" aria-hidden />
-              <p className="mt-3.5 text-[13.5px] text-muted">{t.checkout.creatingQr}</p>
+              <p className="mt-3.5 text-[13.5px] text-muted">Making your KHQR code…</p>
             </div>
           )}
 
@@ -144,7 +134,7 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
                     rel="noopener noreferrer"
                     className={buttonClass("primary", "md", "w-full sm:hidden")}
                   >
-                    {t.checkout.mobilePayCta}
+                    Pay with ABA / ACLEDA / Wing ↗
                   </a>
                   <a
                     href={ticket.checkoutUrl}
@@ -152,13 +142,13 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
                     rel="noopener noreferrer"
                     className={buttonClass("secondary", "md", "hidden w-full sm:inline-flex")}
                   >
-                    {t.checkout.mobilePayCta}
+                    Pay with ABA / ACLEDA / Wing ↗
                   </a>
                 </div>
               )}
 
               <div className="order-2">
-                <p className="text-[12.5px] leading-snug text-muted">{t.checkout.scanInstruction}</p>
+                <p className="text-[12.5px] leading-snug text-muted">Scan with any KHQR banking app (ABA, ACLEDA, Wing…)</p>
                 {/* CutLuy's own branded card (merchant + amount read from the payload); never shown once the payment is over.
                     It's an SVG from an external host, so it's unoptimized rather than added to remotePatterns (Next's own
                     guidance: don't run untrusted external SVGs through the image optimiser). */}
@@ -174,7 +164,7 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
                 </div>
                 <p className="mt-3 flex items-center justify-center gap-2 text-[12px] text-muted" aria-live="polite">
                   <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-rose" />
-                  {t.checkout.waitingPayment} · <span className="font-mono">{countdown}</span>
+                  Waiting for payment · <span className="font-mono">{countdown}</span>
                 </p>
               </div>
             </div>
@@ -187,12 +177,10 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
                   <path d="M3.5 8.5l3 3 6-7" />
                 </svg>
               </span>
-              <p className="mt-3 text-[15px] font-semibold text-ink">{t.checkout.paidTitle}</p>
-              <p className="mt-1 text-[13.5px] text-muted">
-                {itemName} {t.checkout.paidDescSuffix}
-              </p>
+              <p className="mt-3 text-[15px] font-semibold text-ink">Unlocked!</p>
+              <p className="mt-1 text-[13.5px] text-muted">{itemName} is yours. Use it on any invite.</p>
               <Button className="mt-5 w-full" onClick={onClose}>
-                {t.checkout.done}
+                Done
               </Button>
             </div>
           )}
@@ -203,15 +191,15 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
                 {shown === PurchasePhase.Error
                   ? error
                   : shown === PurchasePhase.Failed
-                    ? t.checkout.failedMessage
-                    : t.checkout.expiredMessage}
+                    ? "That payment didn't go through. No money was taken."
+                    : "This QR code expired. No money was taken."}
               </Note>
               <div className="mt-4 flex gap-2">
                 <Button variant="secondary" className="flex-1" onClick={onClose}>
-                  {t.checkout.close}
+                  Close
                 </Button>
                 <Button className="flex-1" onClick={retry}>
-                  {t.checkout.tryAgain}
+                  Try again
                 </Button>
               </div>
             </div>
@@ -223,18 +211,18 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
               <div className="flex items-center justify-between gap-2">
                 <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink">
                   <ShieldCheckIcon className="size-3.5 shrink-0 text-rose-deep" />
-                  {t.guarantee.badge}
+                  No-Risk Date Guarantee
                 </p>
                 <Link href="/refunds" target="_blank" className="text-[11px] text-muted underline underline-offset-2 hover:text-ink">
-                  {isKhmer ? "លម្អិត ↗" : "Policy ↗"}
+                  Policy ↗
                 </Link>
               </div>
               <ul className="mt-1.5 space-y-1 text-[11.5px] leading-snug text-muted">
-                <li>· {t.guarantee.unopenedRule}</li>
-                <li>· {t.guarantee.brokenMagicRule}</li>
+                <li>· 24h unopened: free Theme swap or 100% KHQR refund.</li>
+                <li>· 7-day broken-magic refund if unlock, song, or Telegram ping glitches.</li>
               </ul>
               <p className="mt-2 border-t border-ink/10 pt-1.5 text-[11.5px] text-muted">
-                {t.guarantee.supportLine.replace(SUPPORT_HANDLE, "").trim()}{" "}
+                Direct Telegram support:{" "}
                 <a
                   href={SUPPORT_TELEGRAM_URL}
                   target="_blank"
@@ -249,7 +237,7 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
 
           {shown === PurchasePhase.Waiting && (
             <Button variant="ghost" size="sm" className="mt-2.5" onClick={onClose}>
-              {t.checkout.cancel}
+              Cancel
             </Button>
           )}
         </div>

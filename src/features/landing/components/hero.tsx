@@ -1,14 +1,11 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
 import { Cloud, Envelope, Flower, Heart, Leaf, Loop, Petal, Sparkle, Spiral, Squiggle, Star } from "@/components/shared/doodles";
 import { InkButton, Tape } from "@/components/shared/studio";
-import { buttonClass, cx } from "@/components/shared/ui";
+import { buttonClass } from "@/components/shared/ui";
 import { CtaLocation } from "@/lib/analytics/events";
 import { trackClick } from "@/lib/analytics/track";
 import { formatUsd, isOnSale, percentOff, priceLabel, type ThemePrice } from "@/lib/format";
-import { useLocale } from "@/lib/i18n";
 import type { LandingThemePrices } from "../server/theme-prices";
 import { HeroMotion } from "./hero-motion";
 
@@ -45,19 +42,12 @@ function DoodleArc() {
 
 /** Rubber-stamped ink price tag pressed onto the corner of a postcard print. */
 function RubberPriceStamp({ price, tilt }: { price: ThemePrice | "free"; tilt: string }) {
-  const { isKhmer, t } = useLocale();
-  const stampType = isKhmer ? "font-[family-name:var(--font-khmer)] tracking-normal normal-case" : "font-mono tracking-[0.14em] uppercase";
-
   if (price === "free") {
     return (
       <span
-        className={cx(
-          "pointer-events-none absolute top-2 right-2 inline-flex flex-col items-center rounded-[2px] border-[1.5px] border-ink/80 bg-card/92 px-2 py-1 text-[10.5px] leading-none font-bold text-ink shadow-[0_2px_6px_-2px_rgba(45,22,15,0.28)] ring-1 ring-ink/15 ring-inset",
-          stampType,
-          tilt,
-        )}
+        className={`pointer-events-none absolute top-2 right-2 inline-flex flex-col items-center rounded-[2px] border-[1.5px] border-ink/80 bg-card/92 px-2 py-1 font-mono text-[10.5px] leading-none font-bold tracking-[0.14em] text-ink uppercase shadow-[0_2px_6px_-2px_rgba(45,22,15,0.28)] ring-1 ring-ink/15 ring-inset ${tilt}`}
       >
-        {t.hero.freeStamp}
+        FREE
       </span>
     );
   }
@@ -67,14 +57,11 @@ function RubberPriceStamp({ price, tilt }: { price: ThemePrice | "free"; tilt: s
       <span
         className={`pointer-events-none absolute top-2 right-2 inline-flex flex-col items-end rounded-[2px] border-[1.5px] border-rose-deep/85 bg-card/94 px-2 py-1 font-mono leading-none text-rose-deep shadow-[0_2px_6px_-2px_rgba(94,21,29,0.28)] ring-1 ring-rose-deep/20 ring-inset ${tilt}`}
       >
-        <span className={cx("text-[8.5px] font-bold", stampType)}>
-          {percentOff(price)}
-          {t.hero.percentOff}
-        </span>
+        <span className="text-[8.5px] font-bold tracking-[0.14em] uppercase">{percentOff(price)}% off</span>
         <span className="mt-0.5 inline-flex items-baseline gap-1 text-[11px] font-bold">
-          <span className="sr-only">{t.hero.wasSr}</span>
+          <span className="sr-only">was</span>
           <s className="text-[9.5px] font-normal text-muted">{formatUsd(price.regularPriceCents)}</s>
-          <span className="sr-only">{t.hero.nowSr}</span>
+          <span className="sr-only">, now</span>
           <span>{priceLabel(price.priceCents)}</span>
         </span>
       </span>
@@ -136,8 +123,6 @@ type PreviewPostcard = {
 };
 
 export function Hero({ prices }: { prices: LandingThemePrices }) {
-  const { isKhmer, t } = useLocale();
-  const khmerText = isKhmer ? "font-[family-name:var(--font-khmer)] tracking-normal" : "";
   const loveNotesPrice = prices["love-notes"];
   const valentineKittenPrice = prices["valentine-kitten"];
   const envelopePrice = prices.envelope;
@@ -149,9 +134,9 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
           {
             id: "love-notes",
             name: "Love Notes",
-            edition: t.hero.editions.valentine,
+            edition: "valentine",
             src: "/themes/love-notes.png",
-            alt: t.themesBoard.cards.loveNotes.alt,
+            alt: "the Love Notes Theme: a burgundy wax-sealed Valentine love letter",
             price: loveNotesPrice,
           },
         ]
@@ -161,9 +146,9 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
           {
             id: "valentine-kitten",
             name: "Valentine Kitten",
-            edition: t.hero.editions.valentine,
+            edition: "valentine",
             src: "/themes/valentine-kitten.png",
-            alt: t.themesBoard.cards.valentineKitten.alt,
+            alt: "the Valentine Kitten Theme: a blush cupid kitten Valentine invite",
             price: valentineKittenPrice,
           },
         ]
@@ -173,9 +158,9 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
           {
             id: "envelope",
             name: "Envelope",
-            edition: t.hero.editions.letter,
+            edition: "letter",
             src: "/landing/envelope-card.png",
-            alt: t.themesBoard.cards.envelope.alt,
+            alt: "the Envelope Theme: a sealed envelope that opens into a letter",
             price: envelopePrice,
           },
         ]
@@ -185,9 +170,9 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
           {
             id: "binder",
             name: "Binder",
-            edition: t.hero.editions.chapters,
+            edition: "chapters",
             src: "/landing/binder-card.png",
-            alt: t.themesBoard.cards.binder.alt,
+            alt: "the Binder Theme: a tabbed notebook for a multi-stop day",
             price: binderPrice,
           },
         ]
@@ -195,9 +180,9 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
     {
       id: "kitten-soft",
       name: "Kitten Soft",
-      edition: t.hero.editions.classic,
+      edition: "classic",
       src: "/landing/step-ask.png",
-      alt: t.themesBoard.cards.kittenSoft.alt,
+      alt: "the Kitten Soft Theme",
       price: "free",
     },
   ];
@@ -210,7 +195,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
         : "/demo";
 
   return (
-    <section className={cx("relative mx-auto max-w-6xl px-5 sm:px-8", khmerText)}>
+    <section className="relative mx-auto max-w-6xl px-5 sm:px-8">
       <HeroMotion>
         <div className="relative pt-8 pb-4 sm:pt-12">
           <DoodleArc />
@@ -218,59 +203,41 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             <div className="mb-3.5 flex justify-center sm:mb-4">
               <Link
                 href="/valentine"
-                className={cx(
-                  "group inline-flex items-center gap-2 border-b border-dashed border-rose-deep/50 pb-1 text-[11px] text-rose-deep transition-colors hover:border-rose-deep hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose",
-                  isKhmer ? "font-[family-name:var(--font-khmer)] text-[12px] tracking-normal normal-case" : "font-mono tracking-[0.14em] uppercase",
-                )}
+                className="group inline-flex items-center gap-2 border-b border-dashed border-rose-deep/50 pb-1 font-mono text-[11px] tracking-[0.14em] text-rose-deep uppercase transition-colors hover:border-rose-deep hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose"
               >
                 <Heart className="size-3 shrink-0 fill-rose/20 text-rose-deep" strokeWidth={2.2} />
-                <span>{t.hero.valentineBadge}</span>
+                <span>Feb 14 · Valentine&apos;s edition</span>
                 <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-0.5">
                   →
                 </span>
               </Link>
             </div>
 
-            <h1
-              className={cx(
-                "text-balance text-ink",
-                isKhmer
-                  ? "font-[family-name:var(--font-khmer)] text-[clamp(26px,3.8vw,40px)] leading-[1.35] font-semibold tracking-normal"
-                  : "font-display text-[clamp(30px,4.1vw,46px)] leading-[1.14] tracking-[-0.01em]",
-              )}
-            >
+            <h1 className="font-display text-[clamp(30px,4.1vw,46px)] leading-[1.14] tracking-[-0.01em] text-balance text-ink">
               <span data-hero-line="" className="block">
-                {t.hero.headlineLine1}
+                Send an invite they&apos;ll say yes to.
               </span>
-              <span
-                data-hero-line=""
-                className={cx(
-                  "block text-muted",
-                  isKhmer
-                    ? "mt-2 text-[clamp(16px,2.2vw,22px)] leading-[1.55] font-normal"
-                    : "mt-1 max-sm:mt-2.5 max-sm:text-[20px] max-sm:leading-snug",
-                )}
-              >
-                {t.hero.headlineLine2}
+              <span data-hero-line="" className="mt-1 block text-muted max-sm:mt-2.5 max-sm:text-[20px] max-sm:leading-snug">
+                One link with your question and the plan. Their answer lands in your Telegram.
               </span>
             </h1>
 
             <div data-hero-cta="" className="mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-7">
               <span data-burst="">
                 <InkButton href="/dashboard/invites/new" {...trackClick("make_invite_clicked", { location: CtaLocation.Hero })}>
-                  {t.hero.primaryCta}
+                  Make an invite
                 </InkButton>
               </span>
               <Link href={heroDemoHref} className={buttonClass("secondary", "md", "px-5")}>
-                {t.hero.secondaryCta}
+                Try the demo
               </Link>
             </div>
 
             {/* What a visitor needs to know before clicking: it's free, you need Telegram, they don't need anything. */}
             <p data-hero-cta="" className="mt-3.5 text-[13px] leading-relaxed text-balance text-muted">
-              <span className="whitespace-nowrap">{t.hero.subnoteFree}</span>{" "}
-              <span className="whitespace-nowrap">{t.hero.subnoteTelegram}</span>{" "}
-              <span className="whitespace-nowrap">{t.hero.subnoteNoAccount}</span>
+              <span className="whitespace-nowrap">Free to start ·</span>{" "}
+              <span className="whitespace-nowrap">you log in with Telegram ·</span>{" "}
+              <span className="whitespace-nowrap">they don&apos;t need an account</span>
             </p>
           </div>
 
@@ -278,7 +245,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
           <div className="relative mx-auto mt-6 max-w-5xl sm:mt-8">
             <div
               role="list"
-              aria-label={t.hero.deckAria}
+              aria-label="Theme postcard previews"
               className="-mx-5 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto px-8 pt-6 pb-8 no-scrollbar sm:mx-0 sm:justify-center sm:gap-0 sm:overflow-visible sm:px-2 sm:pt-7 sm:pb-10"
             >
               {previewCards.map((card, idx) => {
@@ -314,12 +281,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
                           </span>
                           {card.name}
                         </span>
-                        <span
-                          className={cx(
-                            "shrink-0 text-[10.5px] text-muted transition-colors group-hover:text-rose-deep",
-                            isKhmer ? "font-[family-name:var(--font-khmer)] tracking-normal normal-case" : "tracking-[0.06em] uppercase",
-                          )}
-                        >
+                        <span className="shrink-0 text-[10.5px] tracking-[0.06em] text-muted uppercase transition-colors group-hover:text-rose-deep">
                           {card.edition} →
                         </span>
                       </span>
@@ -328,9 +290,9 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
                 );
               })}
             </div>
-            <p className={cx("-mt-1 text-center text-[11px] text-muted", isKhmer ? "font-[family-name:var(--font-khmer)] text-[12px]" : "font-mono")}>
-              <span className="sm:hidden">{t.hero.swipeHintMobile}</span>
-              {t.hero.tapHint}
+            <p className="-mt-1 text-center font-mono text-[11px] text-muted">
+              <span className="sm:hidden">swipe the stack · </span>
+              tap any postcard to open a live demo
             </p>
           </div>
         </div>

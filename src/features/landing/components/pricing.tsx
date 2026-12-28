@@ -5,9 +5,8 @@ import { Tape } from "@/components/shared/studio";
 import { cx } from "@/components/shared/ui";
 import { CtaLocation } from "@/lib/analytics/events";
 import { trackClick } from "@/lib/analytics/track";
-import { BundleId, listActiveBundles, type BundleDefinition } from "@/lib/bundles";
+import { BundleId, listActiveBundles } from "@/lib/bundles";
 import { formatUsd } from "@/lib/format";
-import { DICTIONARY, Locale, LocaleSwitch } from "@/lib/i18n";
 import type { LandingThemePrices } from "../server/theme-prices";
 import { PricingMotion } from "./pricing-motion";
 
@@ -36,14 +35,12 @@ function Receipt({
   title,
   number,
   tapeClass,
-  isKhmer,
   children,
   className,
 }: {
   title: string;
   number: string;
   tapeClass: string;
-  isKhmer: boolean;
   children: ReactNode;
   className?: string;
 }) {
@@ -52,20 +49,10 @@ function Receipt({
       <Tape data-pop="" className={`z-10 ${tapeClass}`} />
       <div
         data-receipt=""
-        className={cx(
-          "relative border-x border-t border-ink/10 bg-card px-6 pt-7 pb-8 text-[13.5px] text-ink shadow-[0_18px_30px_-18px_rgba(60,30,20,0.45)]",
-          isKhmer ? "font-[family-name:var(--font-khmer)]" : "font-mono",
-        )}
+        className="relative border-x border-t border-ink/10 bg-card px-6 pt-7 pb-8 font-mono text-[13.5px] text-ink shadow-[0_18px_30px_-18px_rgba(60,30,20,0.45)]"
       >
         <p className="text-center font-mono text-[10px] tracking-[0.2em] text-faint uppercase">sayyesly press</p>
-        <p
-          className={cx(
-            "mt-1 text-center font-semibold",
-            isKhmer ? "text-[14px] tracking-normal normal-case" : "tracking-[0.18em] uppercase",
-          )}
-        >
-          {title}
-        </p>
+        <p className="mt-1 text-center font-semibold tracking-[0.18em] uppercase">{title}</p>
         <p className="mt-1 text-center font-mono text-[11.5px] text-muted">no. {number}</p>
         <p aria-hidden="true" className="my-4 overflow-hidden font-mono text-ink/40 whitespace-nowrap">
           - - - - - - - - - - - - - - - - - - - - - - - -
@@ -84,17 +71,8 @@ const PAID_THEME_LABELS: Array<{ id: "love-notes" | "valentine-kitten" | "envelo
   { id: "binder", label: "binder" },
 ];
 
-function PricingContent({
-  locale,
-  prices,
-  activeBundles,
-}: {
-  locale: Locale;
-  prices: LandingThemePrices;
-  activeBundles: readonly BundleDefinition[];
-}) {
-  const isKhmer = locale === Locale.Km;
-  const t = DICTIONARY[locale];
+export function Pricing({ prices }: { prices: LandingThemePrices }) {
+  const activeBundles = listActiveBundles();
 
   const paidThemes = PAID_THEME_LABELS.flatMap(({ id, label }) => {
     const price = prices[id];
@@ -109,72 +87,54 @@ function PricingContent({
         : "/demo?theme=envelope";
 
   return (
-    <section
-      id="pricing"
-      aria-labelledby="pricing-title"
-      className={cx(
-        "relative mx-auto mt-28 max-w-6xl scroll-mt-24 px-5 sm:mt-36 sm:px-8",
-        isKhmer && "font-[family-name:var(--font-khmer)]",
-      )}
-    >
+    <section id="pricing" aria-labelledby="pricing-title" className="relative mx-auto mt-28 max-w-6xl scroll-mt-24 px-5 sm:mt-36 sm:px-8">
       <div className="text-center">
-        <h2
-          id="pricing-title"
-          className={cx(
-            "text-ink",
-            isKhmer
-              ? "font-[family-name:var(--font-khmer)] text-[clamp(26px,3.8vw,38px)] leading-[1.32] font-semibold"
-              : "font-display text-[clamp(30px,4vw,44px)] leading-tight",
-          )}
-        >
-          {t.pricing.heading}
+        <h2 id="pricing-title" className="font-display text-[clamp(30px,4vw,44px)] leading-tight text-ink">
+          What it costs
         </h2>
-        <p className="mx-auto mt-2 max-w-xl text-[15px] leading-relaxed text-muted">{t.pricing.subtitle}</p>
+        <p className="mx-auto mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
+          Start free with Kitten Soft. Unlock any Paid theme once for $0.99 (~4,000 KHR), or save with a Bundle — no subscription.
+        </p>
       </div>
 
       <PricingMotion>
         <div className="relative mt-14 flex flex-col items-center gap-14 md:flex-row md:items-start md:justify-center md:gap-12">
           {/* Free Receipt */}
           <Receipt
-            title={t.pricing.freeReceiptTitle}
+            title="Everything to start"
             number="0001"
-            isKhmer={isKhmer}
             tapeClass="-top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 -rotate-[3deg]"
             className="-rotate-[1.5deg]"
           >
             <ul className="space-y-2">
-              <Line item={t.pricing.freeLineInvites} price={t.pricing.unlimited} />
-              <Line item={t.pricing.freeLineRunawayNo} price={t.pricing.free} />
-              <Line item={t.pricing.freeLineCalendar} price={t.pricing.free} />
-              <Line item={t.pricing.freeLineTelegram} price={t.pricing.free} />
-              <Line item={t.pricing.freeLineGroupPings} price={t.pricing.free} />
-              <Line item={t.pricing.freeLineKittenSoft} price={<span className="font-mono">$0.00</span>} />
+              <Line item="unlimited 1-stop invites" price="unlimited" />
+              <Line item='runaway "No" button' price="free" />
+              <Line item="time slots & calendar" price="free" />
+              <Line item="instant Telegram answers" price="free" />
+              <Line item="group chat pings" price="free" />
+              <Line item="Kitten Soft theme" price={<span className="font-mono">$0.00</span>} />
             </ul>
             <p aria-hidden="true" className="my-4 overflow-hidden font-mono text-ink/40 whitespace-nowrap">
               - - - - - - - - - - - - - - - - - - - - - - - -
             </p>
             <ul>
-              <Line item={t.pricing.total} price={<span className="font-mono">$0.00</span>} strong />
+              <Line item="TOTAL" price={<span className="font-mono">$0.00</span>} strong />
             </ul>
-            <p className="mt-4 text-center text-[12px] text-muted">{t.pricing.noCardNote}</p>
+            <p className="mt-4 text-center text-[12px] text-muted">No card needed. They don&apos;t need an account.</p>
             <Link
               href="/dashboard/invites/new"
               {...trackClick("make_invite_clicked", { location: CtaLocation.Pricing })}
-              className={cx(
-                "mt-5 block rounded-[3px] border-[1.5px] border-ink py-2 text-center text-[12.5px] transition hover:bg-ink hover:text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose",
-                isKhmer ? "font-medium tracking-normal normal-case" : "tracking-[0.08em] uppercase",
-              )}
+              className="mt-5 block rounded-[3px] border-[1.5px] border-ink py-2 text-center text-[12.5px] tracking-[0.08em] uppercase transition hover:bg-ink hover:text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
             >
-              {t.pricing.makeInviteCta}
+              Make an invite
             </Link>
           </Receipt>
 
           {/* Honest $0.99 Single Paid Themes Receipt */}
           {paidThemes.length > 0 && (
             <Receipt
-              title={t.pricing.paidReceiptTitle}
+              title="Paid themes"
               number="0002"
-              isKhmer={isKhmer}
               tapeClass="-top-2.5 left-1/2 h-5 w-16 -translate-x-1/2 rotate-[4deg]"
               className="rotate-[1.2deg] md:mt-10"
             >
@@ -182,44 +142,38 @@ function PricingContent({
                 {paidThemes.map(({ id, label, price }) => (
                   <Line key={id} item={label} price={<span className="font-mono">{formatUsd(price.priceCents)}</span>} />
                 ))}
-                <Line item={t.pricing.paidPerkPhotos} price={t.pricing.included} />
-                <Line item={t.pricing.paidPerkSong} price={t.pricing.included} />
-                <Line item={t.pricing.paidPerkStoryCard} price={t.pricing.included} />
-                <Line item={t.pricing.paidPerkEverythingFree} price={t.pricing.included} />
+                <Line item="3-photo gallery" price="included" />
+                <Line item="looping song ♪" price="included" />
+                <Line item="clean keepsake Story Card" price="included" />
+                <Line item="everything on Free" price="included" />
               </ul>
               <p aria-hidden="true" className="my-4 overflow-hidden font-mono text-ink/40 whitespace-nowrap">
                 - - - - - - - - - - - - - - - - - - - - - - - -
               </p>
               <ul>
                 <Line
-                  item={t.pricing.perThemeOnce}
+                  item="PER THEME, ONCE"
                   price={<span className="font-mono">{formatUsd(singlePriceCents)}</span>}
                   strong
                 />
               </ul>
               <p className="mt-3 text-center text-[12px] text-muted">
-                {t.pricing.approxKhrSingle} · {t.pricing.oneTimeNoSub}
+                ~4,000 KHR · One-time · No subscription
                 <br />
-                {t.pricing.yoursForever}
+                Yours for every invite after that.
               </p>
               <div className="mt-5 grid gap-2">
                 <Link
                   href="/dashboard/themes"
-                  className={cx(
-                    "block rounded-[3px] border-[1.5px] border-ink bg-ink py-2 text-center text-[12.5px] text-canvas transition hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose",
-                    isKhmer ? "font-medium tracking-normal normal-case" : "tracking-[0.08em] uppercase",
-                  )}
+                  className="block rounded-[3px] border-[1.5px] border-ink bg-ink py-2 text-center text-[12.5px] tracking-[0.08em] text-canvas uppercase transition hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
                 >
-                  {isKhmer ? "បើកប្រើរចនាប័ទ្ម →" : "Unlock a theme →"}
+                  Unlock a theme →
                 </Link>
                 <Link
                   href={demoHref}
-                  className={cx(
-                    "block rounded-[3px] border-[1.5px] border-ink py-2 text-center text-[12.5px] transition hover:bg-ink hover:text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose",
-                    isKhmer ? "font-medium tracking-normal normal-case" : "tracking-[0.08em] uppercase",
-                  )}
+                  className="block rounded-[3px] border-[1.5px] border-ink py-2 text-center text-[12.5px] tracking-[0.08em] uppercase transition hover:bg-ink hover:text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
                 >
-                  {t.pricing.tryDemoCta}
+                  Try the demo
                 </Link>
               </div>
             </Receipt>
@@ -234,21 +188,18 @@ function PricingContent({
       {/* Multi-theme Bundles */}
       {activeBundles.length > 0 && (
         <div className="mx-auto mt-16 max-w-3xl">
-          <p
-            className={cx(
-              "text-center text-[12px] font-semibold text-muted",
-              isKhmer ? "text-[13.5px]" : "font-mono tracking-[0.14em] uppercase",
-            )}
-          >
-            {t.pricing.bundlesHeading}
+          <p className="text-center font-mono text-[12px] font-semibold tracking-[0.14em] text-muted uppercase">
+            Or save with a Bundle
           </p>
           <div className={cx("mt-5 grid gap-5", activeBundles.length > 1 ? "sm:grid-cols-2" : "mx-auto max-w-md")}>
             {activeBundles.map((bundle) => {
               const isTrio = bundle.id === BundleId.ValentineTrio;
-              const name = isTrio ? t.pricing.valentineTrioName : t.pricing.allThemesPassName;
-              const badge = isTrio ? t.pricing.valentineTrioBadge : t.pricing.allThemesPassBadge;
-              const desc = isTrio ? t.pricing.valentineTrioDesc : t.pricing.allThemesPassDesc;
-              const approxKhr = isTrio ? t.pricing.approxKhrTrio : t.pricing.approxKhrAll;
+              const name = isTrio ? "Valentine's Trio" : "All-Themes Pass";
+              const badge = isTrio ? "Feb 1–14 · Save $1.48" : "Best value · Save $1.47";
+              const desc = isTrio
+                ? "Love Notes, Valentine Kitten & Binder unlocked permanently in one KHQR scan."
+                : "All 4 curated Paid themes unlocked permanently for every date all year.";
+              const approxKhr = isTrio ? "~6,000 KHR" : "~10,000 KHR";
 
               return (
                 <article
@@ -262,9 +213,8 @@ function PricingContent({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={cx(
-                          "inline-flex rounded-[3px] border px-2 py-0.5 text-[11px] font-semibold",
+                          "inline-flex rounded-[3px] border px-2 py-0.5 font-mono text-[11px] font-semibold tracking-[0.06em] uppercase",
                           isTrio ? "border-rose-deep text-rose-deep" : "border-ink text-ink",
-                          isKhmer ? "tracking-normal normal-case" : "font-mono tracking-[0.06em] uppercase",
                         )}
                       >
                         {badge}
@@ -278,12 +228,12 @@ function PricingContent({
                     <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">{desc}</p>
                   </div>
                   <div className="mt-4 flex items-center justify-between gap-3 border-t border-ink/10 pt-3.5">
-                    <span className="text-[12px] text-muted">{t.pricing.oneTimeNoSub}</span>
+                    <span className="text-[12px] text-muted">One-time · No subscription</span>
                     <Link
                       href="/dashboard/themes"
                       className="inline-flex items-center justify-center rounded-[5px] border-[1.5px] border-ink bg-ink px-3.5 py-1.5 text-[12.5px] font-medium text-canvas transition hover:-translate-x-px hover:-translate-y-px hover:shadow-[2px_2px_0_var(--color-rose)]"
                     >
-                      {t.pricing.unlockBundleCta} →
+                      Unlock bundle →
                     </Link>
                   </div>
                 </article>
@@ -296,31 +246,23 @@ function PricingContent({
       {/* Honest Cambodia KHQR Region Notice + No-Risk Date Guarantee */}
       <div className="mx-auto mt-10 grid max-w-3xl gap-4 rounded-[6px] border border-ink/15 bg-surface/85 p-5 sm:grid-cols-2">
         <div>
-          <p className="text-[13.5px] font-semibold text-ink">{t.geoNotice.title}</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-muted">{t.geoNotice.body}</p>
+          <p className="text-[13.5px] font-semibold text-ink">Paid unlocks use Cambodia Bakong KHQR</p>
+          <p className="mt-1 text-[13px] leading-relaxed text-muted">
+            Scan with ABA, ACLEDA, Wing, or any Bakong KHQR app. Outside Cambodia? Kitten Soft is free worldwide — card &amp; Apple Pay support is coming next.
+          </p>
         </div>
         <div className="border-t border-ink/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="text-[13.5px] font-semibold text-ink">{t.guarantee.badge}</p>
+            <p className="text-[13.5px] font-semibold text-ink">No-Risk Date Guarantee</p>
             <Link href="/refunds" className="text-[12px] text-ink underline underline-offset-4 hover:text-rose-deep">
-              {isKhmer ? "គោលការណ៍សងប្រាក់ ↗" : "Refunds ↗"}
+              Refunds ↗
             </Link>
           </div>
           <p className="mt-1 text-[13px] leading-relaxed text-muted">
-            {t.guarantee.unopenedRule} {t.guarantee.brokenMagicRule}
+            24h unopened: free Theme swap or 100% KHQR refund. 7-day broken-magic refund if unlock, song, or Telegram ping glitches.
           </p>
         </div>
       </div>
     </section>
-  );
-}
-
-export function Pricing({ prices }: { prices: LandingThemePrices }) {
-  const activeBundles = listActiveBundles();
-  return (
-    <LocaleSwitch
-      en={<PricingContent locale={Locale.En} prices={prices} activeBundles={activeBundles} />}
-      km={<PricingContent locale={Locale.Km} prices={prices} activeBundles={activeBundles} />}
-    />
   );
 }
