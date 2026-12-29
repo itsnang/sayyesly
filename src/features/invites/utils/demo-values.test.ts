@@ -45,21 +45,21 @@ const SWEET_FILE_CONTENT: ThemeContent = {
   example: {
     question: "spend a slow *saturday* with me?",
     note: "Three little stops tucked into a folder for us.",
-    picture: "/themes/sweet-file/cover-cake.png",
+    picture: "/themes/lookbook/cover-cake.png",
     planPhotos: [],
-    planTitle: "Sweet File",
+    planTitle: "Lookbook",
     stops: [
       {
         title: "Morning Pastries & Matcha",
-        photos: [{ url: "/themes/sweet-file/pastry-box.png", alt: "Pastry box" }],
+        photos: [{ url: "/themes/lookbook/pastry-box.png", alt: "Pastry box" }],
       },
       {
         title: "Warm Madeleines & Cake",
-        photos: [{ url: "/themes/sweet-file/madeleines-tray.png", alt: "Madeleines tray" }],
+        photos: [{ url: "/themes/lookbook/madeleines-tray.png", alt: "Madeleines tray" }],
       },
       {
         title: "Postcards & Tea",
-        photos: [{ url: "/themes/sweet-file/wax-stamp-letter.png", alt: "Wax stamp letter" }],
+        photos: [{ url: "/themes/lookbook/wax-stamp-letter.png", alt: "Wax stamp letter" }],
       },
     ],
   },
@@ -97,14 +97,14 @@ describe("buildDemoFormValues", () => {
     expect(loveNotesValues.songUrl).toContain("youtube.com");
   });
 
-  test("builds the sweet-file multi-stop demo with hand-drawn assets, Last Night on Earth @ 26s/60s, and offered calendar slots", () => {
+  test("builds the lookbook multi-stop demo with hand-drawn assets, Last Night on Earth @ 26s/60s, and offered calendar slots", () => {
     const fixedNow = Date.parse("2026-06-10T05:00:00Z");
-    const values = buildDemoFormValues({ id: "sweet-file", content: SWEET_FILE_CONTENT }, null, fixedNow);
+    const values = buildDemoFormValues({ id: "lookbook", content: SWEET_FILE_CONTENT }, null, fixedNow);
 
-    expect(values.themeId).toBe("sweet-file");
+    expect(values.themeId).toBe("lookbook");
     expect(values.recipientName).toBe("you");
-    expect(values.imageUrl).toBe("/themes/sweet-file/cover-cake.png");
-    expect(values.planTitle).toBe("Sweet File");
+    expect(values.imageUrl).toBe("/themes/lookbook/cover-cake.png");
+    expect(values.planTitle).toBe("Lookbook");
     expect(values.planStops).toHaveLength(3);
     expect(values.songUrl).toBe("https://www.youtube.com/watch?v=BzWo-VxJU5I");
     expect(values.songStart).toBe(26);
@@ -117,23 +117,23 @@ describe("buildDemoFormValues", () => {
     ]);
   });
 
-  test("applies Guest Draft customizations and Patisserie / Café Date preset onto sweet-file demo", () => {
+  test("applies Guest Draft customizations and Patisserie / Café Date preset onto lookbook demo", () => {
     const values = buildDemoFormValues(
-      { id: "sweet-file", content: SWEET_FILE_CONTENT },
+      { id: "lookbook", content: SWEET_FILE_CONTENT },
       {
-        themeId: "sweet-file",
+        themeId: "lookbook",
         recipientName: "Maly",
         question: "madeleines & *matcha* on Sunday?",
         presetId: OccasionPresetId.PatisserieDate,
       },
     );
 
-    expect(values.themeId).toBe("sweet-file");
+    expect(values.themeId).toBe("lookbook");
     expect(values.recipientName).toBe("Maly");
     expect(values.question).toBe("madeleines & *matcha* on Sunday?");
     expect(values.planTitle).toBe("Patisserie Date");
     expect(values.planStops).toHaveLength(3);
-    expect(values.planStops[0]!.photos[0]!.url).toBe("/themes/sweet-file/pastry-box.png");
+    expect(values.planStops[0]!.photos[0]!.url).toBe("/themes/lookbook/pastry-box.png");
     expect(values.songStart).toBe(26);
     expect(values.songLength).toBe(60);
   });

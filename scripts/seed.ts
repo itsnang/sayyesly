@@ -54,10 +54,10 @@ async function main() {
     });
   await db
     .insert(schema.themes)
-    .values({ id: "sweet-file", name: "Sweet File", ...PAID, isActive: true, sortOrder: 3 })
+    .values({ id: "lookbook", name: "Lookbook", ...PAID, isActive: true, sortOrder: 3 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Sweet File", ...PAID, isActive: true, sortOrder: 3 },
+      set: { name: "Lookbook", ...PAID, isActive: true, sortOrder: 3 },
     });
   await db
     .insert(schema.themes)

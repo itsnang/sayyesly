@@ -1,7 +1,7 @@
 import type { ThemeContent, ThemeDefinition } from "../types";
-import { SweetFileInvite } from "./sweet-file-invite";
+import { LookbookInvite } from "./lookbook-invite";
 
-export const sweetFileContent: ThemeContent = {
+export const lookbookContent: ThemeContent = {
   question: { label: "Cover question" },
   picture: { label: "Cover Polaroid", whenEmpty: "hand-drawn buttercream cake" },
   note: true,
@@ -11,9 +11,9 @@ export const sweetFileContent: ThemeContent = {
   example: {
     question: "spend a slow *saturday* with me?",
     note: "Three little stops tucked into a folder for us.",
-    picture: "/themes/sweet-file/cover-cake.png",
+    picture: "/themes/lookbook/cover-cake.png",
     planPhotos: [],
-    planTitle: "Sweet File",
+    planTitle: "Lookbook",
     // Bespoke hand-drawn patisserie & stationery illustrations — never promotes a real venue.
     stops: [
       {
@@ -23,7 +23,7 @@ export const sweetFileContent: ThemeContent = {
         description: "Starting slow with flaky croissants, chewy chocolate-chip cookies, and iced matcha by the window.",
         place: "a quiet corner bakery",
         photos: [
-          { url: "/themes/sweet-file/pastry-box.png", alt: "Hand-drawn pastry box and iced matcha", caption: "first stop" },
+          { url: "/themes/lookbook/pastry-box.png", alt: "Hand-drawn pastry box and iced matcha", caption: "first stop" },
         ],
       },
       {
@@ -33,8 +33,8 @@ export const sweetFileContent: ThemeContent = {
         description: "Sharing warm golden madeleines and a slice of buttercream cake with nowhere else to rush off to.",
         place: "the little patisserie",
         photos: [
-          { url: "/themes/sweet-file/madeleines-tray.png", alt: "Hand-drawn golden madeleines on a baking tray", caption: "fresh tray" },
-          { url: "/themes/sweet-file/cover-cake.png", alt: "Hand-drawn buttercream cake on a stand", caption: "sweet slice" },
+          { url: "/themes/lookbook/madeleines-tray.png", alt: "Hand-drawn golden madeleines on a baking tray", caption: "fresh tray" },
+          { url: "/themes/lookbook/cover-cake.png", alt: "Hand-drawn buttercream cake on a stand", caption: "sweet slice" },
         ],
       },
       {
@@ -44,17 +44,17 @@ export const sweetFileContent: ThemeContent = {
         description: "Browsing paper stationery, writing a postcard for later, and ending the afternoon over hot tea.",
         place: "the stationery café",
         photos: [
-          { url: "/themes/sweet-file/wax-stamp-letter.png", alt: "Hand-drawn folded letters and burgundy wax seals", caption: "keepsakes" },
+          { url: "/themes/lookbook/wax-stamp-letter.png", alt: "Hand-drawn folded letters and burgundy wax seals", caption: "keepsakes" },
         ],
       },
     ],
   },
 };
 
-export const sweetFile: ThemeDefinition = {
-  id: "sweet-file",
-  name: "Sweet File",
-  thumbnail: "/themes/sweet-file.png",
-  content: sweetFileContent,
-  Invite: SweetFileInvite,
+export const lookbook: ThemeDefinition = {
+  id: "lookbook",
+  name: "Lookbook",
+  thumbnail: "/themes/lookbook.png",
+  content: lookbookContent,
+  Invite: LookbookInvite,
 };

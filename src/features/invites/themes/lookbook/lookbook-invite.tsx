@@ -36,12 +36,12 @@ function resolveStops(invite: PublicInvite): Stop[] {
 }
 
 /**
- * Sweet File: continuous vertical-scroll editorial stationery Invite.
+ * Lookbook: continuous vertical-scroll editorial stationery Invite.
  * 1) Matte charcoal + butter-yellow manila cover folder with clipped hand-drawn Polaroids
  * 2) Warm cream desk holding dusty slate-blue right-tabbed Stop folders & typewriter index cards
  * 3) Warm linen-cream hairline monthly calendar with crimson brush-script & hand-drawn ink ovals
  */
-export function SweetFileInvite(props: InviteThemeProps) {
+export function LookbookInvite(props: InviteThemeProps) {
   const { invite } = props;
   const answering = useInviteAnswer(props);
   const selection = usePlanSelection(invite);
@@ -74,7 +74,7 @@ export function SweetFileInvite(props: InviteThemeProps) {
         {/* Dusty slate-blue Stop Folders on warm buttery cream paper desk */}
         {(stops.length > 0 || hasWholeDayNotes) && (
           <section
-            id="sweet-file-stops"
+            id="lookbook-stops"
             aria-label="Date stops"
             style={{
               width: "100%",

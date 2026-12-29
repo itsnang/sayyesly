@@ -37,7 +37,7 @@ describe("bundle catalog", () => {
     const all = getBundle(BundleId.AllThemes);
     expect(all).not.toBeNull();
     expect(all?.priceCents).toBe(249);
-    expect(all?.themeIds).toEqual(["love-notes", "valentine-kitten", "sweet-file", "envelope", "binder"]);
+    expect(all?.themeIds).toEqual(["love-notes", "valentine-kitten", "lookbook", "envelope", "binder"]);
     expect(all?.window).toBeNull();
   });
 
@@ -93,7 +93,7 @@ describe("expandOwnedThemes", () => {
 
   test("expands all-themes into all five published paid themes", () => {
     const owned = expandOwnedThemes([{ themeId: null, bundleId: BundleId.AllThemes }]);
-    expect([...owned].sort()).toEqual(["binder", "envelope", "love-notes", "sweet-file", "valentine-kitten"]);
+    expect([...owned].sort()).toEqual(["binder", "envelope", "lookbook", "love-notes", "valentine-kitten"]);
   });
 
   test("preserves hidden themes bought individually and ignores unknown bundle ids", () => {
@@ -118,7 +118,7 @@ describe("bundle ownership helpers", () => {
     expect(isBundleFullyOwned(all, new Set(["love-notes", "valentine-kitten", "binder"]))).toBe(false);
     expect(isBundleFullyOwned(all, new Set(["love-notes", "valentine-kitten", "envelope", "binder"]))).toBe(false);
     expect(
-      isBundleFullyOwned(all, new Set(["love-notes", "valentine-kitten", "sweet-file", "envelope", "binder"])),
+      isBundleFullyOwned(all, new Set(["love-notes", "valentine-kitten", "lookbook", "envelope", "binder"])),
     ).toBe(true);
   });
 
@@ -132,10 +132,10 @@ describe("bundle ownership helpers", () => {
   test("remainingBundleThemes lists only the themes not yet owned", () => {
     expect(remainingBundleThemes(trio, new Set(["love-notes"]))).toEqual(["valentine-kitten", "binder"]);
     expect(remainingBundleThemes(all, new Set(["love-notes", "valentine-kitten", "envelope", "binder"]))).toEqual([
-      "sweet-file",
+      "lookbook",
     ]);
     expect(
-      remainingBundleThemes(all, new Set(["love-notes", "valentine-kitten", "sweet-file", "envelope", "binder"])),
+      remainingBundleThemes(all, new Set(["love-notes", "valentine-kitten", "lookbook", "envelope", "binder"])),
     ).toEqual([]);
   });
 });

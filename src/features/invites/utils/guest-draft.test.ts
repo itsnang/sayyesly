@@ -48,9 +48,9 @@ describe("encodeGuestDraft and decodeGuestDraft", () => {
     expect(decodeGuestDraft(encoded)).toEqual(draft);
   });
 
-  test("round-trips a sweet-file draft with the Patisserie / Café Date preset", () => {
+  test("round-trips a lookbook draft with the Patisserie / Café Date preset", () => {
     const draft: GuestDraft = {
-      themeId: "sweet-file",
+      themeId: "lookbook",
       recipientName: "Maly",
       question: "spend a slow *patisserie* afternoon with me?",
       presetId: OccasionPresetId.PatisserieDate,
@@ -198,22 +198,22 @@ describe("applyGuestDraftToForm", () => {
     expect(hydrated.planStops).toHaveLength(3);
   });
 
-  test("hydrates the Patisserie / Café Date multi-stop preset targeting sweet-file", () => {
+  test("hydrates the Patisserie / Café Date multi-stop preset targeting lookbook", () => {
     const base = blankInviteForm("kitten-soft");
     const hydrated = applyGuestDraftToForm(
       base,
       {
-        themeId: "sweet-file",
+        themeId: "lookbook",
         recipientName: "Sora",
         presetId: OccasionPresetId.PatisserieDate,
       },
-      ["kitten-soft", "sweet-file"],
+      ["kitten-soft", "lookbook"],
     );
 
-    expect(hydrated.themeId).toBe("sweet-file");
+    expect(hydrated.themeId).toBe("lookbook");
     expect(hydrated.recipientName).toBe("Sora");
     expect(hydrated.planTitle).toBe("Patisserie Date");
     expect(hydrated.planStops).toHaveLength(3);
-    expect(hydrated.planStops[0]!.photos[0]!.url).toBe("/themes/sweet-file/pastry-box.png");
+    expect(hydrated.planStops[0]!.photos[0]!.url).toBe("/themes/lookbook/pastry-box.png");
   });
 });

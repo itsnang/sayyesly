@@ -182,10 +182,10 @@ describe("buildInviteMetadata", () => {
     });
   });
 
-  test("sweet-file shows the plain question title with siteName and noindex", () => {
+  test("lookbook shows the plain question title with siteName and noindex", () => {
     const meta = buildInviteMetadata({
       invite: {
-        themeId: "sweet-file",
+        themeId: "lookbook",
         question: parseQuestion("spend a slow *saturday* with me?"),
       },
       path: "/invite/sf1",
@@ -210,7 +210,7 @@ describe("buildInviteMetadata", () => {
   });
 
   test("never leaks recipientName across any Theme even when a full Invite object is passed", () => {
-    for (const themeId of ["kitten-soft", "kitten-night", "envelope", "binder", "christmas-cat", "love-notes", "valentine-kitten", "sweet-file"]) {
+    for (const themeId of ["kitten-soft", "kitten-night", "envelope", "binder", "christmas-cat", "love-notes", "valentine-kitten", "lookbook"]) {
       const inviteWithName = {
         themeId,
         recipientName: "Sreyneang",

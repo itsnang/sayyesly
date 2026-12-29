@@ -20,7 +20,7 @@ const KNOWN_THEME_IDS = new Set([
   "kitten-soft",
   "love-notes",
   "valentine-kitten",
-  "sweet-file",
+  "lookbook",
   "envelope",
   "binder",
   "kitten-night",

@@ -167,27 +167,27 @@ describe("offeredSlotMonths & resolveInitialCalendarMonth", () => {
   });
 });
 
-describe("sweet-file theme registration", () => {
-  test("registers sweet-file in the Theme registry with multi-stop support, note, cover picture, and Song enabled", async () => {
+describe("lookbook theme registration", () => {
+  test("registers lookbook in the Theme registry with multi-stop support, note, cover picture, and Song enabled", async () => {
     const { getTheme, hasTheme, listThemes } = await import("../index");
-    expect(hasTheme("sweet-file")).toBe(true);
-    const theme = getTheme("sweet-file");
+    expect(hasTheme("lookbook")).toBe(true);
+    const theme = getTheme("lookbook");
     expect(theme).not.toBeNull();
-    expect(theme?.id).toBe("sweet-file");
-    expect(theme?.name).toBe("Sweet File");
-    expect(theme?.thumbnail).toBe("/themes/sweet-file.png");
+    expect(theme?.id).toBe("lookbook");
+    expect(theme?.name).toBe("Lookbook");
+    expect(theme?.thumbnail).toBe("/themes/lookbook.png");
     expect(theme?.content.note).toBe(true);
     expect(theme?.content.planPhotos).toBe(false);
     expect(theme?.content.picture).not.toBe(false);
     expect(theme?.content.stops).toEqual({ label: "stop" });
     expect(theme?.content.song).toBe(true);
     expect(theme?.content.example.stops).toHaveLength(3);
-    expect(listThemes().map((t) => t.id)).toContain("sweet-file");
+    expect(listThemes().map((t) => t.id)).toContain("lookbook");
   });
 
-  test("registers a 1200x630 OG image renderer for sweet-file", async () => {
+  test("registers a 1200x630 OG image renderer for lookbook", async () => {
     const { getOgImageRenderer } = await import("../og-images");
-    const renderer = getOgImageRenderer("sweet-file");
+    const renderer = getOgImageRenderer("lookbook");
     expect(typeof renderer).toBe("function");
   });
 });

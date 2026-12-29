@@ -77,7 +77,7 @@ function buildValentineFaq(loveNotesPrice: ThemePrice) {
     },
     {
       q: "Can I plan a full Valentine's Day with multiple stops?",
-      a: "Yes. Pick the Valentine's Chapters preset with Binder or the Patisserie / Café Date preset with Sweet File to lay out a multi-stop day, or keep it simple with one candlelit spot in Love Notes.",
+      a: "Yes. Pick the Valentine's Chapters preset with Binder or the Patisserie / Café Date preset with Lookbook to lay out a multi-stop day, or keep it simple with one candlelit spot in Love Notes.",
     },
     {
       q: "What if something glitches or I change my mind?",
@@ -157,7 +157,7 @@ export default async function ValentinePage() {
 
   const loveNotesPrice = prices["love-notes"] ?? HONEST_SINGLE_FALLBACK;
   const valentineKittenPrice = prices["valentine-kitten"] ?? HONEST_SINGLE_FALLBACK;
-  const sweetFilePrice = prices["sweet-file"];
+  const lookbookPrice = prices["lookbook"];
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
   const faq = buildValentineFaq(loveNotesPrice);
@@ -176,8 +176,8 @@ export default async function ValentinePage() {
           { "@type": "Offer", price: "0.00", priceCurrency: "USD", name: "Kitten Soft Theme (Free)" },
           { "@type": "Offer", price: (loveNotesPrice.priceCents / 100).toFixed(2), priceCurrency: "USD", name: "Love Notes Valentine Theme (one-time unlock)" },
           { "@type": "Offer", price: (valentineKittenPrice.priceCents / 100).toFixed(2), priceCurrency: "USD", name: "Valentine Kitten Theme (one-time unlock)" },
-          ...(sweetFilePrice !== undefined
-            ? [{ "@type": "Offer", price: (sweetFilePrice.priceCents / 100).toFixed(2), priceCurrency: "USD", name: "Sweet File Theme (one-time unlock)" }]
+          ...(lookbookPrice !== undefined
+            ? [{ "@type": "Offer", price: (lookbookPrice.priceCents / 100).toFixed(2), priceCurrency: "USD", name: "Lookbook Theme (one-time unlock)" }]
             : []),
           ...activeBundles.map((bundle) => ({
             "@type": "Offer",
@@ -395,13 +395,13 @@ export default async function ValentinePage() {
             {/* Four studio companion prints */}
             <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
               <CompanionPrint
-                id="sweet-file"
+                id="lookbook"
                 plate="plate 03 · stops"
-                name="Sweet File"
-                src="/themes/sweet-file.png"
-                alt="the Sweet File Theme: butter-yellow and slate-blue patisserie stationery folders"
+                name="Lookbook"
+                src="/themes/lookbook.png"
+                alt="the Lookbook Theme: butter-yellow and slate-blue patisserie stationery folders"
                 imagePosition="object-[50%_24%]"
-                priceNode={sweetFilePrice ? priceLabel(sweetFilePrice.priceCents) : "$0.99"}
+                priceNode={lookbookPrice ? priceLabel(lookbookPrice.priceCents) : "$0.99"}
                 note="Manila folders, paperclipped typewriter cards and a hand-circled calendar."
                 className="sm:-rotate-[0.8deg]"
                 tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 -rotate-[2deg]"

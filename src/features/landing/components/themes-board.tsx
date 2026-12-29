@@ -142,14 +142,14 @@ const STICKY_NOTE_ITEMS = [
 export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
   const loveNotesPrice = prices["love-notes"];
   const valentineKittenPrice = prices["valentine-kitten"];
-  const sweetFilePrice = prices["sweet-file"];
+  const lookbookPrice = prices["lookbook"];
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
 
   const activeIds = [
     ...(loveNotesPrice !== undefined ? ["love-notes"] : []),
     ...(valentineKittenPrice !== undefined ? ["valentine-kitten"] : []),
-    ...(sweetFilePrice !== undefined ? ["sweet-file"] : []),
+    ...(lookbookPrice !== undefined ? ["lookbook"] : []),
     ...(envelopePrice !== undefined ? ["envelope"] : []),
     ...(binderPrice !== undefined ? ["binder"] : []),
     "kitten-soft",
@@ -215,17 +215,17 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
                 className="rotate-[1.9deg] sm:mt-3"
               />
             )}
-            {sweetFilePrice !== undefined && (
+            {lookbookPrice !== undefined && (
               <StudioPrint
-                index={indexOf("sweet-file")}
-                src="/themes/sweet-file.png"
-                alt="the Sweet File Theme: butter-yellow and slate-blue patisserie stationery folders"
-                caption="sweet file"
-                price={sweetFilePrice}
+                index={indexOf("lookbook")}
+                src="/themes/lookbook.png"
+                alt="the Lookbook Theme: butter-yellow and slate-blue patisserie stationery folders"
+                caption="lookbook"
+                price={lookbookPrice}
                 stampLabel="stops"
                 stampTilt="-rotate-[6deg]"
                 note="Manila folders, paperclipped typewriter cards and a hand-circled calendar for multi-stop dates."
-                href="/demo?theme=sweet-file"
+                href="/demo?theme=lookbook"
                 tapeLayout="skewed-left"
                 className="-rotate-[1.6deg] sm:mt-1"
               />

@@ -10,7 +10,7 @@ import { COLORS, FONT } from "./palette";
 const two = (n: number) => String(n).padStart(2, "0");
 
 /**
- * Confirmed Sweet File keepsake shown after saying Yes and on every later visit.
+ * Confirmed Lookbook keepsake shown after saying Yes and on every later visit.
  * `PostAnswerBar` (calendar export + clean keepsake Story Card) docks cleanly below.
  */
 export function YesScreen({

@@ -65,12 +65,12 @@ function Receipt({
 }
 
 const PAID_THEME_LABELS: Array<{
-  id: "love-notes" | "valentine-kitten" | "sweet-file" | "envelope" | "binder";
+  id: "love-notes" | "valentine-kitten" | "lookbook" | "envelope" | "binder";
   label: string;
 }> = [
   { id: "love-notes", label: "love notes" },
   { id: "valentine-kitten", label: "valentine kitten" },
-  { id: "sweet-file", label: "sweet file" },
+  { id: "lookbook", label: "lookbook" },
   { id: "envelope", label: "envelope" },
   { id: "binder", label: "binder" },
 ];

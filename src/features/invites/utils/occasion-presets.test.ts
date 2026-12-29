@@ -79,17 +79,17 @@ describe("occasionPresetPatch", () => {
     expect(patch.planPlace.length).toBeGreaterThan(0);
   });
 
-  test("Patisserie / Café Date preset switches to sweet-file when offered and fills three hand-drawn stops", () => {
+  test("Patisserie / Café Date preset switches to lookbook when offered and fills three hand-drawn stops", () => {
     const preset = byId(OccasionPresetId.PatisserieDate);
-    const patch = occasionPresetPatch(preset, ["kitten-soft", "sweet-file"]);
-    expect(patch.themeId).toBe("sweet-file");
+    const patch = occasionPresetPatch(preset, ["kitten-soft", "lookbook"]);
+    expect(patch.themeId).toBe("lookbook");
     expect(patch.timeOfDay).toBe(TimeOfDay.Afternoon);
     expect(patch.planTitle).toBe("Patisserie Date");
     expect(patch.planStops).toHaveLength(3);
     for (const stop of patch.planStops) {
       expect(stop.photos.length).toBeGreaterThan(0);
       for (const photo of stop.photos) {
-        expect(photo.url.startsWith("/themes/sweet-file/")).toBe(true);
+        expect(photo.url.startsWith("/themes/lookbook/")).toBe(true);
       }
       expect(stop.place.toLowerCase()).not.toContain("lolakura");
       expect(stop.place.toLowerCase()).not.toContain("lola lab");
@@ -106,10 +106,10 @@ describe("occasionPresetPatch", () => {
     expect(freshPatch.planStops[0]!.title).not.toBe("MUTATED");
 
     const patisserie = byId(OccasionPresetId.PatisserieDate);
-    const patisseriePatch = occasionPresetPatch(patisserie, ["sweet-file"]);
+    const patisseriePatch = occasionPresetPatch(patisserie, ["lookbook"]);
     patisseriePatch.planStops[0]!.photos[0]!.caption = "MUTATED";
 
-    const freshPatisserie = occasionPresetPatch(patisserie, ["sweet-file"]);
+    const freshPatisserie = occasionPresetPatch(patisserie, ["lookbook"]);
     expect(freshPatisserie.planStops[0]!.photos[0]!.caption).not.toBe("MUTATED");
   });
 });

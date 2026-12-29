@@ -26,10 +26,10 @@ const DEMO_OVERRIDES = {
 const DAY_MS = 86_400_000;
 
 /**
- * Upcoming offered Time slots for the Sweet File demo so the monthly hairline
+ * Upcoming offered Time slots for the Lookbook demo so the monthly hairline
  * calendar immediately shows its hand-drawn ink circles and crimson captions.
  */
-function sweetFileDemoTimeSlots(timezone: string, now: number): InviteFormValues["timeSlots"] {
+function lookbookDemoTimeSlots(timezone: string, now: number): InviteFormValues["timeSlots"] {
   return [
     { date: utcToZonedParts(new Date(now + 1 * DAY_MS), timezone).date, time: "10:30" },
     { date: utcToZonedParts(new Date(now + 3 * DAY_MS), timezone).date, time: "13:30" },
@@ -52,14 +52,14 @@ export function buildDemoFormValues(
     ? { recipientName: DEMO_OVERRIDES.recipientName, ...DEMO_SONG }
     : DEMO_OVERRIDES;
   const baseForm = blankInviteForm(theme.id, baseOverrides);
-  const sweetFileOverrides =
-    theme.id === "sweet-file"
+  const lookbookOverrides =
+    theme.id === "lookbook"
       ? {
           allowCustomTime: false,
-          timeSlots: sweetFileDemoTimeSlots(baseForm.timezone, now),
+          timeSlots: lookbookDemoTimeSlots(baseForm.timezone, now),
         }
       : {};
-  const seededForm: InviteFormValues = { ...baseForm, ...sweetFileOverrides };
+  const seededForm: InviteFormValues = { ...baseForm, ...lookbookOverrides };
   const draftForm = draft ? applyGuestDraftToForm(seededForm, { ...draft, themeId: theme.id }) : seededForm;
   return withExample(draftForm, theme.content, now).values;
 }

@@ -105,7 +105,7 @@ const PALETTES: Record<string, CardPalette> = {
     inkSoft: "#7b4353",
     pattern: CardPattern.Grid,
   },
-  "sweet-file": {
+  "lookbook": {
     bgTop: "#e8e4da",
     bgBottom: "#dcc0c7",
     cardBg: "#f7f7f5",

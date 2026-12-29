@@ -258,7 +258,7 @@ export function SageMaskingTape({
 }
 
 /**
- * Hand-drawn black fountain-pen otter illustration from `public/themes/sweet-file/mascot-otter.png`,
+ * Hand-drawn black fountain-pen otter illustration from `public/themes/lookbook/mascot-otter.png`,
  * blended seamlessly via `mix-blend-multiply` onto `#F7F7F5` cardstock or white Polaroid frames.
  */
 export function MascotOtterSticker({ size = 56, style }: { size?: number; style?: CSSProperties }) {
@@ -274,7 +274,7 @@ export function MascotOtterSticker({ size = 56, style }: { size?: number; style?
       }}
     >
       <Image
-        src="/themes/sweet-file/mascot-otter.png"
+        src="/themes/lookbook/mascot-otter.png"
         alt=""
         fill
         sizes={`${size}px`}

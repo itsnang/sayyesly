@@ -9,7 +9,7 @@ describe("storyCardFooter", () => {
     });
   });
 
-  test.each(["love-notes", "valentine-kitten", "sweet-file", "envelope", "binder", "kitten-night", "christmas-cat", "love-letter"])(
+  test.each(["love-notes", "valentine-kitten", "lookbook", "envelope", "binder", "kitten-night", "christmas-cat", "love-letter"])(
     "Paid theme %s omits the promotional footer for a clean keepsake card",
     (themeId) => {
       expect(storyCardFooter(themeId)).toBeNull();

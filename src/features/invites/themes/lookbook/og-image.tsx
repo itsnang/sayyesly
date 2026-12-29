@@ -7,12 +7,12 @@ import { OG_IMAGE_SIZE } from "../types";
 import { COLORS } from "./palette";
 
 /**
- * Sweet File 1200×630 spoiler-free link preview:
+ * Lookbook 1200×630 spoiler-free link preview:
  * Matte charcoal backdrop with stacked dusty slate-blue and butter-yellow
  * tabbed manila folders, a paperclipped white index card, sage masking tape,
  * and crimson brush-script tease. Never reveals the Recipient's name or question.
  */
-export async function renderSweetFileOgImage() {
+export async function renderLookbookOgImage() {
   const [caveat, geist, khmerFonts] = await Promise.all([
     readFile(join(process.cwd(), "assets/Caveat-Bold.ttf")),
     readFile(join(process.cwd(), "assets/Geist-Regular.ttf")),
@@ -68,7 +68,7 @@ export async function renderSweetFileOgImage() {
               color: "rgba(223, 171, 181, 0.78)",
             }}
           >
-            SWEET FILE · NO. 01
+            LOOKBOOK · NO. 01
           </span>
         </div>
 
@@ -123,7 +123,7 @@ export async function renderSweetFileOgImage() {
               color: COLORS.ink,
             }}
           >
-            Sweet File
+            Lookbook
           </div>
 
           {/* Butter-yellow folder body */}

@@ -105,7 +105,7 @@ export const OCCASION_PRESETS: readonly OccasionPreset[] = [
   {
     id: OccasionPresetId.PatisserieDate,
     label: "Patisserie / Café Date",
-    themeId: "sweet-file",
+    themeId: "lookbook",
     question: "spend a slow *patisserie* afternoon with me?",
     message: "three cozy bakery & café stops, zero rush",
     timeOfDay: TimeOfDay.Afternoon,
@@ -124,7 +124,7 @@ export const OCCASION_PRESETS: readonly OccasionPreset[] = [
         mapUrl: "",
         photos: [
           {
-            url: "/themes/sweet-file/pastry-box.png",
+            url: "/themes/lookbook/pastry-box.png",
             alt: "Hand-drawn pastry box and iced matcha",
             caption: "first stop",
           },
@@ -139,12 +139,12 @@ export const OCCASION_PRESETS: readonly OccasionPreset[] = [
         mapUrl: "",
         photos: [
           {
-            url: "/themes/sweet-file/madeleines-tray.png",
+            url: "/themes/lookbook/madeleines-tray.png",
             alt: "Hand-drawn golden madeleines on a baking tray",
             caption: "fresh tray",
           },
           {
-            url: "/themes/sweet-file/cover-cake.png",
+            url: "/themes/lookbook/cover-cake.png",
             alt: "Hand-drawn buttercream cake on a stand",
             caption: "sweet slice",
           },
@@ -159,7 +159,7 @@ export const OCCASION_PRESETS: readonly OccasionPreset[] = [
         mapUrl: "",
         photos: [
           {
-            url: "/themes/sweet-file/wax-stamp-letter.png",
+            url: "/themes/lookbook/wax-stamp-letter.png",
             alt: "Hand-drawn folded letters and burgundy wax seals",
             caption: "keepsakes",
           },

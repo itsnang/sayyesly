@@ -131,7 +131,7 @@ export function CalendarRsvp({
 
   return (
     <section
-      id="sweet-file-calendar"
+      id="lookbook-calendar"
       aria-label="Calendar and answer"
       style={{
         width: "100%",
@@ -174,7 +174,7 @@ export function CalendarRsvp({
           }}
         >
           <Image
-            src="/themes/sweet-file/madeleines-tray.png"
+            src="/themes/lookbook/madeleines-tray.png"
             alt="Hand-drawn madeleines on parchment baking tray"
             fill
             sizes="(max-width: 440px) 92vw, 372px"

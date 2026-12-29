@@ -8,10 +8,10 @@ import { SageMaskingTape, VerticalPaperclip } from "./ornaments";
 import { COLORS, FONT } from "./palette";
 
 const FALLBACK_POLAROIDS = [
-  { url: "/themes/sweet-file/cover-cake.png", alt: "Hand-drawn buttercream cake" },
-  { url: "/themes/sweet-file/madeleines-tray.png", alt: "Hand-drawn golden madeleines" },
-  { url: "/themes/sweet-file/pastry-box.png", alt: "Hand-drawn pastries and iced matcha" },
-  { url: "/themes/sweet-file/wax-stamp-letter.png", alt: "Hand-drawn wax-sealed letters" },
+  { url: "/themes/lookbook/cover-cake.png", alt: "Hand-drawn buttercream cake" },
+  { url: "/themes/lookbook/madeleines-tray.png", alt: "Hand-drawn golden madeleines" },
+  { url: "/themes/lookbook/pastry-box.png", alt: "Hand-drawn pastries and iced matcha" },
+  { url: "/themes/lookbook/wax-stamp-letter.png", alt: "Hand-drawn wax-sealed letters" },
 ] as const;
 
 const two = (n: number) => String(n).padStart(2, "0");
@@ -112,7 +112,7 @@ export function CoverFolder({
   const rightPhoto = photos[2] ?? FALLBACK_POLAROIDS[2];
   const lowerPhoto = photos[3] ?? FALLBACK_POLAROIDS[3];
 
-  const folderTabLabel = invite.plan.title?.trim() || "Sweet File";
+  const folderTabLabel = invite.plan.title?.trim() || "Lookbook";
   const recipient = invite.recipientName.trim();
   const tapeText = stopCount > 1 ? `01 — ${two(stopCount)} stops` : recipient ? `for ${recipient}` : null;
 
@@ -450,7 +450,7 @@ export function CoverFolder({
               )}
 
               <a
-                href={stopCount > 0 ? "#sweet-file-stops" : "#sweet-file-calendar"}
+                href={stopCount > 0 ? "#lookbook-stops" : "#lookbook-calendar"}
                 className="sf-focus"
                 style={{
                   flexShrink: 0,

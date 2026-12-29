@@ -130,7 +130,7 @@ type PreviewPostcard = {
 export function Hero({ prices }: { prices: LandingThemePrices }) {
   const loveNotesPrice = prices["love-notes"];
   const valentineKittenPrice = prices["valentine-kitten"];
-  const sweetFilePrice = prices["sweet-file"];
+  const lookbookPrice = prices["lookbook"];
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
 
@@ -159,15 +159,15 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
           },
         ]
       : []),
-    ...(sweetFilePrice !== undefined
+    ...(lookbookPrice !== undefined
       ? [
           {
-            id: "sweet-file",
-            name: "Sweet File",
+            id: "lookbook",
+            name: "Lookbook",
             edition: "folder",
-            src: "/themes/sweet-file.png",
-            alt: "the Sweet File Theme: butter-yellow and slate-blue patisserie stationery folders",
-            price: sweetFilePrice,
+            src: "/themes/lookbook.png",
+            alt: "the Lookbook Theme: butter-yellow and slate-blue patisserie stationery folders",
+            price: lookbookPrice,
           },
         ]
       : []),
