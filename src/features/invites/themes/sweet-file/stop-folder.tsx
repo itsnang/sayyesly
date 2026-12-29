@@ -357,7 +357,7 @@ export function StopFolder({
               backgroundColor: COLORS.cardWhite,
               border: `1px solid ${COLORS.cardEdge}`,
               borderRadius: 1,
-              padding: "24px 20px 22px 26px",
+              padding: "38px 20px 22px 24px",
               boxShadow: "0 8px 20px rgba(31, 29, 27, 0.12)",
               color: COLORS.ink,
             }}
@@ -367,7 +367,7 @@ export function StopFolder({
               style={{
                 position: "absolute",
                 left: -14,
-                top: 20,
+                top: 12,
                 zIndex: 6,
               }}
             />

@@ -64,7 +64,7 @@ export function YesScreen({
             backgroundColor: COLORS.cardWhite,
             border: `1px solid ${COLORS.cardEdge}`,
             borderRadius: 2,
-            padding: "30px 22px 28px 26px",
+            padding: "40px 22px 28px 24px",
             boxShadow: "0 12px 28px rgba(31, 29, 27, 0.12)",
           }}
         >
@@ -72,7 +72,7 @@ export function YesScreen({
             style={{
               position: "absolute",
               left: -14,
-              top: 26,
+              top: 12,
             }}
           />
 
@@ -297,7 +297,7 @@ export function MaybeLaterScreen({ justAnswered }: { justAnswered: boolean }) {
           backgroundColor: COLORS.cardWhite,
           border: `1px solid ${COLORS.cardEdge}`,
           borderRadius: 2,
-          padding: "30px 24px 28px 28px",
+          padding: "40px 24px 28px 24px",
           boxShadow: "0 12px 28px rgba(31, 29, 27, 0.1)",
           textAlign: "left",
         }}
@@ -306,7 +306,7 @@ export function MaybeLaterScreen({ justAnswered }: { justAnswered: boolean }) {
           style={{
             position: "absolute",
             left: -14,
-            top: 24,
+            top: 12,
           }}
         />
         <div
@@ -319,7 +319,7 @@ export function MaybeLaterScreen({ justAnswered }: { justAnswered: boolean }) {
             color: COLORS.inkSoft,
           }}
         >
-          {justAnswered ? "reply sent" : "your reply"}
+          {justAnswered ? "answer sent" : "your answer"}
         </div>
         <h1
           style={{
