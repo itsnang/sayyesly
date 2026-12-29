@@ -3,8 +3,6 @@
 import { useMemo, type ReactNode } from "react";
 import { FormProvider } from "react-hook-form";
 import { Button, Note } from "@/components/shared/ui";
-import { StudioSection } from "../../../enums";
-import { BoothHandoffStatus, useBoothHandoff, type BoothHandoffState } from "../../../hooks/use-booth-handoff";
 import type { InviteFormValues } from "../../../schemas";
 import type { ThemeChoice } from "../../../server/theme-choices";
 import { useStudio } from "../../../stores/studio-store";
@@ -29,8 +27,6 @@ type InviteEditorProps = {
   answered: boolean;
   themes: ThemeChoice[];
   uploadsEnabled: boolean;
-  /** Opened via `/booth` handoff (`?from=booth`) to auto-attach a pending photostrip */
-  fromBooth?: boolean | undefined;
   /** The Share drawer's content (link, group chats); only for saved invites */
   share?: ReactNode;
   /** Shown at the very end of the settings, e.g. deleting the invite */
@@ -38,24 +34,6 @@ type InviteEditorProps = {
   /** A one-off notice above the question, e.g. a duplicated Invite's Theme changing */
   notice?: ReactNode;
 };
-
-function BoothHandoffNotice({ state }: { state: BoothHandoffState }) {
-  if (state.status === BoothHandoffStatus.Idle) return null;
-  if (state.status === BoothHandoffStatus.Attaching) {
-    return <Note tone="info">Attaching your photostrip…</Note>;
-  }
-  if (state.status === BoothHandoffStatus.Attached) {
-    return <Note tone="ok">Photostrip attached from the booth.</Note>;
-  }
-  if (state.status === BoothHandoffStatus.UploadsDisabled) {
-    return (
-      <Note tone="warn">
-        Photo uploads aren&apos;t enabled right now, so your photostrip couldn&apos;t attach automatically. Save it from the booth or paste an image link in Extras.
-      </Note>
-    );
-  }
-  return <Note tone="error">Couldn&apos;t attach your photostrip: {state.message}</Note>;
-}
 
 /**
  * The invite studio: the live invite on a canvas (phone or desktop) and one
@@ -65,20 +43,10 @@ function BoothHandoffNotice({ state }: { state: BoothHandoffState }) {
  * render it inside StudioStoreProvider. Each part reads the form through
  * React Hook Form's context; this only lays them out.
  */
-export function InviteEditor({ inviteId, defaults, answered, themes, uploadsEnabled, fromBooth, share, footer, notice }: InviteEditorProps) {
+export function InviteEditor({ inviteId, defaults, answered, themes, uploadsEnabled, share, footer, notice }: InviteEditorProps) {
   const { form, values, isNew, content, lockedTheme, unlock, submit, serverError, saved } = useInviteForm({ inviteId, defaults, answered, themes });
   const previewOpen = useStudio((s) => s.previewOpen);
   const setPreviewOpen = useStudio((s) => s.setPreviewOpen);
-  const revealSections = useStudio((s) => s.revealSections);
-  const boothHandoff = useBoothHandoff({
-    enabled: isNew && !answered,
-    fromBooth,
-    uploadsEnabled,
-    onAttached: (imageUrl) => {
-      form.setValue("imageUrl", imageUrl, { shouldDirty: true, shouldValidate: true });
-      revealSections([StudioSection.Extras]);
-    },
-  });
 
   // The preview fills what's still empty from the Theme's example, so the Creator sees what it can hold.
   const preview = useMemo(() => withExample(values, content), [values, content]);
@@ -127,11 +95,6 @@ export function InviteEditor({ inviteId, defaults, answered, themes, uploadsEnab
             className="min-w-0 flex-1 pb-24 lg:order-first lg:w-[400px] lg:flex-none lg:overflow-y-auto lg:border-r lg:border-ink/10 lg:pb-0"
           >
             {notice && <div className="px-5 pt-5">{notice}</div>}
-            {boothHandoff.status !== BoothHandoffStatus.Idle && (
-              <div className="px-5 pt-5">
-                <BoothHandoffNotice state={boothHandoff} />
-              </div>
-            )}
             {answered && (
               <div className="px-5 pt-5">
                 <Note>They&apos;ve answered, so the question, times and theme are locked. You can still change the plan.</Note>

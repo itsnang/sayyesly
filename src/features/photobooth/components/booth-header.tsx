@@ -31,10 +31,10 @@ export function BoothHeader({ backHref, backLabel, badgeLabel }: BoothHeaderProp
             </Link>
           ) : (
             <Link
-              href="/dashboard/invites/new"
+              href="/"
               className="inline-flex items-center gap-1.5 rounded-[7px] border-[1.5px] border-[#3c2716] bg-[#faf6ea] px-3 py-1.5 text-[12.5px] font-medium text-[#2b1b0f] transition hover:bg-[#3c2716] hover:text-[#faf6ea]"
             >
-              <span>Make an invite</span>
+              <span>sayyesly</span>
               <ArrowIcon className="size-3" />
             </Link>
           )}

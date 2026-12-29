@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { BOOTH_HANDOFF_MAX_DATA_URL_BYTES } from "@/lib/booth-handoff";
+import { BOOTH_STRIP_MAX_UPLOAD_BYTES } from "@/lib/booth-strip-upload";
 import {
   HANDOFF_ATTEMPTS,
   HANDOFF_BASE_WIDTH,
@@ -27,16 +27,16 @@ describe("computeHandoffSize", () => {
 });
 
 describe("encodeWithinBudget", () => {
-  test("returns the first attempt that fits under the handoff budget", () => {
+  test("returns the first attempt that fits under the upload budget", () => {
     const calls: number[] = [];
     const result = encodeWithinBudget(
       (attempt) => {
         calls.push(attempt.quality);
-        return "x".repeat(Math.round(attempt.quality * attempt.scale * 2_000_000));
+        return "x".repeat(Math.round(attempt.quality * attempt.scale * 3_400_000));
       },
-      BOOTH_HANDOFF_MAX_DATA_URL_BYTES,
+      BOOTH_STRIP_MAX_UPLOAD_BYTES,
     );
-    expect(result.length).toBeLessThanOrEqual(BOOTH_HANDOFF_MAX_DATA_URL_BYTES);
+    expect(result.length).toBeLessThanOrEqual(BOOTH_STRIP_MAX_UPLOAD_BYTES);
     expect(calls.length).toBeGreaterThan(1);
     expect(calls.length).toBeLessThan(HANDOFF_ATTEMPTS.length + 1);
   });

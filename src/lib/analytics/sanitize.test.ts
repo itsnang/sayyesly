@@ -156,7 +156,7 @@ describe("sanitizeEvent", () => {
       frame: BoothFrameId.NowPlaying,
       channel: BoothSaveChannel.Share,
     };
-    const toInviteProps: AnalyticsEvents["booth_to_invite_clicked"] = {
+    const attachProps: AnalyticsEvents["booth_strip_attached"] = {
       frame: BoothFrameId.TheaterTicket,
     };
 
@@ -172,15 +172,15 @@ describe("sanitizeEvent", () => {
     expect(sanitizeEvent(customEvent("booth_strip_saved", { ...shareProps }))?.properties).toEqual(shareProps);
     expect(
       sanitizeEvent(
-        customEvent("booth_to_invite_clicked", {
-          ...toInviteProps,
-          $current_url: "https://sayyesly.site/dashboard/invites/new?from=booth",
+        customEvent("booth_strip_attached", {
+          ...attachProps,
+          $current_url: "https://sayyesly.site/invite/M8rqKCdVS6/booth",
           question: "Will you go out with me?",
         }),
       )?.properties,
     ).toEqual({
-      ...toInviteProps,
-      $current_url: "https://sayyesly.site/dashboard/invites/new",
+      ...attachProps,
+      $current_url: "https://sayyesly.site/invite/[slug]/booth",
     });
   });
 });

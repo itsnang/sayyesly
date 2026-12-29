@@ -2,15 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { BoothSaveChannel } from "@/lib/analytics/events";
 import { track } from "@/lib/analytics/track";
-import {
-  BOOTH_HANDOFF_QUERY_PARAM,
-  BOOTH_HANDOFF_QUERY_VALUE,
-  savePendingBoothStrip,
-} from "@/lib/booth-handoff";
+import { BoothStripUploadMime } from "@/lib/booth-strip-upload";
 import {
   BoothPhase,
   CameraFacing,
@@ -33,7 +28,7 @@ import {
 import { captureVideoFrame, readImageFileAsShot } from "../utils/image-capture";
 import {
   downloadStripPng,
-  renderStripForHandoff,
+  renderStripForUpload,
   renderStripToDataUrl,
   shareStripPng,
   stripFilename,
@@ -47,15 +42,19 @@ import { StripCustomizer } from "./strip-customizer";
 import { StripDispenser } from "./strip-dispenser";
 
 export type BoothDateContext = {
+  readonly inviteSlug: string;
   readonly backHref: string;
   readonly backLabel: string;
   readonly badgeLabel: string;
   readonly subtitle?: string | undefined;
+  readonly canSaveToInvite: boolean;
+  readonly uploadsEnabled: boolean;
+  readonly savedStripUrl?: string | null | undefined;
   readonly initialMeta: Partial<StripMeta>;
 };
 
 type PhotoboothExperienceProps = {
-  readonly dateContext?: BoothDateContext | undefined;
+  readonly dateContext: BoothDateContext;
 };
 
 function stopMediaStream(stream: MediaStream | null): void {
@@ -74,9 +73,8 @@ const getServerCameraSupportedSnapshot = () => true;
 const OAK_GRAIN_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018 0.24' numOctaves='3' seed='7'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.11'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23w)'/%3E%3C/svg%3E")`;
 
 export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps) {
-  const router = useRouter();
   const [state, dispatch] = useReducer(boothSessionReducer, dateContext, (ctx) =>
-    createInitialBoothSession(ctx ? { meta: ctx.initialMeta } : undefined),
+    createInitialBoothSession({ meta: ctx.initialMeta }),
   );
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -97,7 +95,9 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
   const [stripRevealed, setStripRevealed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
-  const [handingOff, setHandingOff] = useState(false);
+  const [savingToInvite, setSavingToInvite] = useState(false);
+  const [savedStripUrl, setSavedStripUrl] = useState<string | null>(dateContext.savedStripUrl ?? null);
+  const [savedCurrentPrint, setSavedCurrentPrint] = useState(false);
   const [stampNow, setStampNow] = useState(() => new Date());
   /** Signature (frame + look + text) of the strip currently hanging from the dispenser. */
   const [renderedSignature, setRenderedSignature] = useState<string | null>(null);
@@ -241,6 +241,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
         .then((dataUrl) => {
           if (cancelled) return;
           setRenderedSignature(renderSignature);
+          setSavedCurrentPrint(false);
           dispatch({ type: BoothActionType.FinishPrinting, dataUrl });
         })
         .catch(() => {
@@ -326,6 +327,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
     if (!readyToPrint) return;
     setNotice(null);
     setSaveFeedback(null);
+    setSavedCurrentPrint(false);
     setStripRevealed(false);
     dispatch({ type: BoothActionType.StartPrinting });
 
@@ -372,33 +374,76 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
     }
   };
 
-  const handleUseInInvite = async () => {
-    if (!state.printedDataUrl || handingOff) return;
-    setHandingOff(true);
+  const handleSaveToInvite = async () => {
+    if (!state.printedDataUrl || savingToInvite || !dateContext.canSaveToInvite || !dateContext.uploadsEnabled) {
+      return;
+    }
+    setSavingToInvite(true);
     setNotice(null);
+    setSaveFeedback(null);
+
     try {
-      const compactDataUrl = await renderStripForHandoff({
+      const blob = await renderStripForUpload({
         frameId: state.frameId,
         filmLookId: state.filmLookId,
         shots: state.shots,
         meta: state.meta,
         now: stampNow,
       });
-      const saved = await savePendingBoothStrip({
-        dataUrl: compactDataUrl,
-        frameId: state.frameId,
-        createdAt: Date.now(),
+      const contentType =
+        blob.type === BoothStripUploadMime.Png || blob.type === BoothStripUploadMime.Webp
+          ? blob.type
+          : BoothStripUploadMime.Jpeg;
+
+      const endpoint = `/api/invites/${encodeURIComponent(dateContext.inviteSlug)}/booth-strip`;
+      const presignRes = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "presign", contentType, size: blob.size }),
       });
-      if (!saved) {
-        setNotice("Your browser blocked temporary handoff storage. Save PNG above and upload it in the studio.");
-        setHandingOff(false);
-        return;
+      const presignJson = (await presignRes.json().catch(() => ({}))) as {
+        uploadUrl?: string;
+        publicUrl?: string;
+        error?: string;
+      };
+      if (!presignRes.ok || !presignJson.uploadUrl || !presignJson.publicUrl) {
+        throw new Error(presignJson.error ?? "Could not prepare upload. Save PNG above instead.");
       }
-      track("booth_to_invite_clicked", { frame: state.frameId });
-      router.push(`/dashboard/invites/new?${BOOTH_HANDOFF_QUERY_PARAM}=${BOOTH_HANDOFF_QUERY_VALUE}`);
-    } catch {
-      setNotice("Could not prepare your strip for the invite studio. Save PNG above and upload it directly.");
-      setHandingOff(false);
+
+      const putRes = await fetch(presignJson.uploadUrl, {
+        method: "PUT",
+        headers: { "Content-Type": contentType },
+        body: blob,
+      });
+      if (!putRes.ok) {
+        throw new Error("Could not upload your strip. Please try again or Save PNG.");
+      }
+
+      const commitRes = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "commit", publicUrl: presignJson.publicUrl }),
+      });
+      const commitJson = (await commitRes.json().catch(() => ({}))) as {
+        boothStripUrl?: string;
+        error?: string;
+      };
+      if (!commitRes.ok || !commitJson.boothStripUrl) {
+        throw new Error(commitJson.error ?? "Could not attach strip to your invite.");
+      }
+
+      setSavedStripUrl(commitJson.boothStripUrl);
+      setSavedCurrentPrint(true);
+      setSaveFeedback("Saved onto your invite keepsake ♥");
+      track("booth_strip_attached", { frame: state.frameId });
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "Could not save to your invite. Save PNG above to keep it on your phone.",
+      );
+    } finally {
+      setSavingToInvite(false);
     }
   };
 
@@ -538,6 +583,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                     onClick={() => {
                       setSaveFeedback(null);
                       setNotice(null);
+                      setSavedCurrentPrint(false);
                       setStripRevealed(false);
                       dispatch({ type: BoothActionType.ResetSession });
                     }}
@@ -548,6 +594,39 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
+                  {dateContext.canSaveToInvite && dateContext.uploadsEnabled ? (
+                    savedCurrentPrint ? (
+                      <Link
+                        href={dateContext.backHref}
+                        className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#2e5237] bg-[#366141] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#2c5035]"
+                      >
+                        <span>Saved to our invite ♥ · View on invite →</span>
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={savingToInvite || stripRefreshing}
+                        onClick={() => void handleSaveToInvite()}
+                        className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28] disabled:opacity-60"
+                      >
+                        <span>
+                          {savingToInvite
+                            ? "Saving to our invite…"
+                            : savedStripUrl
+                              ? "Update strip on our invite ♥"
+                              : "Save to our invite ♥"}
+                        </span>
+                      </button>
+                    )
+                  ) : (
+                    <Link
+                      href={dateContext.backHref}
+                      className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28]"
+                    >
+                      <span>← {dateContext.backLabel}</span>
+                    </Link>
+                  )}
+
                   <button
                     type="button"
                     onClick={handleDownload}
@@ -562,24 +641,13 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                   >
                     Share
                   </button>
-                  {dateContext ? (
-                    <Link
-                      href={dateContext.backHref}
-                      className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28]"
-                    >
-                      <span>← {dateContext.backLabel}</span>
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={handingOff || stripRefreshing}
-                      onClick={() => void handleUseInInvite()}
-                      className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28] disabled:opacity-60"
-                    >
-                      <span>{handingOff ? "Preparing…" : "Use in a date invite →"}</span>
-                    </button>
-                  )}
                 </div>
+
+                {!dateContext.canSaveToInvite && (
+                  <p className="text-center text-[11.5px] text-[#7c6852]">
+                    Once they say yes, you can save your date strip right onto this invite.
+                  </p>
+                )}
 
                 {saveFeedback && (
                   <p role="status" aria-live="polite" className="text-center font-mono text-[11.5px] text-[#5c4329]">
@@ -596,6 +664,35 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
               BELOW-SHELF COZY STATIONERY TRAY: Shot Slots + 5 Frames + 4 Looks
              ================================================================= */}
           <div className="mt-6 flex w-full max-w-[700px] flex-col gap-4">
+            {/* Existing keepsake strip already saved on this Date Invite */}
+            {savedStripUrl && (
+              <div className="flex items-center justify-between gap-3 rounded-[14px] border border-[#d6c6aa] bg-[#faf6ea]/95 px-3.5 py-2.5 shadow-[0_8px_20px_-14px_rgba(52,32,14,0.25)]">
+                <div className="flex min-w-0 items-center gap-3">
+                  <Image
+                    src={savedStripUrl}
+                    alt="Saved date photostrip on this invite"
+                    width={42}
+                    height={96}
+                    unoptimized
+                    className="h-14 w-auto shrink-0 rounded-[4px] border border-[#cbb998] bg-white object-contain shadow-xs"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-mono text-[10px] tracking-[0.12em] text-[#781721] uppercase">
+                      Saved on your invite
+                    </p>
+                    <p className="truncate text-[13px] font-medium text-[#2b1b0f]">
+                      Your couple photostrip is pinned to this invite
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href={dateContext.backHref}
+                  className="shrink-0 rounded-[8px] border border-[#4b331d]/40 bg-[#fffdf8] px-3 py-1.5 text-[12px] font-semibold text-[#2b1b0f] transition hover:bg-[#f2e8d5]"
+                >
+                  View invite →
+                </Link>
+              </div>
+            )}
             {/* Compact photo slots strip so you can retake or swap any individual pose */}
             <div className="rounded-[14px] border border-[#d6c6aa] bg-[#faf6ea]/92 p-3.5 shadow-[0_8px_20px_-14px_rgba(52,32,14,0.25)]">
               <div className="mb-2.5 flex items-baseline justify-between gap-2">

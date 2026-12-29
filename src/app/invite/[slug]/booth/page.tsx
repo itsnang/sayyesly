@@ -8,10 +8,11 @@ import { TrackOnMount } from "@/lib/analytics/track-on-mount";
 import { getCurrentUser } from "@/lib/auth/session";
 import { AnswerKind } from "@/lib/enums";
 import { SITE_TITLE } from "@/lib/site";
+import { isUploadConfigured } from "@/lib/storage/r2";
 
 export const metadata: Metadata = {
   title: `Date Photobooth · ${SITE_TITLE}`,
-  description: "Snap a cozy photostrip together on your date — right in your browser, nothing uploaded to a server.",
+  description: "Snap a cozy photostrip together on your date and save it right onto your invite keepsake.",
   robots: { index: false, follow: false },
 };
 
@@ -83,10 +84,14 @@ export default async function InviteBoothPage({ params }: PageProps<"/invite/[sl
 
   const recipient = invite.recipientName.trim();
   const dateContext: BoothDateContext = {
+    inviteSlug: invite.slug,
     backHref: `/invite/${encodeURIComponent(slug)}`,
     backLabel: "Back to our invite",
     badgeLabel: recipient ? `Date booth · with ${recipient}` : "Our date photobooth",
     subtitle: isCreator && !saidYes ? "Previewing your date photobooth" : "Snap a keepsake strip together",
+    canSaveToInvite: saidYes,
+    uploadsEnabled: isUploadConfigured(),
+    savedStripUrl: invite.answer?.boothStripUrl ?? null,
     initialMeta: {
       caption: placeOrActivity,
       ...(dateLabel ? { dateLabel } : {}),

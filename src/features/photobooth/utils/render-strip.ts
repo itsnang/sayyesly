@@ -1,6 +1,6 @@
 "use client";
 
-import { BOOTH_HANDOFF_MAX_DATA_URL_BYTES } from "@/lib/booth-handoff";
+import { BOOTH_STRIP_MAX_UPLOAD_BYTES } from "@/lib/booth-strip-upload";
 import { FilmLookId, FrameId, StripSaveOutcome } from "../enums";
 import type { CapturedShot, StripMeta } from "../types";
 import { renderClassicGridFrame } from "./frames/classic-grid";
@@ -89,13 +89,13 @@ export async function renderStripToDataUrl(options: RenderStripOptions): Promise
 }
 
 /**
- * Renders a compact JPEG data URL, guaranteed under `BOOTH_HANDOFF_MAX_DATA_URL_BYTES`,
- * for carrying a printed strip into a date invite (see `lib/booth-handoff`).
+ * Renders a compact JPEG Blob, guaranteed under `BOOTH_STRIP_MAX_UPLOAD_BYTES`,
+ * ready to upload onto a confirmed Date Invite via `/api/invites/[slug]/booth-strip`.
  */
-export async function renderStripForHandoff(options: RenderStripOptions): Promise<string> {
+export async function renderStripForUpload(options: RenderStripOptions): Promise<Blob> {
   const source = await renderStripToCanvas(options);
 
-  return encodeWithinBudget((attempt) => {
+  const dataUrl = encodeWithinBudget((attempt) => {
     const { width, height } = computeHandoffSize(source.width, source.height, attempt.scale);
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -108,7 +108,10 @@ export async function renderStripForHandoff(options: RenderStripOptions): Promis
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(source, 0, 0, width, height);
     return canvas.toDataURL("image/jpeg", attempt.quality);
-  }, BOOTH_HANDOFF_MAX_DATA_URL_BYTES);
+  }, BOOTH_STRIP_MAX_UPLOAD_BYTES);
+
+  const response = await fetch(dataUrl);
+  return response.blob();
 }
 
 /** Builds a clean download filename for a rendered strip PNG. */

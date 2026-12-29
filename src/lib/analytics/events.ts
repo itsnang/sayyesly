@@ -34,7 +34,7 @@ export type AnalyticsEvents = {
   booth_opened: NoProps;
   booth_strip_printed: { frame: BoothFrameId; look: BoothFilmLookId };
   booth_strip_saved: { frame: BoothFrameId; channel: BoothSaveChannel };
-  booth_to_invite_clicked: { frame: BoothFrameId };
+  booth_strip_attached: { frame: BoothFrameId };
   login_started: NoProps;
   creator_signed_up: { canDm: boolean };
   login_completed: { canDm: boolean };

@@ -20,6 +20,8 @@ export const answers = pgTable("answers", {
   startsAt: timestamp("starts_at", { withTimezone: true }),
   note: text("note"),
   noDodges: integer("no_dodges").notNull().default(0),
+  // Optional couple photostrip saved together on their confirmed date from /invite/[slug]/booth.
+  boothStripUrl: text("booth_strip_url"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

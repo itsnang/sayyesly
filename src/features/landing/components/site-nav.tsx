@@ -6,8 +6,8 @@ import { trackClick } from "@/lib/analytics/track";
 export function SiteNav() {
   return (
     <header className="sticky top-0 z-40 border-b border-ink/10 bg-canvas/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3.5 text-[13px] sm:px-8 sm:py-4 sm:text-[14px] lg:grid lg:grid-cols-[1fr_auto_1fr]">
-        <nav aria-label="Sections" className="hidden gap-4 whitespace-nowrap text-muted lg:flex xl:gap-6">
+      <div className="mx-auto grid max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-5 py-4 text-[14px] sm:px-8">
+        <nav aria-label="Sections" className="hidden gap-6 whitespace-nowrap text-muted lg:flex">
           <a href="#how" className="hover:text-ink">
             How it goes
           </a>
@@ -23,24 +23,18 @@ export function SiteNav() {
           <a href="#faq" className="hover:text-ink">
             FAQ
           </a>
-          <Link href="/booth" className="hover:text-ink">
-            Photobooth
-          </Link>
         </nav>
-        <Link href="/" aria-label="sayyesly, home" className="shrink-0 lg:col-start-2 lg:justify-self-center">
-          <Wordmark className="h-8 w-auto sm:h-11" />
+        <Link href="/" aria-label="sayyesly, home" className="col-start-1 justify-self-start lg:col-start-2 lg:justify-self-center">
+          <Wordmark className="h-9 w-auto sm:h-11" />
         </Link>
-        <div className="flex items-center justify-end gap-2.5 whitespace-nowrap sm:gap-4 lg:col-start-3">
-          <Link href="/booth" className="inline-block py-2 text-muted hover:text-ink lg:hidden">
-            Photobooth
-          </Link>
+        <div className="col-start-3 flex items-center justify-end gap-3 whitespace-nowrap sm:gap-4">
           <Link href="/login" className="inline-block py-2 text-muted hover:text-ink">
             Log in
           </Link>
           <Link
             href="/dashboard/invites/new"
             {...trackClick("make_invite_clicked", { location: CtaLocation.Nav })}
-            className="rounded-[6px] border-[1.5px] border-ink px-4 py-1.5 text-ink transition hover:bg-ink hover:text-canvas max-sm:px-2.5 max-sm:text-[13px]"
+            className="rounded-[6px] border-[1.5px] border-ink px-4 py-1.5 text-ink transition hover:bg-ink hover:text-canvas max-sm:px-3 max-sm:text-[13px]"
           >
             Make an invite
           </Link>
