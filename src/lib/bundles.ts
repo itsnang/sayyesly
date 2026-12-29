@@ -49,7 +49,7 @@ export const BUNDLES: readonly BundleDefinition[] = [
     id: BundleId.AllThemes,
     name: "All-Themes Pass",
     priceCents: 249,
-    themeIds: ["love-notes", "valentine-kitten", "envelope", "binder"],
+    themeIds: ["love-notes", "valentine-kitten", "sweet-file", "envelope", "binder"],
     window: null,
   },
 ];
