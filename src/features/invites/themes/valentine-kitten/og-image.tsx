@@ -173,74 +173,9 @@ export async function renderValentineKittenOgImage({ question }: OgImageInput) {
             padding: "56px 68px 46px 76px",
           }}
         >
-          {/* Cupid Kitten centerpiece: wings behind + cutout kitten + heart headband + Cupid arrow */}
+          {/* Clean cutout kitten centerpiece */}
           <div style={{ position: "relative", width: 350, height: 359, marginRight: 62, display: "flex", flexShrink: 0 }}>
-            {/* Miniature feathered Cupid wings peeking behind shoulders */}
-            <svg width="414" height="194" viewBox="0 0 320 150" style={{ position: "absolute", top: 108, left: -32 }}>
-              <path
-                d="M118 76 C92 38, 44 16, 14 26 C8 38, 22 52, 46 58 C24 58, 12 69, 20 80 C28 89, 49 88, 66 84 C44 92, 35 104, 46 112 C62 121, 98 106, 118 90 Z"
-                fill="#fff6f8"
-                stroke="#e4bac5"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M108 78 C86 56, 56 44, 34 45 M106 84 C84 74, 58 72, 38 75 M108 89 C90 92, 70 96, 56 104"
-                fill="none"
-                stroke="#e8c3ce"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-              <path
-                d="M202 76 C228 38, 276 16, 306 26 C312 38, 298 52, 274 58 C296 58, 308 69, 300 80 C292 89, 271 88, 254 84 C276 92, 285 104, 274 112 C258 121, 222 106, 202 90 Z"
-                fill="#fff6f8"
-                stroke="#e4bac5"
-                strokeWidth="1.8"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M212 78 C234 56, 264 44, 286 45 M214 84 C236 74, 262 72, 282 75 M212 89 C230 92, 250 96, 264 104"
-                fill="none"
-                stroke="#e8c3ce"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-            </svg>
-
-            {/* Real cutout kitten */}
             <img src={`data:image/png;base64,${cat}`} alt="" width={350} height={359} style={{ position: "relative" }} />
-
-            {/* Red velvet heart-antennae headband */}
-            <svg width="196" height="108" viewBox="0 0 220 120" style={{ position: "absolute", top: -52, left: 77 }}>
-              <path d="M84 85 C74 66, 62 56, 56 42" fill="none" stroke="#a61c38" strokeWidth="3.4" strokeLinecap="round" />
-              <path d="M136 85 C146 66, 158 56, 164 42" fill="none" stroke="#a61c38" strokeWidth="3.4" strokeLinecap="round" />
-              <g transform="translate(54 38) rotate(-14)">
-                <path
-                  d="M0 15 C-11 7, -20 -4, -18 -13 C-16 -21, -7 -23, -1 -17 C0 -16, 0.6 -15, 1 -14 C1.6 -15, 2.2 -16, 3.2 -17 C9 -23, 18 -21, 19 -12 C20 -3, 11 7, 0 15 Z"
-                  fill={COLORS.accent}
-                />
-              </g>
-              <g transform="translate(166 38) rotate(14)">
-                <path
-                  d="M0 15 C-11 7, -20 -4, -18 -13 C-16 -21, -7 -23, -1 -17 C0 -16, 0.6 -15, 1 -14 C1.6 -15, 2.2 -16, 3.2 -17 C9 -23, 18 -21, 19 -12 C20 -3, 11 7, 0 15 Z"
-                  fill={COLORS.accent}
-                />
-              </g>
-              <path d="M44 106 C58 76, 162 76, 176 106" fill="none" stroke={COLORS.accentDeep} strokeWidth="8.5" strokeLinecap="round" />
-              <g transform="translate(110 83)">
-                <path d="M0 0 C-9 -8, -19 -6, -17 1 C-15 7, -6 5, 0 1 Z" fill="#e13455" />
-                <path d="M0 0 C9 -8, 19 -6, 17 1 C15 7, 6 5, 0 1 Z" fill={COLORS.accent} />
-                <circle cx="0" cy="0.5" r="3.4" fill={COLORS.accentDeep} />
-              </g>
-            </svg>
-
-            {/* Tiny hovering Cupid arrow */}
-            <svg width="68" height="42" viewBox="0 0 64 38" style={{ position: "absolute", top: 32, right: -22 }}>
-              <path d="M7 22 L15 15 L19 19 L11 26 Z" fill="#f7b4c4" stroke={COLORS.accent} strokeWidth="1.3" strokeLinejoin="round" />
-              <path d="M11 26 L19 19 L23 23 L15 30 Z" fill="#fde3e9" stroke={COLORS.accent} strokeWidth="1.3" strokeLinejoin="round" />
-              <line x1="12" y1="24" x2="48" y2="12" stroke={COLORS.gold} strokeWidth="2.8" strokeLinecap="round" />
-              <path d="M47 11 L57 8.5 L51 16.5 Z" fill={COLORS.accent} />
-            </svg>
           </div>
 
           <div
@@ -302,14 +237,6 @@ export async function renderValentineKittenOgImage({ question }: OgImageInput) {
                           strokeWidth={3.2}
                           strokeLinecap="round"
                         />
-                        <path
-                          d="M115 4 L123 7 L117 12"
-                          fill="none"
-                          stroke={COLORS.accent}
-                          strokeWidth={2.5}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
                       </svg>
                     </div>
                     {token.trailing && <span>{token.trailing}</span>}
@@ -332,7 +259,7 @@ export async function renderValentineKittenOgImage({ question }: OgImageInput) {
                 marginTop: 34,
               }}
             >
-              two buttons · one is shy on feb 14
+              two buttons · one keeps running
             </div>
           </div>
         </div>

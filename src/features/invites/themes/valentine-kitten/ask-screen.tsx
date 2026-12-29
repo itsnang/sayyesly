@@ -14,13 +14,13 @@ type Paw = { id: number; left: number; top: number; rotate: number };
 let pawId = 0;
 
 const NO_LINES = [
-  "cupid already aimed the arrow",
-  "wait, the kitten brought flowers",
-  "that button is shy on feb 14",
-  "be my valentine, come on",
-  "try the sweet red one instead",
-  "the wings are literally fluttering for you",
-  "one tap on yes — cupid promises",
+  "nice try",
+  "wrong button",
+  "it moved again",
+  "are you sure?",
+  "too slow",
+  "try the other one",
+  "okay, one more chance",
 ];
 
 type AskScreenProps = {
@@ -223,7 +223,7 @@ export function AskScreen({
               }}
             >
               <WobblyBorder color={COLORS.accent} shadow="3px 4px 0 rgba(152, 22, 48, 0.26)" />
-              yes!
+              yes
             </button>
 
             <button

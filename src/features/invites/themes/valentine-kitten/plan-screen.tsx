@@ -9,7 +9,7 @@ import { NOTE_MAX_LENGTH } from "../../utils/answer";
 import { timesFor } from "../../utils/time-of-day";
 import { formatInZone, MONTHS, parseIsoDate, timeLabel as sharedTimeLabel, timezoneLabel } from "../shared/format";
 import { isoDate, usePlanSelection, type PlanSelection } from "../shared/use-plan-selection";
-import { CatMood, CupidWingsOverlay, DEFAULT_CAT_IMAGE, HeartHeadbandOverlay } from "./cat-illustration";
+import { DEFAULT_CAT_IMAGE } from "./cat-illustration";
 import { HeartDateCircle, PillButton, TapeStrip, WobbleFilter, WobblyBorder } from "./ornaments";
 import { COLORS } from "./palette";
 
@@ -68,7 +68,7 @@ export function PlanScreen({ invite, busy, error, onConfirm }: PlanScreenProps) 
         }}
       >
         <div style={{ position: "relative", width: "min(560px, 100%)" }}>
-          {/* Peeking Cupid Kitten perched over the top-right corner of the Valentine postcard */}
+          {/* Peeking kitten perched over the top-right corner of the postcard */}
           <div
             aria-hidden="true"
             style={{
@@ -80,8 +80,6 @@ export function PlanScreen({ invite, busy, error, onConfirm }: PlanScreenProps) 
             }}
           >
             <div style={{ position: "relative", width: 88, animation: "vk-wave 2.8s ease-in-out infinite", transformOrigin: "50% 100%" }}>
-              <CupidWingsOverlay mood={selection.choice ? CatMood.Joy : CatMood.Idle} />
-              <HeartHeadbandOverlay />
               <div style={{ position: "relative", zIndex: 2 }}>
                 <Image src={DEFAULT_CAT_IMAGE} alt="" width={88} height={88} style={{ display: "block", width: 88, height: "auto" }} />
               </div>
