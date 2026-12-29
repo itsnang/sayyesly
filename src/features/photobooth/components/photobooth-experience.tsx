@@ -458,13 +458,11 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
           badgeLabel={dateContext?.badgeLabel}
         />
 
-        <main className="mx-auto flex w-full max-w-[940px] flex-1 flex-col items-center px-3 pt-10 pb-16 sm:px-6 sm:pt-16">
-          {/* Date context ribbon when opened from a confirmed Date Invite */}
-          {dateContext && (
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#cbb998] bg-[#faf6ea]/95 px-3.5 py-1 text-[12px] font-medium text-[#4a341e] shadow-sm">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-[#8c1b24]" />
-              <span>{dateContext.subtitle ?? "Snap a keepsake strip together"}</span>
-            </div>
+        <main className="mx-auto flex w-full max-w-[940px] flex-1 flex-col items-center px-3 pt-8 pb-16 sm:px-6 sm:pt-14">
+          {!dateContext.canSaveToInvite && dateContext.subtitle && (
+            <p className="mb-4 font-mono text-[11px] tracking-[0.1em] text-[#6d553c] uppercase">
+              {dateContext.subtitle}
+            </p>
           )}
 
           {notice && (
@@ -600,7 +598,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                         href={dateContext.backHref}
                         className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#2e5237] bg-[#366141] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#2c5035]"
                       >
-                        <span>Saved to our invite ♥ · View on invite →</span>
+                        <span>Saved to our invite ♥ — View invite →</span>
                       </Link>
                     ) : (
                       <button

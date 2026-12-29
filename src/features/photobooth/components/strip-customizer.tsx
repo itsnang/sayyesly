@@ -49,7 +49,7 @@ export function StripCustomizer({
         <div className="mb-2 flex items-baseline justify-between gap-2">
           <h2 className={GROUP_LABEL}>Frame</h2>
           <p className="truncate font-hand text-[17px] leading-none text-[#3a2515]">
-            {frameSpec.name} · {frameSpec.shotCount} shots
+            {frameSpec.name} ({frameSpec.shotCount} shots)
           </p>
         </div>
         <div role="group" aria-label="Strip frame" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
@@ -94,7 +94,7 @@ export function StripCustomizer({
                 disabled={busy}
                 onClick={() => onSelectFilmLook(id)}
                 className={cx(
-                  "flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full border-[1.5px] px-2.5 py-1.5 text-[12.5px] leading-[1.1] font-semibold transition active:translate-y-px disabled:opacity-50",
+                  "flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-[8px] border-[1.5px] px-2.5 py-1.5 text-[12.5px] leading-[1.1] font-semibold transition active:translate-y-px disabled:opacity-50",
                   selected
                     ? "border-[#26180e] bg-[#26180e] text-[#fdf7ec]"
                     : "border-[#7a5330]/60 bg-[#fbf3e2] text-[#2d1c0f] hover:bg-[#fffaf0]",
@@ -102,7 +102,7 @@ export function StripCustomizer({
               >
                 <span
                   aria-hidden="true"
-                  className="size-3.5 shrink-0 rounded-full border border-black/25"
+                  className="size-3.5 shrink-0 rounded-[3px] border border-black/25"
                   style={{ background: LOOK_SWATCH[id] }}
                 />
                 <span className="min-w-0 text-center">{getFilmLookSpec(id).name}</span>

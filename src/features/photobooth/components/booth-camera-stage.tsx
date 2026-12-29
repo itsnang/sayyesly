@@ -142,19 +142,10 @@ export function BoothCameraStage({
               style={{ filter: look.cssFilter }}
             />
 
-            {/* Minimal floating top overlay inside tablet glass: shot counter + icon pills */}
+            {/* Minimal floating top overlay inside tablet glass: shot counter + crisp square controls */}
             <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-10 flex items-center justify-between gap-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#f8f1e2] uppercase backdrop-blur-sm">
-                <span
-                  aria-hidden="true"
-                  className={cx(
-                    "size-1.5 rounded-full",
-                    cameraStatus === "live" ? "bg-[#f4b342] shadow-[0_0_6px_#f4b342]" : "bg-[#9c8c7b]",
-                  )}
-                />
-                <span>
-                  {capturedCount}/{requiredCount}
-                </span>
+              <span className="inline-flex items-center rounded-[4px] bg-black/55 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-[0.1em] text-[#f8f1e2] uppercase backdrop-blur-sm">
+                {cameraStatus === "live" ? `LIVE ${capturedCount}/${requiredCount}` : `${capturedCount}/${requiredCount}`}
               </span>
 
               <div className="pointer-events-auto flex items-center gap-1">
@@ -167,7 +158,7 @@ export function BoothCameraStage({
                       aria-label={mirrored ? "Mirror preview on" : "Mirror preview off"}
                       title="Mirror"
                       className={cx(
-                        "grid size-7 place-items-center rounded-full backdrop-blur-sm transition",
+                        "grid size-7 place-items-center rounded-[5px] backdrop-blur-sm transition",
                         mirrored ? "bg-[#f7efe0] text-[#22160d]" : "bg-black/50 text-[#f8f1e2] hover:bg-black/70",
                       )}
                     >
@@ -182,7 +173,7 @@ export function BoothCameraStage({
                       onClick={onSwitchFacing}
                       aria-label={facing === CameraFacing.User ? "Switch to rear camera" : "Switch to front camera"}
                       title="Flip camera"
-                      className="grid size-7 place-items-center rounded-full bg-black/50 text-[#f8f1e2] backdrop-blur-sm transition hover:bg-black/70"
+                      className="grid size-7 place-items-center rounded-[5px] bg-black/50 text-[#f8f1e2] backdrop-blur-sm transition hover:bg-black/70"
                     >
                       <svg viewBox="0 0 20 20" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M4.5 7.5A6 6 0 0 1 15 6l1-1v3.5h-3.5l1.2-1.2" />
@@ -197,7 +188,7 @@ export function BoothCameraStage({
                   onClick={() => bulkInputRef.current?.click()}
                   aria-label="Upload photos from gallery"
                   title="Upload photos"
-                  className="inline-flex h-7 items-center gap-1 rounded-full bg-black/55 px-2.5 text-[10.5px] font-medium text-[#f8f1e2] backdrop-blur-sm transition hover:bg-black/75 disabled:opacity-45"
+                  className="inline-flex h-7 items-center gap-1 rounded-[5px] bg-black/55 px-2 text-[10.5px] font-medium text-[#f8f1e2] backdrop-blur-sm transition hover:bg-black/75 disabled:opacity-45"
                 >
                   <svg viewBox="0 0 20 20" aria-hidden="true" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M10 13V4.5m0 0L6.8 7.7M10 4.5l3.2 3.2" />
@@ -211,7 +202,7 @@ export function BoothCameraStage({
             {/* Standby / camera-off overlay inside portrait viewfinder */}
             {cameraStatus !== "live" && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_35%,#35271d,#19120d_82%)] px-4 pt-8 pb-4 text-center text-[#f7eedf]">
-                <div className="mb-2.5 grid size-11 place-items-center rounded-full border border-[#a78655]/55 bg-[#291e15]">
+                <div className="mb-2.5 grid size-11 place-items-center rounded-[8px] border border-[#a78655]/55 bg-[#291e15]">
                   <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 text-[#e8d2ae]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M4 8a2 2 0 0 1 2-2h2l1.4-2h5.2L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z" />
                     <circle cx="12" cy="12.5" r="3.2" />
@@ -265,7 +256,7 @@ export function BoothCameraStage({
                 >
                   {countdownSeconds}
                 </span>
-                <span className="mt-1 rounded-full bg-black/55 px-2.5 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#fff6e6] uppercase">
+                <span className="mt-1 rounded-[4px] bg-black/55 px-2 py-0.5 font-mono text-[10px] tracking-[0.12em] text-[#fff6e6] uppercase">
                   Pose {(activeSlotIndex ?? 0) + 1}/{requiredCount}
                 </span>
               </div>
@@ -301,22 +292,16 @@ export function BoothCameraStage({
               <path d="M233 78 Q224 78 224 93" />
             </svg>
 
-            {/* Centered vintage cream scalloped ticket button: • GET RECEIPT • */}
+            {/* Centered vintage cream ticket button */}
             <button
               type="button"
               disabled={isPrinting}
               onClick={handlePlaquePress}
               className={cx(
-                "relative z-10 inline-flex min-h-10 items-center justify-center gap-2 rounded-[5px] border-[1.5px] border-[#6b501d] bg-[#f7f2e3] px-5 py-2 font-serif text-[13px] font-bold tracking-[0.14em] text-[#4c3814] uppercase shadow-[0_4px_12px_rgba(36,22,4,0.35),inset_0_0_0_2px_#f7f2e3,inset_0_0_0_3px_rgba(149,114,46,0.32)] transition hover:bg-[#fffcf2] active:translate-y-px disabled:opacity-65",
+                "relative z-10 inline-flex min-h-10 items-center justify-center rounded-[4px] border-[1.5px] border-[#6b501d] bg-[#f7f2e3] px-5 py-2 font-serif text-[13px] font-bold tracking-[0.16em] text-[#4c3814] uppercase shadow-[0_4px_12px_rgba(36,22,4,0.35),inset_0_0_0_2px_#f7f2e3,inset_0_0_0_3px_rgba(149,114,46,0.32)] transition hover:bg-[#fffcf2] active:translate-y-px disabled:opacity-65",
               )}
             >
-              <span aria-hidden="true" className="text-[10px] opacity-65">
-                •
-              </span>
               <span>{plaqueLabel}</span>
-              <span aria-hidden="true" className="text-[10px] opacity-65">
-                •
-              </span>
             </button>
 
             {/* Tiny quick retake / status cue below plaque button */}

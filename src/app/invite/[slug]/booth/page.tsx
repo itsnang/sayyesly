@@ -87,7 +87,7 @@ export default async function InviteBoothPage({ params }: PageProps<"/invite/[sl
     inviteSlug: invite.slug,
     backHref: `/invite/${encodeURIComponent(slug)}`,
     backLabel: "Back to our invite",
-    badgeLabel: recipient ? `Date booth · with ${recipient}` : "Our date photobooth",
+    badgeLabel: recipient ? `Date booth — with ${recipient}` : "Our date photobooth",
     subtitle: isCreator && !saidYes ? "Previewing your date photobooth" : "Snap a keepsake strip together",
     canSaveToInvite: saidYes,
     uploadsEnabled: isUploadConfigured(),

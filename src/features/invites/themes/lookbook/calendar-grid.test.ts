@@ -7,6 +7,7 @@ import {
 
 const stubFont = () => ({ variable: "", className: "" });
 mock.module("server-only", () => ({}));
+mock.module("next/font/local", () => ({ default: stubFont }));
 mock.module("next/font/google", () => ({
   Abril_Fatface: stubFont,
   Architects_Daughter: stubFont,
