@@ -154,7 +154,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             name: "Valentine Kitten",
             edition: "valentine",
             src: "/themes/valentine-kitten.png",
-            alt: "the Valentine Kitten Theme: a blush cupid kitten Valentine invite",
+            alt: "the Valentine Kitten Theme: a blush rose kitten Valentine invite",
             price: valentineKittenPrice,
           },
         ]

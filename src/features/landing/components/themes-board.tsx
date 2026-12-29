@@ -203,12 +203,12 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
               <StudioPrint
                 index={indexOf("valentine-kitten")}
                 src="/themes/valentine-kitten.png"
-                alt="the Valentine Kitten Theme: a blush cupid kitten Valentine invite"
+                alt="the Valentine Kitten Theme: a blush rose kitten Valentine invite"
                 caption="valentine kitten"
                 price={valentineKittenPrice}
                 stampLabel="valentine"
                 stampTilt="rotate-[6deg]"
-                note="Playful cupid kitten on blush stationery with your question, a song and a keepsake card."
+                note="Sweet rose-paper kitten invite with a runaway No, a song and a keepsake card."
                 href="/demo?theme=valentine-kitten"
                 tapeLayout="skewed-right"
                 featured

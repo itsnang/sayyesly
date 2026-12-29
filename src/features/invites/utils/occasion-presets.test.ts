@@ -12,7 +12,7 @@ describe("occasionPresetPatch", () => {
   test("includes all ten expected occasion preset chips with Valentine presets first", () => {
     expect(OCCASION_PRESETS.map((p) => p.label)).toEqual([
       "Be My Valentine 💌",
-      "Cupid Kitten 💘",
+      "Valentine Kitten",
       "Valentine's Chapters",
       "Patisserie / Café Date",
       "Christmas 🎄",
@@ -34,7 +34,7 @@ describe("occasionPresetPatch", () => {
     expect(occasionPresetPatch(preset, ["kitten-soft"]).themeId).toBeUndefined();
   });
 
-  test("Cupid Kitten preset switches to valentine-kitten only when offered", () => {
+  test("Valentine Kitten preset switches to valentine-kitten only when offered", () => {
     const preset = byId(OccasionPresetId.ValentineKitten);
     const patchWithTheme = occasionPresetPatch(preset, ["kitten-soft", "valentine-kitten"]);
     expect(patchWithTheme.themeId).toBe("valentine-kitten");

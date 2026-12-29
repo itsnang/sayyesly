@@ -368,7 +368,7 @@ export default async function ValentinePage() {
                 <Tape className={`-top-3 left-6 -rotate-[8deg] ${TAPE_TONE}`} />
                 <Tape className={`-top-3 right-6 rotate-[11deg] ${TAPE_TONE}`} />
                 <Link href="/demo?theme=valentine-kitten" className="group relative block aspect-[4/5] overflow-hidden bg-[#f7e7ea]">
-                  <Image src="/themes/valentine-kitten.png" alt="the Valentine Kitten Theme: a blush cupid kitten Valentine invite" fill sizes="(max-width: 1024px) 92vw, 520px" className="object-cover object-[50%_26%] transition-transform duration-300 group-hover:scale-[1.02]" />
+                  <Image src="/themes/valentine-kitten.png" alt="the Valentine Kitten Theme: a blush rose kitten Valentine invite" fill sizes="(max-width: 1024px) 92vw, 520px" className="object-cover object-[50%_26%] transition-transform duration-300 group-hover:scale-[1.02]" />
                 </Link>
                 <div className="mt-4 flex items-baseline justify-between gap-3 border-b border-[#231b17]/12 pb-3 font-mono text-[11.5px]">
                   <span className="tracking-[0.14em] text-[#6b5d56] uppercase">plate 02 · valentine drop</span>
@@ -379,7 +379,7 @@ export default async function ValentinePage() {
                 </div>
                 <h3 className="mt-3 font-display text-[28px] leading-tight text-[#231b17]">Valentine Kitten</h3>
                 <p className="mt-1.5 max-w-[44ch] text-[14.5px] leading-relaxed text-[#6b5d56]">
-                  Playful cupid kitten on blush stationery with your question, a song and a keepsake card.
+                  Sweet rose-paper kitten invite with a runaway No, a song and a keepsake card.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-4">
                   <Link href="/dashboard/invites/new?theme=valentine-kitten" className="inline-flex items-center justify-center rounded-[5px] border-[1.5px] border-[#5e151d] bg-[#5e151d] px-4 py-2 text-[13.5px] font-medium text-[#f8f2ec] transition hover:bg-[#460f16]">

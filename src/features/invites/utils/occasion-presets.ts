@@ -48,7 +48,7 @@ export const OCCASION_PRESETS: readonly OccasionPreset[] = [
   },
   {
     id: OccasionPresetId.ValentineKitten,
-    label: "Cupid Kitten 💘",
+    label: "Valentine Kitten",
     themeId: "valentine-kitten",
     question: "will you be my *valentine*?",
     message: "the kitten and I already picked the snacks and the song",
