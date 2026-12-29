@@ -1,4 +1,3 @@
-import { EXAMPLE_PICTURE, EXAMPLE_PLAN_PHOTOS } from "../shared/example";
 import type { ThemeContent, ThemeDefinition } from "../types";
 import { LoveNotesInvite } from "./love-notes-invite";
 
@@ -12,8 +11,24 @@ export const loveNotesContent: ThemeContent = {
   example: {
     question: "will you be my *valentine*?",
     note: "We were wandering through the city when we stumbled upon a photo booth. Nothing special was planned, yet somehow those are the days we remember most.",
-    picture: EXAMPLE_PICTURE,
-    planPhotos: EXAMPLE_PLAN_PHOTOS,
+    picture: "/themes/love-notes/date-cafe.png",
+    planPhotos: [
+      {
+        url: "/themes/love-notes/date-bouquet.png",
+        alt: "Hand-drawn crimson roses and blush ranunculus bouquet wrapped in kraft paper",
+        caption: "for you",
+      },
+      {
+        url: "/themes/love-notes/date-letters.png",
+        alt: "Hand-drawn folded letters, burgundy wax seals, and blush silk ribbon",
+        caption: "love mail",
+      },
+      {
+        url: "/themes/love-notes/date-vinyl.png",
+        alt: "Hand-drawn vintage vinyl turntable, warm mugs, cherries, and Polaroids",
+        caption: "our song",
+      },
+    ],
   },
 };
 

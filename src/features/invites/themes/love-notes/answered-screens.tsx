@@ -158,7 +158,7 @@ export function MaybeLaterScreen({ justAnswered }: { justAnswered: boolean }) {
     >
       <div className="ln-rise" style={{ width: "min(380px, 100%)", textAlign: "center" }}>
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
-          <Rosebud width={52} />
+          <Rosebud width={78} />
         </div>
         <div
           style={{

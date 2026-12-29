@@ -163,7 +163,7 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
                 textAlign: "center",
               }}
             >
-            <Rosebud width={42} />
+            <Rosebud width={64} />
             <p
               style={{
                 fontFamily: "var(--ln-hand)",
@@ -256,7 +256,7 @@ export function EnvelopeOpener({ invite, onBreakSeal, onEnterZine }: EnvelopeOpe
           </div>
 
           <RibbonBow size={32} style={{ position: "absolute", right: 26, top: "48%", zIndex: 4, pointerEvents: "none" }} />
-          <FloralStamp width={56} style={{ position: "absolute", right: -14, top: 8, transform: "rotate(24deg)", zIndex: 5, pointerEvents: "none" }} />
+          <FloralStamp width={64} style={{ position: "absolute", right: -16, top: 6, transform: "rotate(22deg)", zIndex: 5, pointerEvents: "none" }} />
 
           {/* Glossy burgundy Wax Seal sitting right at the V-notch */}
           <button

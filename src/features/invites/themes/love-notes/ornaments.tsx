@@ -109,18 +109,35 @@ export function WaxSeal({
   );
 }
 
-/** Delicate single-stem line-art rosebud sitting above the poem on Ref #1's card. */
-export function Rosebud({ width = 46, color = "#6d2128", style }: { width?: number; color?: string; style?: CSSProperties }) {
+/** Delicate single-stem hand-drawn burgundy ink rosebud etching (Ref #1 card & MaybeLater). */
+export function Rosebud({ width = 62, color = "#6d2128", style }: { width?: number; color?: string; style?: CSSProperties }) {
+  if (color === "currentColor") {
+    return (
+      <svg width={width} height={Math.round(width * 0.42)} viewBox="0 0 76 32" aria-hidden="true" style={{ display: "block", ...style }}>
+        <g fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 20 C22 18, 36 15, 50 15" />
+          <path d="M22 18 C25 11, 33 10, 36 14 C32 16, 27 18, 22 18 Z" />
+          <path d="M31 17 C35 23, 42 25, 46 21 C41 20, 36 18, 31 17 Z" />
+          <path d="M50 15 C53 9, 63 8, 68 14 C64 21, 55 22, 50 15 Z" />
+          <path d="M55 13 C58 11, 63 12, 65 15" />
+        </g>
+      </svg>
+    );
+  }
   return (
-    <svg width={width} height={Math.round(width * 0.42)} viewBox="0 0 76 32" aria-hidden="true" style={{ display: "block", ...style }}>
-      <g fill="none" stroke={color} strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 20 C22 18, 36 15, 50 15" />
-        <path d="M22 18 C25 11, 33 10, 36 14 C32 16, 27 18, 22 18 Z" />
-        <path d="M31 17 C35 23, 42 25, 46 21 C41 20, 36 18, 31 17 Z" />
-        <path d="M50 15 C53 9, 63 8, 68 14 C64 21, 55 22, 50 15 Z" />
-        <path d="M55 13 C58 11, 63 12, 65 15" />
-      </g>
-    </svg>
+    <img
+      src="/themes/love-notes/rose-sprig.png"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      style={{
+        width,
+        height: "auto",
+        display: "block",
+        pointerEvents: "none",
+        ...style,
+      }}
+    />
   );
 }
 
@@ -139,8 +156,8 @@ export function RibbonBow({ size = 34, color = "#9c1420", style }: { size?: numb
   );
 }
 
-/** Perforated monochrome floral postage stamp sticking off Ref #1's right edge. */
-export function FloralStamp({ width = 58, style }: { width?: number; style?: CSSProperties }) {
+/** Perforated hand-drawn monochrome floral postage stamp sticking off Ref #1's right edge. */
+export function FloralStamp({ width = 64, style }: { width?: number; style?: CSSProperties }) {
   return (
     <div
       aria-hidden="true"
@@ -149,40 +166,24 @@ export function FloralStamp({ width = 58, style }: { width?: number; style?: CSS
         height: Math.round(width * 1.15),
         background: "#faf7f2",
         padding: 4,
-        boxShadow: "0 5px 14px rgba(64, 14, 20, 0.2)",
+        boxShadow: "0 5px 14px rgba(64, 14, 20, 0.22)",
         backgroundImage:
           "radial-gradient(circle at 4px 0, transparent 2px, #faf7f2 2.2px), radial-gradient(circle at 4px 100%, transparent 2px, #faf7f2 2.2px)",
-        border: "1.5px dotted rgba(80, 60, 60, 0.35)",
+        border: "1.5px dotted rgba(80, 60, 60, 0.38)",
         ...style,
       }}
     >
-      <svg viewBox="0 0 56 64" width="100%" height="100%">
-        <rect width="56" height="64" fill="#1e1b1c" />
-        {/* Vintage B&W hydrangea / rose cluster look */}
-        <g fill="#ece8e2" opacity="0.92">
-          <circle cx="20" cy="18" r="5" />
-          <circle cx="27" cy="14" r="5.5" />
-          <circle cx="34" cy="19" r="5" />
-          <circle cx="27" cy="23" r="5" />
-          <circle cx="17" cy="28" r="4.5" fill="#d5cfc8" />
-          <circle cx="39" cy="28" r="5.5" />
-          <circle cx="31" cy="34" r="5.5" />
-          <circle cx="22" cy="39" r="5" fill="#dfd9d2" />
-          <circle cx="38" cy="43" r="5" />
-          <circle cx="28" cy="48" r="5" fill="#cfc9c2" />
-          <circle cx="16" cy="50" r="4" fill="#beb8b1" />
-        </g>
-        <g fill="#2d2728" opacity="0.7">
-          <circle cx="20" cy="18" r="1.4" />
-          <circle cx="27" cy="14" r="1.5" />
-          <circle cx="34" cy="19" r="1.4" />
-          <circle cx="27" cy="23" r="1.5" />
-          <circle cx="39" cy="28" r="1.5" />
-          <circle cx="31" cy="34" r="1.6" />
-          <circle cx="22" cy="39" r="1.4" />
-          <circle cx="38" cy="43" r="1.4" />
-        </g>
-      </svg>
+      <img
+        src="/themes/love-notes/stamp-roses.png"
+        alt=""
+        draggable={false}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          display: "block",
+        }}
+      />
     </div>
   );
 }
@@ -249,28 +250,23 @@ export function MaskingTape({ width = 112, height = 28, style }: { width?: numbe
   );
 }
 
-/** Cute dark-chocolate cat silhouette peeking at the bottom-right of Ref #3's stamp frame! */
-export function PeekingCat({ width = 62, style }: { width?: number; style?: CSSProperties }) {
+/** Hand-drawn espresso ink cat peeking over the bottom-right corner of Ref #3's stamp frame. */
+export function PeekingCat({ width = 76, style }: { width?: number; style?: CSSProperties }) {
   return (
-    <svg width={width} height={Math.round(width * 0.65)} viewBox="0 0 96 62" aria-hidden="true" style={{ display: "block", ...style }}>
-      {/* Lying cat body & curled tail */}
-      <path
-        d="M12 52 C10 38, 22 30, 38 30 L56 30 C64 20, 74 18, 82 26 C88 32, 89 44, 86 52 Z"
-        fill="#4f1d20"
-      />
-      {/* Left & right pointy ears */}
-      <path d="M52 28 L55 12 L65 22 Z" fill="#4f1d20" />
-      <path d="M72 22 L81 11 L83 27 Z" fill="#4f1d20" />
-      {/* Tail curving left */}
-      <path d="M14 48 C4 48, 3 34, 14 34" fill="none" stroke="#4f1d20" strokeWidth="6" strokeLinecap="round" />
-      {/* Big round cream eyes */}
-      <circle cx="64" cy="31" r="4.3" fill="#faf5ee" />
-      <circle cx="76" cy="31" r="4.3" fill="#faf5ee" />
-      <circle cx="64.8" cy="31.3" r="2.2" fill="#260c0e" />
-      <circle cx="76.8" cy="31.3" r="2.2" fill="#260c0e" />
-      {/* Tiny nose */}
-      <polygon points="69,36 72,36 70.5,38" fill="#f0b6bc" />
-    </svg>
+    <img
+      src="/themes/love-notes/peeking-cat.png"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      style={{
+        width,
+        height: "auto",
+        display: "block",
+        pointerEvents: "none",
+        filter: "drop-shadow(0 3px 6px rgba(20, 3, 6, 0.28))",
+        ...style,
+      }}
+    />
   );
 }
 
@@ -319,7 +315,7 @@ export function ScallopedStampFrame({
           {caption}
         </p>
       )}
-      {withCat && <PeekingCat width={64} style={{ position: "absolute", right: -10, bottom: -12, zIndex: 4 }} />}
+      {withCat && <PeekingCat width={76} style={{ position: "absolute", right: -12, bottom: -10, zIndex: 4 }} />}
     </>
   );
 
