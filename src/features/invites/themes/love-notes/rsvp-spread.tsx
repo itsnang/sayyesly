@@ -6,7 +6,17 @@ import { timesFor } from "../../utils/time-of-day";
 import { formatInZone, MONTHS, parseIsoDate, timeLabel, timezoneLabel, WEEKDAYS } from "../shared/format";
 import { GRAIN } from "../shared/paper";
 import { isoDate, type PlanSelection } from "../shared/use-plan-selection";
-import { HeartDateCircle, KissMark, SketchHeart, WaxSeal } from "./ornaments";
+import {
+  HandDrawnCardFrame,
+  HandDrawnChipOutline,
+  HandDrawnRule,
+  HeartDateCircle,
+  KissMark,
+  MaskingTape,
+  Rosebud,
+  SketchHeart,
+  WaxSeal,
+} from "./ornaments";
 import { COLORS } from "./palette";
 
 const DAY_INITIALS = ["S", "M", "T", "W", "T", "F", "S"];
@@ -37,10 +47,10 @@ function selectionSummary(selection: PlanSelection, timezone: string): string {
 }
 
 /**
- * Band 4 — Full-bleed vivid crimson editorial keepsake spread:
- * Gold-cream script header, overlapping cotton Polaroid, minimalist warm-cotton
- * horizontal-hairline calendar (tapping stamps a hand-drawn crimson heart),
- * sleek pill time selectors, and tactile wax-seal RSVP button.
+ * Band 3 (final spread) — Vivid crimson hand-drawn sketchbook keepsake:
+ * Gold-cream script header, taped hand-drawn café Polaroid, cotton paper sheet
+ * framed in wobbly fountain-pen ink with hand-lettered calendar dates, organic
+ * ink rules, hand-sketched time chips, and an intact whole-heart wax-seal RSVP.
  */
 export function RsvpSpread({
   invite,
@@ -58,7 +68,6 @@ export function RsvpSpread({
   const [stampingSeal, setStampingSeal] = useState(false);
   const [stampTick, setStampTick] = useState(0);
 
-  // Chunk calendar cells into 7-day rows for clean horizontal-hairline editorial rules
   const weeks: Array<Array<number | null>> = [];
   for (let i = 0; i < calendar.cells.length; i += 7) {
     weeks.push(calendar.cells.slice(i, i + 7));
@@ -72,21 +81,21 @@ export function RsvpSpread({
         backgroundColor: COLORS.crimson,
         backgroundImage: `${GRAIN}, linear-gradient(180deg, #ab121d 0%, ${COLORS.crimson} 52%, ${COLORS.crimsonDeep} 100%)`,
         color: COLORS.cream,
-        padding: "56px 20px 92px",
+        padding: "56px 20px 96px",
         display: "flex",
         justifyContent: "center",
         borderTop: "1px solid rgba(246, 222, 180, 0.16)",
       }}
     >
       <div style={{ width: "min(436px, 100%)" }}>
-        {/* Top corners: sweeping gold-cream script + sketchy cream hearts */}
+        {/* Top corners: sweeping gold-cream brush script + sketchy cream hearts */}
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", padding: "0 4px" }}>
           <h2
             style={{
               margin: 0,
               fontFamily: "var(--ln-hand)",
               fontWeight: 700,
-              fontSize: 40,
+              fontSize: 42,
               lineHeight: 0.86,
               color: COLORS.goldCream,
               transform: "rotate(-3.5deg)",
@@ -103,49 +112,60 @@ export function RsvpSpread({
           </div>
         </div>
 
-        {/* Cotton-white Polaroid overlapping the top of the calendar sheet */}
+        {/* Taped cotton-white Polaroid overlapping the top of the sketchbook calendar */}
         {polaroidPhoto && (
           <div
             style={{
               position: "relative",
               zIndex: 3,
               width: "78%",
-              margin: "8px auto -20px",
+              margin: "14px auto -22px",
               background: "#fdfbf7",
               padding: "9px 9px 18px",
               boxShadow: "0 14px 30px rgba(28, 3, 7, 0.38)",
-              transform: "rotate(-1.2deg)",
+              transform: "rotate(-1.5deg)",
               borderRadius: 1,
             }}
           >
+            <MaskingTape
+              width={92}
+              height={22}
+              style={{ position: "absolute", top: -11, left: "50%", transform: "translateX(-50%) rotate(2.5deg)", zIndex: 4 }}
+            />
             <img src={polaroidPhoto} alt="" style={{ width: "100%", aspectRatio: "16 / 10", objectFit: "cover", display: "block" }} />
           </div>
         )}
 
-        {/* Warm cotton editorial calendar card */}
+        {/* Hand-drawn sketchbook cotton calendar card */}
         <div
           style={{
             position: "relative",
             zIndex: 2,
-            backgroundColor: "#fcf8f1",
+            backgroundColor: "#fcf8f0",
             backgroundImage: GRAIN,
             color: COLORS.ink,
-            borderRadius: 3,
-            padding: polaroidPhoto ? "36px 18px 24px" : "24px 18px 24px",
+            borderRadius: 2,
+            padding: polaroidPhoto ? "38px 20px 26px" : "24px 20px 26px",
             boxShadow: "0 16px 36px rgba(24, 3, 7, 0.36)",
           }}
         >
+          {/* Organic fountain-pen hand-drawn outer border */}
+          <HandDrawnCardFrame />
+
+          {/* Tiny hand-drawn burgundy rosebud etching perched under the Polaroid */}
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
+            <Rosebud width={54} style={{ opacity: 0.85 }} />
+          </div>
+
           {invite.timeSlots.length > 0 && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: invite.allowCustomTime ? 20 : 0 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: invite.allowCustomTime ? 20 : 0 }}>
               <p
                 style={{
                   margin: "0 0 4px",
                   textAlign: "center",
-                  fontFamily: "var(--ln-print)",
-                  fontSize: 10.5,
-                  fontWeight: 600,
-                  letterSpacing: "0.14em",
-                  textTransform: "uppercase",
+                  fontFamily: "var(--ln-marker)",
+                  fontSize: 12,
+                  letterSpacing: "0.04em",
                   color: COLORS.inkSoft,
                 }}
               >
@@ -160,29 +180,31 @@ export function RsvpSpread({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => selection.pickSlot(slot.id)}
-                    className="ln-focus-light"
+                    className="ln-chip-btn ln-focus-light"
                     style={{
+                      position: "relative",
                       width: "100%",
-                      padding: "12px 14px",
-                      borderRadius: 999,
-                      border: selected ? `1.5px solid ${COLORS.crimson}` : "1px solid rgba(154, 15, 26, 0.18)",
-                      background: selected ? "rgba(163, 13, 23, 0.08)" : "#ffffff",
-                      color: selected ? COLORS.crimson : COLORS.ink,
+                      padding: "11px 16px",
+                      border: "none",
+                      background: "transparent",
+                      color: selected ? "#fffdf9" : COLORS.ink,
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
                       cursor: "pointer",
-                      fontFamily: "var(--ln-print)",
-                      fontSize: 13.5,
-                      fontWeight: selected ? 600 : 500,
-                      fontVariantNumeric: "tabular-nums",
+                      fontFamily: "var(--ln-marker)",
+                      fontSize: 14.5,
                       WebkitTapHighlightColor: "transparent",
                     }}
                   >
-                    <span>
+                    <HandDrawnChipOutline
+                      filled={selected}
+                      color={selected ? COLORS.crimsonDeep : "rgba(124, 17, 24, 0.38)"}
+                    />
+                    <span style={{ position: "relative", zIndex: 1 }}>
                       {w.weekday}, {w.date} · {w.time}
                     </span>
-                    <span aria-hidden="true" style={{ color: selected ? COLORS.crimson : COLORS.inkMuted, fontSize: 15 }}>
+                    <span aria-hidden="true" style={{ position: "relative", zIndex: 1, color: selected ? COLORS.goldCream : COLORS.crimson, fontSize: 15 }}>
                       {selected ? "♥" : "♡"}
                     </span>
                   </button>
@@ -193,7 +215,7 @@ export function RsvpSpread({
 
           {invite.allowCustomTime && (
             <div>
-              {/* Month pager header */}
+              {/* Hand-lettered month header with ink arrows */}
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
                 <button
                   type="button"
@@ -205,7 +227,10 @@ export function RsvpSpread({
                     background: "none",
                     border: "none",
                     padding: "4px 10px",
-                    fontSize: 20,
+                    fontFamily: "var(--ln-hand)",
+                    fontWeight: 700,
+                    fontSize: 28,
+                    lineHeight: 1,
                     color: COLORS.crimson,
                     cursor: calendar.canGoBack ? "pointer" : "default",
                     visibility: calendar.canGoBack ? "visible" : "hidden",
@@ -216,12 +241,13 @@ export function RsvpSpread({
                 <div style={{ textAlign: "center" }}>
                   <div
                     style={{
-                      fontFamily: "var(--ln-print)",
+                      fontFamily: "var(--ln-hand)",
                       fontWeight: 700,
-                      fontSize: 13,
-                      letterSpacing: "0.18em",
-                      textTransform: "uppercase",
-                      color: COLORS.ink,
+                      fontSize: 31,
+                      lineHeight: 1,
+                      letterSpacing: "0.01em",
+                      color: COLORS.oxblood,
+                      transform: "rotate(-1deg)",
                     }}
                   >
                     {MONTHS[calendar.month]} {calendar.year}
@@ -229,10 +255,10 @@ export function RsvpSpread({
                   {invite.timeSlots.length === 0 && (
                     <div
                       style={{
-                        marginTop: 2,
-                        fontFamily: "var(--ln-print)",
-                        fontSize: 10.5,
-                        letterSpacing: "0.06em",
+                        marginTop: 4,
+                        fontFamily: "var(--ln-marker)",
+                        fontSize: 11,
+                        letterSpacing: "0.04em",
                         color: COLORS.inkSoft,
                       }}
                     >
@@ -250,7 +276,10 @@ export function RsvpSpread({
                     background: "none",
                     border: "none",
                     padding: "4px 10px",
-                    fontSize: 20,
+                    fontFamily: "var(--ln-hand)",
+                    fontWeight: 700,
+                    fontSize: 28,
+                    lineHeight: 1,
                     color: COLORS.crimson,
                     cursor: calendar.canGoForward ? "pointer" : "default",
                     visibility: calendar.canGoForward ? "visible" : "hidden",
@@ -260,13 +289,13 @@ export function RsvpSpread({
                 </button>
               </div>
 
-              {/* Airy crimson weekday initials row */}
+              {/* Hand-lettered weekday initials row */}
               <div
                 style={{
-                  marginTop: 12,
+                  marginTop: 10,
                   display: "grid",
                   gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-                  paddingBottom: 6,
+                  paddingBottom: 2,
                 }}
               >
                 {DAY_INITIALS.map((d, i) => (
@@ -274,12 +303,10 @@ export function RsvpSpread({
                     key={i}
                     style={{
                       textAlign: "center",
-                      fontFamily: "var(--ln-print)",
-                      fontSize: 10.5,
-                      fontWeight: 600,
-                      letterSpacing: "0.1em",
+                      fontFamily: "var(--ln-marker)",
+                      fontSize: 12.5,
                       color: COLORS.crimson,
-                      opacity: 0.78,
+                      opacity: 0.85,
                     }}
                   >
                     {d}
@@ -287,69 +314,71 @@ export function RsvpSpread({
                 ))}
               </div>
 
-              {/* Minimalist horizontal-hairline calendar grid */}
-              <div style={{ borderBottom: "1px solid rgba(154, 15, 26, 0.14)" }}>
+              {/* Hand-drawn fountain-pen sketchbook calendar rows */}
+              <div>
                 {weeks.map((week, wIdx) => (
-                  <div
-                    key={`w-${wIdx}`}
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
-                      borderTop: "1px solid rgba(154, 15, 26, 0.14)",
-                    }}
-                  >
-                    {week.map((day, dIdx) => {
-                      if (day === null) {
-                        return <div key={`empty-${wIdx}-${dIdx}`} style={{ height: 42 }} />;
-                      }
-                      const iso = isoDate(calendar.year, calendar.month, day);
-                      const past = iso < calendar.todayIso;
-                      const today = iso === calendar.todayIso;
-                      const selected = selection.date === iso;
+                  <div key={`w-${wIdx}`}>
+                    <HandDrawnRule variant={wIdx} color="rgba(124, 17, 24, 0.2)" />
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
+                      }}
+                    >
+                      {week.map((day, dIdx) => {
+                        if (day === null) {
+                          return <div key={`empty-${wIdx}-${dIdx}`} style={{ height: 42 }} />;
+                        }
+                        const iso = isoDate(calendar.year, calendar.month, day);
+                        const past = iso < calendar.todayIso;
+                        const today = iso === calendar.todayIso;
+                        const selected = selection.date === iso;
 
-                      return (
-                        <button
-                          key={iso}
-                          type="button"
-                          disabled={past}
-                          aria-pressed={selected}
-                          aria-label={`${MONTHS[calendar.month]} ${day}`}
-                          onClick={() => {
-                            selection.pickDate(iso);
-                            setStampTick((n) => n + 1);
-                          }}
-                          className={past ? undefined : "ln-day-btn ln-focus-light"}
-                          style={{
-                            position: "relative",
-                            height: 42,
-                            border: "none",
-                            background: "transparent",
-                            fontFamily: "var(--ln-print)",
-                            fontSize: 13,
-                            fontWeight: selected ? 700 : 500,
-                            fontVariantNumeric: "tabular-nums",
-                            color: past ? "rgba(158, 135, 138, 0.45)" : selected ? COLORS.crimson : COLORS.ink,
-                            cursor: past ? "default" : "pointer",
-                            textDecoration: today ? "underline" : undefined,
-                            textUnderlineOffset: 3,
-                            padding: 0,
-                            WebkitTapHighlightColor: "transparent",
-                          }}
-                        >
-                          {day}
-                          {selected && <HeartDateCircle key={`${iso}-${stampTick}`} color={COLORS.crimson} />}
-                        </button>
-                      );
-                    })}
+                        return (
+                          <button
+                            key={iso}
+                            type="button"
+                            disabled={past}
+                            aria-pressed={selected}
+                            aria-label={`${MONTHS[calendar.month]} ${day}`}
+                            onClick={() => {
+                              selection.pickDate(iso);
+                              setStampTick((n) => n + 1);
+                            }}
+                            className={past ? undefined : "ln-day-btn ln-focus-light"}
+                            style={{
+                              position: "relative",
+                              height: 42,
+                              border: "none",
+                              background: "transparent",
+                              fontFamily: "var(--ln-marker)",
+                              fontSize: 15,
+                              color: past ? "rgba(158, 135, 138, 0.42)" : selected ? COLORS.crimson : COLORS.ink,
+                              cursor: past ? "default" : "pointer",
+                              textDecoration: today ? "underline" : undefined,
+                              textDecorationStyle: today ? "wavy" : undefined,
+                              textUnderlineOffset: 3,
+                              padding: 0,
+                              WebkitTapHighlightColor: "transparent",
+                            }}
+                          >
+                            {day}
+                            {selected && <HeartDateCircle key={`${iso}-${stampTick}`} color={COLORS.crimson} />}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 ))}
+                <HandDrawnRule variant={weeks.length} color="rgba(124, 17, 24, 0.2)" />
               </div>
 
-              {/* Sleek pill time selectors */}
-              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 7, marginTop: 18 }}>
-                {timesFor(invite.timeOfDay).map((t) => {
+              {/* Hand-sketched fountain-pen time chips */}
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 9, marginTop: 18 }}>
+                {timesFor(invite.timeOfDay).map((t, idx) => {
                   const past = selection.isTimePast(t);
                   const selected = !selection.slotId && selection.time === t;
+                  const tilt = idx % 2 === 0 ? "-1deg" : "1deg";
                   return (
                     <button
                       key={t}
@@ -357,24 +386,28 @@ export function RsvpSpread({
                       disabled={past}
                       aria-pressed={selected}
                       onClick={() => selection.pickTime(t)}
-                      className="ln-focus-light"
+                      className="ln-chip-btn ln-focus-light"
                       style={{
-                        padding: "7px 14px",
-                        borderRadius: 999,
-                        border: selected ? `1.5px solid ${COLORS.crimson}` : "1px solid rgba(154, 15, 26, 0.2)",
-                        background: selected ? COLORS.crimson : "#ffffff",
-                        color: past ? "#c6b7b9" : selected ? "#ffffff" : COLORS.ink,
-                        fontFamily: "var(--ln-print)",
-                        fontSize: 12,
-                        fontWeight: selected ? 600 : 500,
-                        fontVariantNumeric: "tabular-nums",
+                        position: "relative",
+                        padding: "8px 16px",
+                        border: "none",
+                        background: "transparent",
+                        color: past ? "#c6b7b9" : selected ? "#fffdf9" : COLORS.ink,
+                        fontFamily: "var(--ln-marker)",
+                        fontSize: 13.5,
+                        letterSpacing: "0.02em",
                         cursor: past ? "not-allowed" : "pointer",
                         textDecoration: past ? "line-through" : undefined,
                         opacity: past ? 0.5 : 1,
+                        transform: `rotate(${tilt})`,
                         WebkitTapHighlightColor: "transparent",
                       }}
                     >
-                      {timeLabel(t)}
+                      <HandDrawnChipOutline
+                        filled={selected}
+                        color={selected ? COLORS.crimsonDeep : "rgba(124, 17, 24, 0.4)"}
+                      />
+                      <span style={{ position: "relative", zIndex: 1 }}>{timeLabel(t)}</span>
                     </button>
                   );
                 })}
@@ -385,36 +418,39 @@ export function RsvpSpread({
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  gap: 8,
-                  marginTop: 14,
-                  fontFamily: "var(--ln-print)",
-                  fontSize: 12,
+                  gap: 9,
+                  marginTop: 15,
+                  fontFamily: "var(--ln-marker)",
+                  fontSize: 14,
                   color: COLORS.inkSoft,
                 }}
               >
                 <span>or another time</span>
-                <input
-                  type="time"
-                  min={selection.minTime}
-                  value={selection.otherTime}
-                  onChange={(e) => selection.typeOtherTime(e.target.value)}
-                  className="ln-focus-light"
-                  style={{
-                    fontFamily: "var(--ln-print)",
-                    fontSize: 12,
-                    fontWeight: 500,
-                    fontVariantNumeric: "tabular-nums",
-                    color: COLORS.ink,
-                    background: "#ffffff",
-                    border: "1px solid rgba(154, 15, 26, 0.2)",
-                    borderRadius: 999,
-                    padding: "4px 10px",
-                  }}
-                />
+                <span style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>
+                  <HandDrawnChipOutline color="rgba(124, 17, 24, 0.34)" />
+                  <input
+                    type="time"
+                    min={selection.minTime}
+                    value={selection.otherTime}
+                    onChange={(e) => selection.typeOtherTime(e.target.value)}
+                    className="ln-focus-light"
+                    style={{
+                      position: "relative",
+                      zIndex: 1,
+                      fontFamily: "var(--ln-marker)",
+                      fontSize: 13,
+                      color: COLORS.ink,
+                      background: "transparent",
+                      border: "none",
+                      padding: "6px 12px",
+                      outline: "none",
+                    }}
+                  />
+                </span>
               </label>
 
               {selection.otherTimePast && (
-                <p role="status" style={{ marginTop: 6, textAlign: "center", fontFamily: "var(--ln-print)", fontSize: 12, color: COLORS.crimson }}>
+                <p role="status" style={{ marginTop: 6, textAlign: "center", fontFamily: "var(--ln-marker)", fontSize: 12.5, color: COLORS.crimson }}>
                   That time has already passed today.
                 </p>
               )}
@@ -429,7 +465,7 @@ export function RsvpSpread({
                 textAlign: "center",
                 fontFamily: "var(--ln-hand)",
                 fontWeight: 700,
-                fontSize: "clamp(21px, 5.8vw, 25px)",
+                fontSize: "clamp(22px, 6vw, 27px)",
                 lineHeight: 1.12,
                 color: COLORS.crimson,
               }}
@@ -438,7 +474,8 @@ export function RsvpSpread({
             </p>
           )}
 
-          <div style={{ marginTop: 14 }}>
+          {/* Hand-drawn dashed ink reply line */}
+          <div style={{ marginTop: 12 }}>
             <input
               id="ln-reply-note"
               type="text"
@@ -450,30 +487,28 @@ export function RsvpSpread({
               className="ln-focus-light"
               style={{
                 width: "100%",
-                borderTop: "none",
-                borderRight: "none",
-                borderLeft: "none",
-                borderBottom: "1px dashed rgba(154, 15, 26, 0.28)",
+                border: "none",
                 background: "transparent",
-                padding: "7px 4px",
+                padding: "7px 4px 4px",
                 fontFamily: "var(--ln-hand)",
                 fontWeight: 500,
-                fontSize: 24,
+                fontSize: 25,
                 color: COLORS.ink,
                 textAlign: "center",
                 outline: "none",
               }}
             />
+            <HandDrawnRule dashed variant={1} color="rgba(124, 17, 24, 0.34)" />
           </div>
         </div>
 
         {error && (
-          <p role="alert" style={{ marginTop: 12, textAlign: "center", fontFamily: "var(--ln-print)", fontSize: 13, color: "#ffe1e4" }}>
+          <p role="alert" style={{ marginTop: 12, textAlign: "center", fontFamily: "var(--ln-marker)", fontSize: 13.5, color: "#ffe1e4" }}>
             {error}
           </p>
         )}
 
-        {/* Tactile cotton-paper wax-seal RSVP CTA & editorial footer */}
+        {/* Hand-sketched cotton stationery RSVP button with intact whole-heart wax seal */}
         <div style={{ marginTop: 22, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
           <button
             type="button"
@@ -494,34 +529,35 @@ export function RsvpSpread({
               position: "relative",
               width: "100%",
               padding: "13px 20px",
-              borderRadius: 3,
-              border: selection.choice ? `1px solid ${COLORS.goldCream}` : "1px solid rgba(255, 244, 232, 0.34)",
-              backgroundColor: selection.choice ? "#fcf8f1" : "rgba(255, 248, 240, 0.14)",
-              backgroundImage: selection.choice ? GRAIN : undefined,
-              color: selection.choice ? COLORS.oxblood : "rgba(255, 244, 232, 0.72)",
+              border: "none",
+              background: "transparent",
+              color: selection.choice ? COLORS.oxblood : "rgba(255, 244, 232, 0.78)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               gap: 11,
-              fontFamily: "var(--ln-print)",
-              fontSize: 13,
+              fontFamily: "var(--ln-hand)",
               fontWeight: 700,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
+              fontSize: 27,
+              lineHeight: 1,
+              letterSpacing: "0.01em",
               cursor: selection.choice && !busy ? "pointer" : "not-allowed",
-              boxShadow: selection.choice
-                ? stampingSeal || busy
-                  ? "inset 0 0 0 3px #fcf8f1, inset 0 0 0 4px rgba(163, 13, 23, 0.28), 0 3px 8px rgba(20, 2, 5, 0.32)"
-                  : "inset 0 0 0 3px #fcf8f1, inset 0 0 0 4px rgba(163, 13, 23, 0.22), 0 12px 26px rgba(20, 2, 5, 0.36)"
-                : "none",
-              transform: selection.choice && (stampingSeal || busy) ? "translateY(2px)" : "translateY(0px)",
-              transition: "transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease",
+              transform: selection.choice && (stampingSeal || busy) ? "translateY(2px) rotate(-0.4deg)" : "rotate(-0.6deg)",
+              transition: "transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1)",
               WebkitTapHighlightColor: "transparent",
+              filter: selection.choice ? "drop-shadow(0 10px 20px rgba(24, 3, 7, 0.34))" : "none",
             }}
           >
+            <HandDrawnChipOutline
+              filled={true}
+              fillColor={selection.choice ? "#fcf8f0" : "rgba(255, 248, 240, 0.16)"}
+              color={selection.choice ? COLORS.goldCream : "rgba(255, 244, 232, 0.38)"}
+            />
             <span
               aria-hidden="true"
               style={{
+                position: "relative",
+                zIndex: 1,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -529,9 +565,11 @@ export function RsvpSpread({
                 opacity: selection.choice ? 1 : 0.48,
               }}
             >
-              <WaxSeal size={30} pressed={stampingSeal || busy} />
+              <WaxSeal size={32} pressed={stampingSeal || busy} />
             </span>
-            <span>{busy ? "sealing your yes…" : "yes, be my valentine"}</span>
+            <span style={{ position: "relative", zIndex: 1 }}>
+              {busy ? "sealing your yes…" : "yes, be my valentine"}
+            </span>
           </button>
 
           <div style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 2 }}>
@@ -544,14 +582,14 @@ export function RsvpSpread({
               style={{
                 background: "none",
                 border: "none",
-                color: "rgba(255, 244, 232, 0.88)",
-                fontFamily: "var(--ln-print)",
-                fontSize: 12,
-                fontWeight: 500,
-                letterSpacing: "0.06em",
+                color: "rgba(255, 244, 232, 0.9)",
+                fontFamily: "var(--ln-marker)",
+                fontSize: 14.5,
+                letterSpacing: "0.03em",
                 cursor: busy ? "not-allowed" : "pointer",
                 textDecoration: "underline",
-                textUnderlineOffset: 4,
+                textDecorationStyle: "wavy",
+                textUnderlineOffset: 5,
               }}
             >
               maybe another time
@@ -560,7 +598,7 @@ export function RsvpSpread({
               style={{
                 fontFamily: "var(--ln-hand)",
                 fontWeight: 700,
-                fontSize: 26,
+                fontSize: 27,
                 color: COLORS.goldCream,
                 transform: "rotate(-4deg)",
               }}

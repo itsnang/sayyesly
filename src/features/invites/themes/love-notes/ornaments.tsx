@@ -3,42 +3,18 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { COLORS } from "./palette";
 
-/** Glossy deep-red poured wax seal (Ref #1) with tactile spring-split halves & wax-stamp press. */
+/** Glossy deep-red poured wax seal (intact whole heart — never splits or breaks). */
 export function WaxSeal({
   size = 62,
-  cracked = false,
   pressed = false,
   style,
 }: {
   size?: number;
-  cracked?: boolean;
   pressed?: boolean;
   style?: CSSProperties;
 }) {
   const uid = useId().replace(/:/g, "");
   const gradId = `ln-wax-${uid}`;
-  const leftClipId = `ln-wax-l-${uid}`;
-  const rightClipId = `ln-wax-r-${uid}`;
-
-  const sealBody = (
-    <>
-      <path
-        d="M41 5 C55 3, 70 10, 76 23 C81 36, 79 53, 69 66 C59 77, 42 81, 27 76 C13 71, 5 58, 5 43 C5 27, 13 13, 25 8 C31 5, 36 5, 41 5 Z"
-        fill={`url(#${gradId})`}
-      />
-      <circle cx="42" cy="42" r="24" fill="none" stroke="rgba(255,214,218,0.34)" strokeWidth="2.6" />
-      <circle cx="42" cy="42" r="20.5" fill="none" stroke="rgba(55,4,10,0.45)" strokeWidth="1.2" />
-      <path d="M23 24 C29 15, 42 12, 52 15" fill="none" stroke="rgba(255,236,238,0.42)" strokeWidth="2.5" strokeLinecap="round" />
-      <path
-        d="M42 52.5 C39.5 50, 29 42.5, 29 35.5 C29 30.8, 32.8 28, 36.8 29 C39.4 29.6, 41 31.4, 42 33.4 C43 31.4, 44.6 29.6, 47.2 29 C51.2 28, 55 30.8, 55 35.5 C55 42.5, 44.5 50, 42 52.5 Z"
-        fill="none"
-        stroke="rgba(255,222,226,0.72)"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </>
-  );
 
   return (
     <svg
@@ -52,7 +28,7 @@ export function WaxSeal({
         filter: pressed
           ? "drop-shadow(0 1px 2px rgba(64, 6, 12, 0.52))"
           : "drop-shadow(0 5px 9px rgba(64, 6, 12, 0.42))",
-        transform: pressed ? "scale(0.84) translateY(1px)" : "scale(1)",
+        transform: pressed ? "scale(0.88) translateY(1px)" : "scale(1)",
         transition: "transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease",
         ...style,
       }}
@@ -63,48 +39,22 @@ export function WaxSeal({
           <stop offset="48%" stopColor={COLORS.wax} />
           <stop offset="100%" stopColor={COLORS.waxDark} />
         </radialGradient>
-        <clipPath id={leftClipId}>
-          <path d="M0 0 L41 0 L37 22 L44 41 L36 60 L43 84 L0 84 Z" />
-        </clipPath>
-        <clipPath id={rightClipId}>
-          <path d="M41 0 L84 0 L84 84 L43 84 L36 60 L44 41 L37 22 Z" />
-        </clipPath>
       </defs>
-
-      {!cracked ? (
-        sealBody
-      ) : (
-        <>
-          {/* Left snapped half springing apart */}
-          <g className="ln-wax-half-left" style={{ transformOrigin: "32px 42px" }}>
-            <g clipPath={`url(#${leftClipId})`}>{sealBody}</g>
-            <path
-              d="M40 6 L37 22 L44 41 L36 60 L42 78"
-              fill="none"
-              stroke="rgba(42, 3, 8, 0.72)"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
-          {/* Right snapped half springing apart */}
-          <g className="ln-wax-half-right" style={{ transformOrigin: "52px 42px" }}>
-            <g clipPath={`url(#${rightClipId})`}>{sealBody}</g>
-            <path
-              d="M41 6 L38 22 L45 41 L37 60 L43 78"
-              fill="none"
-              stroke="rgba(255, 206, 212, 0.35)"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
-          {/* Tiny wax crumbs popping out of the seam */}
-          <circle cx="38" cy="18" r="2.2" fill={COLORS.waxBright} className="ln-wax-fleck-a" style={{ opacity: 0 }} />
-          <circle cx="46" cy="52" r="1.9" fill={COLORS.wax} className="ln-wax-fleck-b" style={{ opacity: 0 }} />
-          <circle cx="39" cy="68" r="1.6" fill={COLORS.waxBright} className="ln-wax-fleck-c" style={{ opacity: 0 }} />
-        </>
-      )}
+      <path
+        d="M41 5 C55 3, 70 10, 76 23 C81 36, 79 53, 69 66 C59 77, 42 81, 27 76 C13 71, 5 58, 5 43 C5 27, 13 13, 25 8 C31 5, 36 5, 41 5 Z"
+        fill={`url(#${gradId})`}
+      />
+      <circle cx="42" cy="42" r="24" fill="none" stroke="rgba(255,214,218,0.34)" strokeWidth="2.6" />
+      <circle cx="42" cy="42" r="20.5" fill="none" stroke="rgba(55,4,10,0.45)" strokeWidth="1.2" />
+      <path d="M23 24 C29 15, 42 12, 52 15" fill="none" stroke="rgba(255,236,238,0.42)" strokeWidth="2.5" strokeLinecap="round" />
+      <path
+        d="M42 52.5 C39.5 50, 29 42.5, 29 35.5 C29 30.8, 32.8 28, 36.8 29 C39.4 29.6, 41 31.4, 42 33.4 C43 31.4, 44.6 29.6, 47.2 29 C51.2 28, 55 30.8, 55 35.5 C55 42.5, 44.5 50, 42 52.5 Z"
+        fill="none"
+        stroke="rgba(255,222,226,0.78)"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -557,6 +507,111 @@ export function KissMark({ size = 40, color = COLORS.goldCream, style }: { size?
         opacity="0.88"
       />
       <path d="M10 24.5 C20 23.8, 44 23.8, 54 24.5 C48 33.5, 40 38, 32 38 C24 38, 16 33.5, 10 24.5 Z" fill={color} opacity="0.8" />
+    </svg>
+  );
+}
+
+/** Organic hand-drawn fountain-pen horizontal sketchbook rule (non-uniform ink weight). */
+export function HandDrawnRule({
+  color = "rgba(124, 17, 24, 0.24)",
+  variant = 0,
+  dashed = false,
+  style,
+}: {
+  color?: string;
+  variant?: number;
+  dashed?: boolean;
+  style?: CSSProperties;
+}) {
+  const paths = [
+    "M2 4.2 Q96 2.6 198 4.4 T398 3.6",
+    "M2 3.8 Q112 5.2 214 3.4 T398 4.3",
+    "M2 4.4 Q84 3.1 206 4.7 T398 3.5",
+  ];
+  const d = paths[Math.abs(variant) % paths.length]!;
+  return (
+    <svg
+      viewBox="0 0 400 8"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      style={{ width: "100%", height: 7, display: "block", pointerEvents: "none", ...style }}
+    >
+      <path
+        d={d}
+        fill="none"
+        stroke={color}
+        strokeWidth="1.45"
+        strokeLinecap="round"
+        strokeDasharray={dashed ? "5 6" : undefined}
+      />
+    </svg>
+  );
+}
+
+/** Hand-drawn imperfect sketchbook ink frame overlaying a cotton paper card. */
+export function HandDrawnCardFrame({
+  color = "rgba(124, 17, 24, 0.26)",
+}: {
+  color?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 360 480"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        inset: 5,
+        width: "calc(100% - 10px)",
+        height: "calc(100% - 10px)",
+        pointerEvents: "none",
+      }}
+    >
+      <path
+        d="M8 6 Q182 3 352 7 Q355 242 353 473 Q178 476 7 472 Q4 238 8 6 Z"
+        fill="none"
+        stroke={color}
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
+/** Hand-sketched wobbly fountain-pen oval frame for time chips & RSVP CTA. */
+export function HandDrawnChipOutline({
+  color = "rgba(124, 17, 24, 0.42)",
+  filled = false,
+  fillColor = COLORS.crimson,
+}: {
+  color?: string;
+  filled?: boolean;
+  fillColor?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 120 44"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        pointerEvents: "none",
+      }}
+    >
+      <path
+        d="M14 5 C42 2.5, 82 3.2, 107 5.5 C116 7.5, 118 16, 117 23 C116 32, 112 39.5, 104 40 C76 42, 38 41.2, 15 39.5 C5 38.5, 2.5 31, 3 22 C3.5 13, 6 6.5, 14 5 Z"
+        fill={filled ? fillColor : "rgba(255, 253, 249, 0.72)"}
+        stroke={color}
+        strokeWidth="1.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 }

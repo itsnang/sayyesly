@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { AnswerKind } from "@/lib/enums";
 import { useInviteAnswer } from "../../hooks/use-invite-answer";
 import { BackgroundSong } from "../shared/background-song";
@@ -15,70 +15,64 @@ import { PlanSpread } from "./plan-spread";
 import { RsvpSpread } from "./rsvp-spread";
 
 /**
- * Love Notes: continuous full-bleed editorial vertical-scroll Valentine Invite.
- * 1) Tilted rose-velvet wax-seal envelope on blush paper (cracks open to unlock the spreads below)
- * 2) Deep oxblood desk holding the kraft-backed [LOVE NOTES] binder sheet & 4-cut photo strip
- * 3) Full-bleed oxblood vinyl turntable & scalloped postage-stamp Plan collage + peeking cat
- * 4) Full-bleed crimson Polaroid & minimalist hairline heart-circled calendar RSVP
+ * Love Notes: sealed blush-velvet envelope (one click opens directly into the
+ * full-bleed editorial scrapbook spreads — intact heart seal, never cracked):
+ * 1) Kraft-backed [LOVE NOTES] binder sheet & 4-cut photo-booth strip
+ * 2) Full-bleed oxblood vinyl turntable & scalloped postage-stamp Plan collage + peeking cat
+ * 3) Full-bleed crimson Polaroid & hand-drawn sketchbook calendar RSVP
  */
 export function LoveNotesInvite(props: InviteThemeProps) {
   const { invite } = props;
   const answering = useInviteAnswer(props);
   const selection = usePlanSelection(invite);
 
-  const [sealBroken, setSealBroken] = useState(false);
+  const [opened, setOpened] = useState(false);
   const [note, setNote] = useState("");
   const [justAnswered, setJustAnswered] = useState(false);
-  const scrapbookRef = useRef<HTMLDivElement | null>(null);
 
   const song = invite.answer ? null : invite.song;
-
-  const scrollToScrapbook = () => {
-    scrapbookRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
 
   let screen;
   if (answering.answer?.answer === AnswerKind.Yes) {
     screen = <YesScreen answer={answering.answer} plan={invite.plan} timezone={invite.timezone} justAnswered={justAnswered} />;
   } else if (answering.answer?.answer === AnswerKind.MaybeLater) {
     screen = <MaybeLaterScreen justAnswered={justAnswered} />;
+  } else if (!opened) {
+    screen = (
+      <EnvelopeOpener
+        invite={invite}
+        onOpenEnvelope={() => {
+          setOpened(true);
+          if (typeof window !== "undefined") window.scrollTo(0, 0);
+        }}
+      />
+    );
   } else {
     screen = (
-      <main style={{ width: "100%", display: "flex", flexDirection: "column" }}>
-        <EnvelopeOpener
+      <main className="ln-rise" style={{ width: "100%", display: "flex", flexDirection: "column" }}>
+        <NotesSpread invite={invite} />
+        <PlanSpread invite={invite} />
+        <RsvpSpread
           invite={invite}
-          unsealed={sealBroken}
-          onBreakSeal={() => setSealBroken(true)}
-          onScrollToScrapbook={scrollToScrapbook}
+          selection={selection}
+          note={note}
+          onNoteChange={setNote}
+          busy={answering.busy}
+          error={answering.error}
+          onYes={async () => {
+            if (!selection.choice) return;
+            if (await answering.sayYes(selection.choice, note)) {
+              setJustAnswered(true);
+              if (typeof window !== "undefined") window.scrollTo(0, 0);
+            }
+          }}
+          onMaybeLater={async () => {
+            if (await answering.sayMaybeLater()) {
+              setJustAnswered(true);
+              if (typeof window !== "undefined") window.scrollTo(0, 0);
+            }
+          }}
         />
-
-        {sealBroken && (
-          <div ref={scrapbookRef} className="ln-rise" style={{ width: "100%", display: "flex", flexDirection: "column" }}>
-            <NotesSpread invite={invite} />
-            <PlanSpread invite={invite} />
-            <RsvpSpread
-              invite={invite}
-              selection={selection}
-              note={note}
-              onNoteChange={setNote}
-              busy={answering.busy}
-              error={answering.error}
-              onYes={async () => {
-                if (!selection.choice) return;
-                if (await answering.sayYes(selection.choice, note)) {
-                  setJustAnswered(true);
-                  if (typeof window !== "undefined") window.scrollTo(0, 0);
-                }
-              }}
-              onMaybeLater={async () => {
-                if (await answering.sayMaybeLater()) {
-                  setJustAnswered(true);
-                  if (typeof window !== "undefined") window.scrollTo(0, 0);
-                }
-              }}
-            />
-          </div>
-        )}
       </main>
     );
   }
@@ -98,16 +92,10 @@ export function LoveNotesInvite(props: InviteThemeProps) {
       }}
     >
       {screen}
-      {song && <BackgroundSong song={song} playing={sealBroken} />}
+      {song && <BackgroundSong song={song} playing={opened} />}
       <style>{`
-        @keyframes ln-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-        @keyframes ln-seal-pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.05); } }
-        @keyframes ln-seal-pop { 0% { transform: translate(-50%, -50%) scale(1); } 36% { transform: translate(-50%, -50%) scale(1.13); } 100% { transform: translate(-50%, -50%) scale(0.95); } }
-        @keyframes ln-wax-half-left { 0% { transform: translate(0, 0) rotate(0deg); } 42% { transform: translate(-11px, -4px) rotate(-13deg); } 100% { transform: translate(-7px, -2px) rotate(-9deg); } }
-        @keyframes ln-wax-half-right { 0% { transform: translate(0, 0) rotate(0deg); } 42% { transform: translate(11px, 5px) rotate(14deg); } 100% { transform: translate(7px, 3px) rotate(10deg); } }
-        @keyframes ln-wax-fleck-a { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(-16px, -18px) scale(0.4); } }
-        @keyframes ln-wax-fleck-b { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(18px, -6px) scale(0.35); } }
-        @keyframes ln-wax-fleck-c { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(-10px, 16px) scale(0.35); } }
+        @keyframes ln-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        @keyframes ln-seal-pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.045); } }
         @keyframes ln-shutter-flash { 0% { opacity: 0.92; } 22% { opacity: 0.82; } 100% { opacity: 0; } }
         @keyframes ln-heart-draw { from { stroke-dasharray: 140; stroke-dashoffset: 140; } to { stroke-dasharray: 140; stroke-dashoffset: 0; } }
         @keyframes ln-heart-stamp { 0% { transform: scale(1.26) rotate(-7deg); opacity: 0.6; } 52% { transform: scale(0.93) rotate(2deg); opacity: 1; } 100% { transform: scale(1) rotate(0deg); opacity: 1; } }
@@ -116,14 +104,8 @@ export function LoveNotesInvite(props: InviteThemeProps) {
         @keyframes ln-eq-bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
         @keyframes ln-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
         @keyframes ln-stamp-pop { from { opacity: 0; transform: translateY(14px) scale(0.92) rotate(-2deg); } to { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); } }
-        .ln-rise { animation: ln-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .ln-seal-pulse { animation: ln-seal-pulse 2.6s ease-in-out infinite; }
-        .ln-seal-pop { animation: ln-seal-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-        .ln-wax-half-left { animation: ln-wax-half-left 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-        .ln-wax-half-right { animation: ln-wax-half-right 0.52s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-        .ln-wax-fleck-a { animation: ln-wax-fleck-a 0.46s ease-out both; }
-        .ln-wax-fleck-b { animation: ln-wax-fleck-b 0.48s ease-out 0.03s both; }
-        .ln-wax-fleck-c { animation: ln-wax-fleck-c 0.44s ease-out 0.04s both; }
+        .ln-rise { animation: ln-rise 0.48s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        .ln-seal-pulse { animation: ln-seal-pulse 2.8s ease-in-out infinite; }
         .ln-shutter-flash { animation: ln-shutter-flash 0.38s ease-out both; }
         .ln-heart-draw { animation: ln-heart-draw 0.38s ease-out both; }
         .ln-heart-stamp { animation: ln-heart-stamp 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both; transform-origin: center; }
@@ -134,9 +116,7 @@ export function LoveNotesInvite(props: InviteThemeProps) {
         .ln-eq-c { animation: ln-eq-bar 0.84s ease-in-out 0.34s infinite; transform-origin: bottom; }
         .ln-backdrop-in { animation: ln-backdrop-in 0.2s ease-out both; }
         .ln-stamp-pop { animation: ln-stamp-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .ln-tab-cue { transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease; }
-        .ln-tab-cue:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(67, 13, 19, 0.3); }
-        .ln-tab-cue:active { transform: translateY(1px); }
+        .ln-env-btn:hover .ln-env-shell { transform: rotate(-5.5deg) translateY(-3px) !important; }
         .ln-strip-btn { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease; }
         .ln-strip-btn:hover { transform: rotate(-4.8deg) translateY(-2px) !important; }
         .ln-strip-btn:active { transform: rotate(-6deg) scale(0.985) !important; }
@@ -146,17 +126,18 @@ export function LoveNotesInvite(props: InviteThemeProps) {
         .ln-day-btn { transition: background-color 0.16s ease, transform 0.14s ease; }
         .ln-day-btn:hover { background-color: rgba(163, 13, 23, 0.05) !important; }
         .ln-day-btn:active { transform: scale(0.92); }
-        .ln-seal-btn:hover { transform: translateY(-1px); }
+        .ln-chip-btn { transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .ln-chip-btn:hover { transform: translateY(-1.5px) rotate(-0.8deg); }
+        .ln-chip-btn:active { transform: scale(0.96); }
+        .ln-seal-btn:hover { transform: translateY(-1.5px); }
         .ln-focus-light:focus-visible { outline: 2px solid ${COLORS.crimson}; outline-offset: 3px; }
         .ln-focus-dark:focus-visible { outline: 2px solid ${COLORS.goldCream}; outline-offset: 3px; }
         @media (prefers-reduced-motion: reduce) {
-          .ln-rise, .ln-seal-pulse, .ln-seal-pop, .ln-wax-half-left, .ln-wax-half-right,
-          .ln-wax-fleck-a, .ln-wax-fleck-b, .ln-wax-fleck-c, .ln-shutter-flash,
+          .ln-rise, .ln-seal-pulse, .ln-shutter-flash,
           .ln-heart-draw, .ln-heart-stamp, .ln-ink-ring, .ln-vinyl-spin,
           .ln-eq-a, .ln-eq-b, .ln-eq-c, .ln-backdrop-in, .ln-stamp-pop { animation: none !important; }
-          .ln-tab-cue, .ln-strip-btn, .ln-stamp-btn, .ln-day-btn,
-          .ln-tonearm, .ln-vinyl-disc, .ln-env-shell, .ln-env-flap, .ln-env-card,
-          .ln-photo-img, .ln-seal-btn { transition: none !important; }
+          .ln-env-shell, .ln-strip-btn, .ln-stamp-btn, .ln-day-btn, .ln-chip-btn,
+          .ln-tonearm, .ln-vinyl-disc, .ln-photo-img, .ln-seal-btn { transition: none !important; }
         }
       `}</style>
     </div>

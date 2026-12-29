@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import type { PublicInvite } from "../../types";
 import { GRAIN } from "../shared/paper";
 import { FloralStamp, RibbonBow, Rosebud, WaxSeal } from "./ornaments";
@@ -7,29 +8,32 @@ import { COLORS } from "./palette";
 
 type EnvelopeOpenerProps = {
   invite: PublicInvite;
-  unsealed: boolean;
-  onBreakSeal: () => void;
-  onScrollToScrapbook: () => void;
+  onOpenEnvelope: () => void;
 };
 
 /**
- * Band 1 — Tactile blush-velvet wax-seal envelope on warm blush tabletop.
- * Tapping the wax seal cracks it open, lifts the suede flap, raises the
- * cream cotton card, and unlocks the continuous vertical scrapbook below.
+ * Band 1 — Sealed blush-velvet envelope with an intact whole-heart wax seal.
+ * Clicking the envelope or wax seal gently presses the intact heart seal and
+ * opens straight into the scrapbook (never splits/breaks the heart or leaves
+ * an open envelope sitting above the spreads).
  */
-export function EnvelopeOpener({
-  invite,
-  unsealed,
-  onBreakSeal,
-  onScrollToScrapbook,
-}: EnvelopeOpenerProps) {
+export function EnvelopeOpener({ invite, onOpenEnvelope }: EnvelopeOpenerProps) {
+  const [opening, setOpening] = useState(false);
   const recipient = invite.recipientName.trim();
+
+  const handleOpen = () => {
+    if (opening) return;
+    setOpening(true);
+    window.setTimeout(() => {
+      onOpenEnvelope();
+    }, 240);
+  };
 
   return (
     <section
       aria-label="Sealed love note"
       style={{
-        minHeight: unsealed ? "auto" : "100svh",
+        minHeight: "100svh",
         width: "100%",
         backgroundColor: COLORS.blushTable,
         backgroundImage: `${GRAIN}, radial-gradient(circle at 50% 34%, rgba(255, 250, 246, 0.72) 0%, rgba(246, 233, 228, 0) 68%)`,
@@ -37,11 +41,8 @@ export function EnvelopeOpener({
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        padding: unsealed
-          ? "max(32px, env(safe-area-inset-top)) 20px 52px"
-          : "max(44px, env(safe-area-inset-top)) 20px 68px",
+        padding: "max(44px, env(safe-area-inset-top)) 20px 68px",
         overflow: "hidden",
-        transition: "padding 0.55s cubic-bezier(0.22, 1, 0.36, 1)",
       }}
     >
       {/* Subtle editorial masthead above envelope */}
@@ -52,7 +53,7 @@ export function EnvelopeOpener({
           alignItems: "center",
           justifyContent: "space-between",
           gap: 12,
-          marginBottom: unsealed ? 16 : 28,
+          marginBottom: 32,
           paddingBottom: 10,
           borderBottom: "1px solid rgba(94, 21, 29, 0.12)",
           fontFamily: "var(--ln-print)",
@@ -67,12 +68,21 @@ export function EnvelopeOpener({
         <span style={{ fontVariantNumeric: "tabular-nums" }}>vol. i · 02.14</span>
       </div>
 
-      <div
+      {/* Whole sealed envelope is clickable so one tap opens the scrapbook directly */}
+      <button
+        type="button"
+        onClick={handleOpen}
+        aria-label="Open the sealed love note"
+        className="ln-env-btn ln-focus-light"
         style={{
           position: "relative",
           width: "min(352px, 88vw)",
-          paddingTop: unsealed ? 138 : 38,
-          transition: "padding-top 0.65s cubic-bezier(0.22, 1, 0.36, 1)",
+          padding: "28px 0 12px",
+          background: "none",
+          border: "none",
+          cursor: "pointer",
+          WebkitTapHighlightColor: "transparent",
+          textAlign: "left",
         }}
       >
         <div
@@ -81,9 +91,9 @@ export function EnvelopeOpener({
             position: "relative",
             width: "100%",
             aspectRatio: "340 / 230",
-            perspective: "980px",
-            transform: unsealed ? "rotate(-4.5deg)" : "rotate(-7.5deg)",
-            transition: "transform 0.68s cubic-bezier(0.22, 1, 0.36, 1)",
+            transform: opening ? "rotate(-4deg) scale(0.97)" : "rotate(-7deg)",
+            opacity: opening ? 0.55 : 1,
+            transition: "transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease",
           }}
         >
           {/* Soft layered tabletop cast shadow */}
@@ -109,127 +119,29 @@ export function EnvelopeOpener({
             }}
           />
 
-          {/* Tall diamond top flap (flips up smoothly in 3D behind card) */}
+          {/* Subtle cream letter card resting neatly inside the closed envelope */}
           <div
             aria-hidden="true"
-            className="ln-env-flap"
             style={{
               position: "absolute",
-              left: 0,
-              right: 0,
-              top: 0,
-              height: "62%",
-              transformOrigin: "top center",
-              transformStyle: "preserve-3d",
-              transform: unsealed ? "rotateX(176deg)" : "rotateX(0deg)",
-              transition: unsealed
-                ? "transform 0.68s cubic-bezier(0.22, 1, 0.36, 1) 100ms, z-index 0s linear 310ms"
-                : "transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)",
-              zIndex: unsealed ? 1 : 4,
-              pointerEvents: "none",
-            }}
-          >
-            <svg viewBox="0 0 340 146" width="100%" height="100%" preserveAspectRatio="none" style={{ display: "block" }}>
-              <defs>
-                <linearGradient id="ln-velvet-flap" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor={COLORS.velvetLight} />
-                  <stop offset="52%" stopColor={COLORS.velvet} />
-                  <stop offset="100%" stopColor={COLORS.velvetMid} />
-                </linearGradient>
-              </defs>
-              <path
-                d="M4 3 Q4 0 8 0 L332 0 Q336 0 336 3 L180 137 Q170 145 160 137 Z"
-                fill="url(#ln-velvet-flap)"
-                stroke="rgba(124, 34, 46, 0.16)"
-                strokeWidth="1"
-              />
-            </svg>
-          </div>
-
-          {/* Warm cotton Valentine card rising smoothly from inside the V-pocket */}
-          <div
-            role={unsealed ? "button" : undefined}
-            tabIndex={unsealed ? 0 : undefined}
-            aria-label={unsealed ? "Scroll to read the love note" : undefined}
-            onClick={unsealed ? onScrollToScrapbook : undefined}
-            onKeyDown={
-              unsealed
-                ? (e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onScrollToScrapbook();
-                    }
-                  }
-                : undefined
-            }
-            className={unsealed ? "ln-env-card ln-focus-light" : "ln-env-card"}
-            style={{
-              position: "absolute",
-              left: "5.5%",
-              right: "5.5%",
-              bottom: "22%",
-              minHeight: 204,
+              left: "6%",
+              right: "6%",
+              top: 6,
+              height: "52%",
               backgroundColor: "#faf4e8",
               backgroundImage: GRAIN,
               borderRadius: 3,
-              border: "1px solid rgba(124, 34, 46, 0.1)",
-              padding: "18px 20px 30px",
-              boxShadow: unsealed
-                ? "0 16px 32px rgba(68, 16, 24, 0.22), inset 0 0 0 4px rgba(250, 244, 232, 0.9), inset 0 0 0 5px rgba(124, 34, 46, 0.08)"
-                : "0 8px 20px rgba(68, 16, 24, 0.14)",
-              transform: unsealed ? "translateY(-96px)" : "translateY(14px)",
-              opacity: unsealed ? 1 : 0.94,
-              transition: unsealed
-                ? "transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) 210ms, opacity 0.4s ease 180ms, box-shadow 0.5s ease 210ms"
-                : "transform 0.5s ease, opacity 0.3s ease",
-              zIndex: 2,
-              cursor: unsealed ? "pointer" : "default",
               display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
+              alignItems: "flex-start",
               justifyContent: "center",
-              textAlign: "center",
+              paddingTop: 10,
+              zIndex: 2,
             }}
           >
-            <Rosebud width={68} />
-            <p
-              style={{
-                fontFamily: "var(--ln-hand)",
-                fontWeight: 500,
-                fontSize: 22.5,
-                color: "#52191f",
-                marginTop: 6,
-                marginBottom: 0,
-                lineHeight: 1.06,
-                letterSpacing: "0.01em",
-              }}
-            >
-              Roses are red,
-              <br />
-              Violets are blue…
-            </p>
-            <div aria-hidden="true" style={{ width: "62%", height: 1, background: "rgba(82, 25, 31, 0.35)", margin: "10px 0 11px" }} />
-            <h1
-              style={{
-                fontFamily: "var(--ln-hand)",
-                fontWeight: 700,
-                fontSize: "clamp(28px, 7.6vw, 35px)",
-                lineHeight: 1.02,
-                letterSpacing: "-0.01em",
-                color: "#4a151b",
-                margin: 0,
-                textWrap: "balance",
-              }}
-            >
-              {invite.question.map((seg, i) => (
-                <span key={i} style={{ color: seg.emphasis ? COLORS.crimson : "#4a151b" }}>
-                  {seg.text}
-                </span>
-              ))}
-            </h1>
+            <Rosebud width={52} />
           </div>
 
-          {/* Front suede velvet pocket with soft shading & inner fold depth */}
+          {/* Front suede velvet pocket folds */}
           <svg
             viewBox="0 0 340 230"
             width="100%"
@@ -261,12 +173,44 @@ export function EnvelopeOpener({
               stroke="rgba(124, 34, 46, 0.16)"
               strokeWidth="1"
             />
-            {/* Delicate stitched pocket edge highlight */}
             <path
               d="M14 222 L154 114 Q170 102 186 114 L326 222"
               fill="none"
               stroke="rgba(255, 232, 236, 0.24)"
               strokeWidth="0.9"
+            />
+          </svg>
+
+          {/* Closed diamond velvet top flap resting neatly down to the intact wax seal */}
+          <svg
+            viewBox="0 0 340 146"
+            width="100%"
+            height="62%"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              left: 0,
+              right: 0,
+              top: 0,
+              zIndex: 4,
+              pointerEvents: "none",
+              display: "block",
+              filter: "drop-shadow(0 6px 10px rgba(76, 18, 26, 0.16))",
+            }}
+          >
+            <defs>
+              <linearGradient id="ln-velvet-flap" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor={COLORS.velvetLight} />
+                <stop offset="52%" stopColor={COLORS.velvet} />
+                <stop offset="100%" stopColor={COLORS.velvetMid} />
+              </linearGradient>
+            </defs>
+            <path
+              d="M4 3 Q4 0 8 0 L332 0 Q336 0 336 3 L180 137 Q170 145 160 137 Z"
+              fill="url(#ln-velvet-flap)"
+              stroke="rgba(124, 34, 46, 0.16)"
+              strokeWidth="1"
             />
           </svg>
 
@@ -295,90 +239,49 @@ export function EnvelopeOpener({
             <span style={{ display: "block", transform: "translateX(14px)" }}>Society</span>
           </div>
 
-          <RibbonBow size={32} style={{ position: "absolute", right: 26, top: "48%", zIndex: 4, pointerEvents: "none" }} />
+          <RibbonBow size={32} style={{ position: "absolute", right: 26, top: "48%", zIndex: 5, pointerEvents: "none" }} />
           <FloralStamp width={64} style={{ position: "absolute", right: -16, top: 6, transform: "rotate(22deg)", zIndex: 5, pointerEvents: "none" }} />
 
-          {/* Glossy burgundy Wax Seal right at the V-notch */}
-          <button
-            type="button"
-            onClick={unsealed ? onScrollToScrapbook : onBreakSeal}
-            aria-label={unsealed ? "Scroll to read the scrapbook" : "Tap the wax seal to open"}
+          {/* Intact whole-heart glossy burgundy Wax Seal (gently presses, never breaks!) */}
+          <span
+            aria-hidden="true"
+            className="ln-seal-pulse"
             style={{
               position: "absolute",
               left: "50%",
-              top: "51%",
+              top: "54%",
               transform: "translate(-50%, -50%)",
               zIndex: 6,
-              background: "none",
-              border: "none",
-              padding: 6,
-              cursor: "pointer",
-              WebkitTapHighlightColor: "transparent",
+              display: "block",
             }}
-            className={unsealed ? "ln-seal-pop ln-focus-light" : "ln-seal-pulse ln-focus-light"}
           >
-            <WaxSeal size={62} cracked={unsealed} />
-          </button>
+            <WaxSeal size={62} pressed={opening} />
+          </span>
         </div>
-      </div>
+      </button>
 
-      <div style={{ marginTop: 34, textAlign: "center", minHeight: 46, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        {!unsealed ? (
-          <button
-            key="tap-seal"
-            type="button"
-            onClick={onBreakSeal}
-            className="ln-focus-light"
-            style={{
-              background: "none",
-              borderTop: "none",
-              borderRight: "none",
-              borderLeft: "none",
-              borderBottom: "1px solid rgba(94, 21, 29, 0.3)",
-              cursor: "pointer",
-              fontFamily: "var(--ln-print)",
-              fontSize: 12,
-              fontWeight: 600,
-              letterSpacing: "0.14em",
-              textTransform: "uppercase",
-              color: COLORS.oxblood,
-              padding: "8px 16px",
-              WebkitTapHighlightColor: "transparent",
-            }}
-          >
-            tap the wax seal to open
-          </button>
-        ) : (
-          <button
-            key="open-scrapbook"
-            type="button"
-            onClick={onScrollToScrapbook}
-            className="ln-rise ln-tab-cue ln-focus-light"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              backgroundColor: COLORS.oxblood,
-              color: COLORS.cream,
-              border: "none",
-              borderRadius: 999,
-              padding: "10px 22px",
-              cursor: "pointer",
-              fontFamily: "var(--ln-print)",
-              fontSize: 12,
-              fontWeight: 600,
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              boxShadow: "0 10px 24px rgba(67, 13, 19, 0.24)",
-              WebkitTapHighlightColor: "transparent",
-            }}
-          >
-            <span>open the scrapbook</span>
-            <span aria-hidden="true" style={{ fontSize: 14, lineHeight: 1 }}>
-              ↓
-            </span>
-          </button>
-        )}
+      <div style={{ marginTop: 32, textAlign: "center" }}>
+        <button
+          type="button"
+          onClick={handleOpen}
+          className="ln-focus-light"
+          style={{
+            background: "none",
+            borderTop: "none",
+            borderRight: "none",
+            borderLeft: "none",
+            borderBottom: "1px solid rgba(94, 21, 29, 0.3)",
+            cursor: "pointer",
+            fontFamily: "var(--ln-marker)",
+            fontSize: 15.5,
+            letterSpacing: "0.04em",
+            color: COLORS.oxblood,
+            padding: "6px 14px",
+            WebkitTapHighlightColor: "transparent",
+          }}
+        >
+          tap to open envelope
+        </button>
       </div>
     </section>
   );
