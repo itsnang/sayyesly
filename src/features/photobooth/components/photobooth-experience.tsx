@@ -54,8 +54,120 @@ export type BoothDateContext = {
 };
 
 type PhotoboothExperienceProps = {
-  readonly dateContext: BoothDateContext;
+  readonly dateContext?: BoothDateContext | undefined;
 };
+
+export type PrintedStripActionsProps = {
+  readonly frameName: string;
+  readonly dateContext?: BoothDateContext | undefined;
+  readonly savingToInvite: boolean;
+  readonly stripRefreshing: boolean;
+  readonly savedCurrentPrint: boolean;
+  readonly savedStripUrl: string | null;
+  readonly saveFeedback: string | null;
+  readonly onReset: () => void;
+  readonly onSaveToInvite: () => void;
+  readonly onDownload: () => void;
+  readonly onShare: () => void;
+};
+
+export function PrintedStripActions({
+  frameName,
+  dateContext,
+  savingToInvite,
+  stripRefreshing,
+  savedCurrentPrint,
+  savedStripUrl,
+  saveFeedback,
+  onReset,
+  onSaveToInvite,
+  onDownload,
+  onShare,
+}: PrintedStripActionsProps) {
+  return (
+    <div className="relative z-10 mt-5 grid w-full max-w-[700px] items-start gap-6 sm:min-h-[370px] sm:grid-cols-[minmax(0,0.98fr)_minmax(0,1.02fr)]">
+      <div className="flex flex-col gap-2.5 rounded-[14px] border border-[#d6c6aa] bg-[#faf6ea]/95 p-4 shadow-[0_12px_28px_-16px_rgba(52,32,14,0.32)]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-hand text-[24px] leading-none font-bold text-[#2b1b0f]">
+            your {frameName.toLowerCase()} is ready
+          </p>
+          <button
+            type="button"
+            onClick={onReset}
+            className="text-[12px] font-medium text-[#6f573d] underline decoration-[#6f573d]/40 underline-offset-4 hover:text-[#2b1b0f]"
+          >
+            Clear &amp; retake
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          {dateContext &&
+            (dateContext.canSaveToInvite && dateContext.uploadsEnabled ? (
+              savedCurrentPrint ? (
+                <Link
+                  href={dateContext.backHref}
+                  className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#2e5237] bg-[#366141] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#2c5035]"
+                >
+                  <span>Saved to our invite ♥ — View invite →</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled={savingToInvite || stripRefreshing}
+                  onClick={onSaveToInvite}
+                  className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28] disabled:opacity-60"
+                >
+                  <span>
+                    {savingToInvite
+                      ? "Saving to our invite…"
+                      : savedStripUrl
+                        ? "Update strip on our invite ♥"
+                        : "Save to our invite ♥"}
+                  </span>
+                </button>
+              )
+            ) : (
+              <Link
+                href={dateContext.backHref}
+                className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28]"
+              >
+                <span>← {dateContext.backLabel}</span>
+              </Link>
+            ))}
+
+          <button
+            type="button"
+            onClick={onDownload}
+            className="inline-flex min-h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#26180e] bg-[#26180e] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#3d291a] active:translate-y-px"
+          >
+            Save PNG
+          </button>
+          <button
+            type="button"
+            onClick={onShare}
+            className="inline-flex min-h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#4b331d] bg-[#fffdf8] px-3.5 py-2 text-[13.5px] font-semibold text-[#26180e] transition hover:bg-[#f4ecdc] active:translate-y-px"
+          >
+            Share
+          </button>
+        </div>
+
+        {dateContext && !dateContext.canSaveToInvite && (
+          <p className="text-center text-[11.5px] text-[#7c6852]">
+            Once they say yes, you can save your date strip right onto this invite.
+          </p>
+        )}
+
+        {saveFeedback && (
+          <p role="status" aria-live="polite" className="text-center font-mono text-[11.5px] text-[#5c4329]">
+            {saveFeedback}
+          </p>
+        )}
+      </div>
+      {/* Right column reserves unobstructed vertical room for the receipt draping down from the wooden slot */}
+      <div aria-hidden="true" className="hidden sm:block" />
+    </div>
+  );
+}
 
 function stopMediaStream(stream: MediaStream | null): void {
   if (!stream) return;
@@ -74,7 +186,7 @@ const OAK_GRAIN_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/20
 
 export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps) {
   const [state, dispatch] = useReducer(boothSessionReducer, dateContext, (ctx) =>
-    createInitialBoothSession({ meta: ctx.initialMeta }),
+    createInitialBoothSession(ctx ? { meta: ctx.initialMeta } : undefined),
   );
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -96,7 +208,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
   const [notice, setNotice] = useState<string | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [savingToInvite, setSavingToInvite] = useState(false);
-  const [savedStripUrl, setSavedStripUrl] = useState<string | null>(dateContext.savedStripUrl ?? null);
+  const [savedStripUrl, setSavedStripUrl] = useState<string | null>(dateContext?.savedStripUrl ?? null);
   const [savedCurrentPrint, setSavedCurrentPrint] = useState(false);
   const [stampNow, setStampNow] = useState(() => new Date());
   /** Signature (frame + look + text) of the strip currently hanging from the dispenser. */
@@ -375,7 +487,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
   };
 
   const handleSaveToInvite = async () => {
-    if (!state.printedDataUrl || savingToInvite || !dateContext.canSaveToInvite || !dateContext.uploadsEnabled) {
+    if (!state.printedDataUrl || savingToInvite || !dateContext?.canSaveToInvite || !dateContext.uploadsEnabled) {
       return;
     }
     setSavingToInvite(true);
@@ -459,7 +571,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
         />
 
         <main className="mx-auto flex w-full max-w-[940px] flex-1 flex-col items-center px-3 pt-8 pb-16 sm:px-6 sm:pt-14">
-          {!dateContext.canSaveToInvite && dateContext.subtitle && (
+          {dateContext && !dateContext.canSaveToInvite && dateContext.subtitle && (
             <p className="mb-4 font-mono text-[11px] tracking-[0.1em] text-[#6d553c] uppercase">
               {dateContext.subtitle}
             </p>
@@ -570,92 +682,25 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
               PRINTED STRIP ACTIONS (tucked beside the hanging strip under the oak shelf on desktop!)
              ================================================================= */}
           {stripIsPrinted && (
-            <div className="relative z-10 mt-5 grid w-full max-w-[700px] items-start gap-6 sm:grid-cols-[minmax(0,0.98fr)_minmax(0,1.02fr)] sm:min-h-[370px]">
-              <div className="flex flex-col gap-2.5 rounded-[14px] border border-[#d6c6aa] bg-[#faf6ea]/95 p-4 shadow-[0_12px_28px_-16px_rgba(52,32,14,0.32)]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-hand text-[24px] leading-none font-bold text-[#2b1b0f]">
-                    your {frameSpec.name.toLowerCase()} is ready
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSaveFeedback(null);
-                      setNotice(null);
-                      setSavedCurrentPrint(false);
-                      setStripRevealed(false);
-                      dispatch({ type: BoothActionType.ResetSession });
-                    }}
-                    className="text-[12px] font-medium text-[#6f573d] underline decoration-[#6f573d]/40 underline-offset-4 hover:text-[#2b1b0f]"
-                  >
-                    Clear &amp; retake
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  {dateContext.canSaveToInvite && dateContext.uploadsEnabled ? (
-                    savedCurrentPrint ? (
-                      <Link
-                        href={dateContext.backHref}
-                        className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#2e5237] bg-[#366141] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#2c5035]"
-                      >
-                        <span>Saved to our invite ♥ — View invite →</span>
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={savingToInvite || stripRefreshing}
-                        onClick={() => void handleSaveToInvite()}
-                        className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28] disabled:opacity-60"
-                      >
-                        <span>
-                          {savingToInvite
-                            ? "Saving to our invite…"
-                            : savedStripUrl
-                              ? "Update strip on our invite ♥"
-                              : "Save to our invite ♥"}
-                        </span>
-                      </button>
-                    )
-                  ) : (
-                    <Link
-                      href={dateContext.backHref}
-                      className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28]"
-                    >
-                      <span>← {dateContext.backLabel}</span>
-                    </Link>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={handleDownload}
-                    className="inline-flex min-h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#26180e] bg-[#26180e] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#3d291a] active:translate-y-px"
-                  >
-                    Save PNG
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleShare()}
-                    className="inline-flex min-h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#4b331d] bg-[#fffdf8] px-3.5 py-2 text-[13.5px] font-semibold text-[#26180e] transition hover:bg-[#f4ecdc] active:translate-y-px"
-                  >
-                    Share
-                  </button>
-                </div>
-
-                {!dateContext.canSaveToInvite && (
-                  <p className="text-center text-[11.5px] text-[#7c6852]">
-                    Once they say yes, you can save your date strip right onto this invite.
-                  </p>
-                )}
-
-                {saveFeedback && (
-                  <p role="status" aria-live="polite" className="text-center font-mono text-[11.5px] text-[#5c4329]">
-                    {saveFeedback}
-                  </p>
-                )}
-              </div>
-              {/* Right column reserves unobstructed vertical room for the receipt draping down from the wooden slot */}
-              <div aria-hidden="true" className="hidden sm:block" />
-            </div>
+            <PrintedStripActions
+              frameName={frameSpec.name}
+              dateContext={dateContext}
+              savingToInvite={savingToInvite}
+              stripRefreshing={stripRefreshing}
+              savedCurrentPrint={savedCurrentPrint}
+              savedStripUrl={savedStripUrl}
+              saveFeedback={saveFeedback}
+              onReset={() => {
+                setSaveFeedback(null);
+                setNotice(null);
+                setSavedCurrentPrint(false);
+                setStripRevealed(false);
+                dispatch({ type: BoothActionType.ResetSession });
+              }}
+              onSaveToInvite={() => void handleSaveToInvite()}
+              onDownload={handleDownload}
+              onShare={() => void handleShare()}
+            />
           )}
 
           {/* =================================================================
@@ -663,7 +708,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
              ================================================================= */}
           <div className="mt-6 flex w-full max-w-[700px] flex-col gap-4">
             {/* Existing keepsake strip already saved on this Date Invite */}
-            {savedStripUrl && (
+            {dateContext && savedStripUrl && (
               <div className="flex items-center justify-between gap-3 rounded-[14px] border border-[#d6c6aa] bg-[#faf6ea]/95 px-3.5 py-2.5 shadow-[0_8px_20px_-14px_rgba(52,32,14,0.25)]">
                 <div className="flex min-w-0 items-center gap-3">
                   <Image
