@@ -5,6 +5,7 @@ import { renderChristmasCatOgImage } from "./christmas-cat/og-image";
 import { renderEnvelopeOgImage } from "./envelope/og-image";
 import { renderKittenSoftOgImage } from "./kitten-soft/og-image";
 import { renderLoveNotesOgImage } from "./love-notes/og-image";
+import { renderSweetFileOgImage } from "./sweet-file/og-image";
 import { renderValentineKittenOgImage } from "./valentine-kitten/og-image";
 import type { OgImageRenderer } from "./types";
 
@@ -18,6 +19,7 @@ const renderers: Record<string, OgImageRenderer> = {
   "christmas-cat": renderChristmasCatOgImage,
   "love-notes": renderLoveNotesOgImage,
   "valentine-kitten": renderValentineKittenOgImage,
+  "sweet-file": renderSweetFileOgImage,
 };
 
 export function getOgImageRenderer(themeId: string): OgImageRenderer | null {

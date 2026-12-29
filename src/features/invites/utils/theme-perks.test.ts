@@ -21,7 +21,7 @@ describe("hasPaidPerks & themePerks", () => {
     expect(showsStoryCardWatermark("kitten-soft")).toBe(true);
   });
 
-  test.each(["love-notes", "valentine-kitten", "envelope", "binder", "kitten-night", "christmas-cat", "love-letter"])(
+  test.each(["love-notes", "valentine-kitten", "sweet-file", "envelope", "binder", "kitten-night", "christmas-cat", "love-letter"])(
     "Paid theme %s unlocks photos, looping Song, and a clean Story Card",
     (themeId) => {
       expect(hasPaidPerks(themeId)).toBe(true);

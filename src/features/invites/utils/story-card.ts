@@ -105,6 +105,17 @@ const PALETTES: Record<string, CardPalette> = {
     inkSoft: "#7b4353",
     pattern: CardPattern.Grid,
   },
+  "sweet-file": {
+    bgTop: "#eae3d2",
+    bgBottom: "#eae2b7",
+    cardBg: "#f7f7f5",
+    cardBorder: "#7292a8",
+    accent: "#8c1b24",
+    accentSoft: "rgba(140, 27, 36, 0.09)",
+    ink: "#1f1d1b",
+    inkSoft: "#59534c",
+    pattern: CardPattern.Frame,
+  },
 };
 
 const FALLBACK_PALETTE: CardPalette = {

@@ -5,6 +5,7 @@ import { envelope } from "./envelope";
 import { kittenNight } from "./kitten-night";
 import { kittenSoft } from "./kitten-soft";
 import { loveNotes } from "./love-notes";
+import { sweetFile } from "./sweet-file";
 import { valentineKitten } from "./valentine-kitten";
 import type { ThemeDefinition } from "./types";
 
@@ -16,6 +17,7 @@ const registry: Record<string, ThemeDefinition> = {
   [kittenSoft.id]: kittenSoft,
   [loveNotes.id]: loveNotes,
   [valentineKitten.id]: valentineKitten,
+  [sweetFile.id]: sweetFile,
   [kittenNight.id]: kittenNight,
   [envelope.id]: envelope,
   [binder.id]: binder,
