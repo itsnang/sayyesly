@@ -21,7 +21,7 @@ export async function InviteView({ slug }: { slug: string }) {
 
   return (
     <>
-      {isPreview && <PreviewBanner />}
+      {isPreview && <PreviewBanner slug={invite.slug} />}
       {!isPreview && !invite.expired && <TrackOnMount event="invite_opened" props={{ theme: invite.themeId }} />}
       {invite.expired ? (
         <ExpiredScreen />

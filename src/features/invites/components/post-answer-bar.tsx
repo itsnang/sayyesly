@@ -78,7 +78,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
   return (
     <>
       {/* Reserve scroll room below the Theme's answered screen so nothing stays hidden behind the dock. */}
-      <div aria-hidden="true" style={{ height: isYes ? 124 : 68 }} />
+      <div aria-hidden="true" style={{ height: isYes ? 168 : 68 }} />
       <aside
         aria-label="After your answer"
         style={{
@@ -105,7 +105,32 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
           }}
         >
           {isYes && (
-            <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+              {/* Primary couple keepsake action: open the wooden café photobooth together on their date */}
+              <Link
+                href={`/invite/${encodeURIComponent(invite.slug)}/booth`}
+                style={{
+                  width: "100%",
+                  minHeight: 40,
+                  padding: "8px 12px",
+                  borderRadius: 8,
+                  border: "1px solid #5e1119",
+                  background: "#781721",
+                  color: "#fdf7ec",
+                  fontSize: 13.5,
+                  fontWeight: 600,
+                  textDecoration: "none",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 6,
+                }}
+              >
+                <span>Take photobooth strips together</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+
+              <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
               {hasTime && (googleUrl || icsHref) && (
                 <div ref={menuRef} style={{ position: "relative", flex: 1 }}>
                   <button
@@ -237,6 +262,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                       ? "Try again"
                       : "Save card"}
               </button>
+              </div>
             </div>
           )}
 

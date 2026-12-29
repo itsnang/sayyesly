@@ -49,13 +49,13 @@ function SlotCard({
   return (
     <div
       className={cx(
-        "flex flex-col gap-1.5 rounded-[12px] border p-1.5 transition",
+        "flex flex-col gap-1.5 rounded-[10px] border p-1.5 transition",
         active
-          ? "border-[#f3c56b] bg-[#3f2a18] ring-2 ring-[#f3c56b]/70"
-          : "border-[#77502c]/70 bg-[#52351d]/45",
+          ? "border-[#8c1b24] bg-[#fdf4ec] ring-2 ring-[#8c1b24]/30"
+          : "border-[#d8cab0] bg-[#f5efe1]",
       )}
     >
-      <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[8px] bg-[#24170e]">
+      <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[6px] bg-[#2a1f17]">
         {shot ? (
           <Image
             src={shot.dataUrl}
@@ -71,18 +71,18 @@ function SlotCard({
             type="button"
             disabled={busy}
             onClick={() => (cameraLive ? onRetake() : inputRef.current?.click())}
-            className="flex h-full w-full flex-col items-center justify-center gap-1 border border-dashed border-[#a6835c]/60 text-center text-[#d8c1a3] transition hover:bg-[#312013] disabled:opacity-50"
+            className="flex h-full w-full flex-col items-center justify-center gap-0.5 border border-dashed border-[#bfa888] bg-[#efe7d6] text-center text-[#5c4832] transition hover:bg-[#e8dec9] disabled:opacity-50"
           >
-            <span className="font-mono text-[11px] font-bold tracking-[0.08em] uppercase">
+            <span className="font-mono text-[10.5px] font-bold tracking-[0.08em] uppercase">
               #{String(index + 1).padStart(2, "0")}
             </span>
-            <span className="text-[11px] text-[#bfa586]">
+            <span className="text-[11px] text-[#7c664e]">
               {cameraLive ? "Tap to pose" : "Add photo"}
             </span>
           </button>
         )}
 
-        <span className="pointer-events-none absolute top-1 left-1 rounded-[4px] bg-[#1e140c]/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#f4e4cb]">
+        <span className="pointer-events-none absolute top-1 left-1 rounded-[4px] bg-[#1e140c]/80 px-1.5 py-0.5 font-mono text-[9.5px] font-bold text-[#f4e4cb]">
           {String(index + 1).padStart(2, "0")}
         </span>
       </div>
@@ -93,7 +93,7 @@ function SlotCard({
             type="button"
             disabled={busy}
             onClick={onRetake}
-            className="flex-1 rounded-[6px] bg-[#fdf4e4]/90 px-1.5 py-1 text-[11px] font-semibold text-[#2d1c0f] transition hover:bg-[#fffaf0] disabled:opacity-45"
+            className="flex-1 rounded-[6px] border border-[#2d1c0f] bg-[#2d1c0f] px-1.5 py-1 text-[11px] font-semibold text-[#fdf7ec] transition hover:bg-[#442b17] disabled:opacity-45"
           >
             {shot ? "Retake" : "Snap"}
           </button>
@@ -103,7 +103,7 @@ function SlotCard({
           disabled={busy}
           onClick={() => inputRef.current?.click()}
           className={cx(
-            "rounded-[6px] border border-[#b99367]/60 bg-[#3a2515]/80 px-1.5 py-1 text-[11px] font-medium text-[#f5e7d0] transition hover:bg-[#4e331d] disabled:opacity-45",
+            "rounded-[6px] border border-[#c8b596] bg-[#fffdf8] px-1.5 py-1 text-[11px] font-medium text-[#3b2918] transition hover:bg-[#f2e8d5] disabled:opacity-45",
             cameraLive ? "shrink-0" : "flex-1",
           )}
         >

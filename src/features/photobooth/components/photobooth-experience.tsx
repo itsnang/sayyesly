@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { BoothSaveChannel } from "@/lib/analytics/events";
@@ -17,6 +19,7 @@ import {
   type FrameId,
   type StripField,
 } from "../enums";
+import type { StripMeta } from "../types";
 import {
   BoothActionType,
   boothSessionReducer,
@@ -43,6 +46,18 @@ import { ShotTray } from "./shot-tray";
 import { StripCustomizer } from "./strip-customizer";
 import { StripDispenser } from "./strip-dispenser";
 
+export type BoothDateContext = {
+  readonly backHref: string;
+  readonly backLabel: string;
+  readonly badgeLabel: string;
+  readonly subtitle?: string | undefined;
+  readonly initialMeta: Partial<StripMeta>;
+};
+
+type PhotoboothExperienceProps = {
+  readonly dateContext?: BoothDateContext | undefined;
+};
+
 function stopMediaStream(stream: MediaStream | null): void {
   if (!stream) return;
   for (const track of stream.getTracks()) {
@@ -55,9 +70,14 @@ const getCameraSupportedSnapshot = () =>
   typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
 const getServerCameraSupportedSnapshot = () => true;
 
-export function PhotoboothExperience() {
+/** Subtle vertical oak wood-grain texture encoded as a lightweight SVG background data URI. */
+const OAK_GRAIN_BG = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.018 0.24' numOctaves='3' seed='7'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.11'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23w)'/%3E%3C/svg%3E")`;
+
+export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps) {
   const router = useRouter();
-  const [state, dispatch] = useReducer(boothSessionReducer, undefined, () => createInitialBoothSession());
+  const [state, dispatch] = useReducer(boothSessionReducer, dateContext, (ctx) =>
+    createInitialBoothSession(ctx ? { meta: ctx.initialMeta } : undefined),
+  );
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -79,7 +99,7 @@ export function PhotoboothExperience() {
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [handingOff, setHandingOff] = useState(false);
   const [stampNow, setStampNow] = useState(() => new Date());
-  /** Signature (frame + look + text) of the strip currently shown in the dispenser. */
+  /** Signature (frame + look + text) of the strip currently hanging from the dispenser. */
   const [renderedSignature, setRenderedSignature] = useState<string | null>(null);
 
   const effectiveCameraStatus: CameraStatus = cameraSupported ? cameraStatus : "unavailable";
@@ -136,18 +156,17 @@ export function PhotoboothExperience() {
 
       if (isDenied) {
         setCameraStatus("denied");
-        setCameraError("Camera permission was declined. You can allow it in your browser or upload photos directly.");
+        setCameraError("Camera permission was declined. Allow it in your browser or pick photos from your gallery.");
       } else if (isNotFound) {
         setCameraStatus("unavailable");
-        setCameraError("No camera found on this device. Upload photos straight from your gallery.");
+        setCameraError("No camera found here. Pick photos straight from your gallery.");
       } else {
         setCameraStatus("unavailable");
-        setCameraError("Camera could not start here. Upload photos from your gallery instead.");
+        setCameraError("Camera could not start here. Pick photos from your gallery instead.");
       }
     }
   }, []);
 
-  // Release any active camera stream and pending timers cleanly on unmount.
   useEffect(() => {
     return () => {
       stopMediaStream(streamRef.current);
@@ -157,7 +176,6 @@ export function PhotoboothExperience() {
     };
   }, []);
 
-  // Tick countdown every 1000ms while in Countdown phase.
   useEffect(() => {
     if (state.phase !== BoothPhase.Countdown) return;
     const timer = setInterval(() => {
@@ -166,14 +184,13 @@ export function PhotoboothExperience() {
     return () => clearInterval(timer);
   }, [state.phase]);
 
-  // Snap a frame on the next animation frame when the reducer enters Capturing phase.
   useEffect(() => {
     if (state.phase !== BoothPhase.Capturing) return;
 
     const rafId = requestAnimationFrame(() => {
       const video = videoRef.current;
       if (!video || effectiveCameraStatus !== "live" || video.videoWidth === 0) {
-        setNotice("Camera stream is not ready. Turn on the camera or upload photos from your gallery.");
+        setNotice("Camera stream is not ready. Turn on the camera or pick photos from your gallery.");
         dispatch({ type: BoothActionType.CancelCountdown });
         return;
       }
@@ -185,7 +202,7 @@ export function PhotoboothExperience() {
         flashTimerRef.current = setTimeout(() => setFlashing(false), 180);
         dispatch({ type: BoothActionType.CommitCapture, shot });
       } catch {
-        setNotice("Could not snap that photo. Please try again or upload from your gallery.");
+        setNotice("Could not snap that photo. Please try again or pick from your gallery.");
         dispatch({ type: BoothActionType.CancelCountdown });
       }
     });
@@ -193,7 +210,6 @@ export function PhotoboothExperience() {
     return () => cancelAnimationFrame(rafId);
   }, [state.phase, effectiveCameraStatus, mirrored]);
 
-  // Trigger physical slide-out animation right after a fresh strip finishes printing.
   useEffect(() => {
     if (state.phase !== BoothPhase.Printed || !state.printedDataUrl) return;
     let nestedRafId: number | null = null;
@@ -209,7 +225,6 @@ export function PhotoboothExperience() {
     };
   }, [state.phase, state.printCount, state.printedDataUrl]);
 
-  // Re-render the dispensed strip whenever frame, film look or text changes after printing.
   useEffect(() => {
     if (state.phase !== BoothPhase.Printed || state.printedDataUrl === null) return;
     if (renderedSignature === renderSignature) return;
@@ -231,7 +246,7 @@ export function PhotoboothExperience() {
         .catch(() => {
           if (cancelled) return;
           setRenderedSignature(renderSignature);
-          setNotice("Could not refresh your strip. Press Reprint strip to try again.");
+          setNotice("Could not refresh your strip. Press Reprint to try again.");
         });
     }, 220);
 
@@ -388,44 +403,50 @@ export function PhotoboothExperience() {
   };
 
   return (
-    <div className="studio relative flex min-h-screen flex-col overflow-x-hidden bg-[#f5ede0]">
+    <div className="studio relative flex min-h-screen flex-col overflow-x-hidden bg-[#f3efe0]">
       <CafeWallBackdrop />
+
       <div className="relative z-10 flex min-h-screen flex-col">
-        <BoothHeader />
+        <BoothHeader
+          backHref={dateContext?.backHref}
+          backLabel={dateContext?.backLabel}
+          badgeLabel={dateContext?.badgeLabel}
+        />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-3.5 pt-5 pb-14 sm:px-6 sm:pt-8">
-        {/* Cozy editorial intro */}
-        <div className="mb-5 max-w-xl text-center sm:mb-7">
-          <p className="font-mono text-[11px] tracking-[0.14em] text-[#7c5d3f] uppercase">
-            Free · Zero Login · 100% On-Device
-          </p>
-          <h1 className="font-display mt-1 text-[32px] leading-[1.08] tracking-[-0.02em] text-[#261a11] sm:text-[42px]">
-            Cozy Café <em className="font-serif italic">Photobooth</em>
-          </h1>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-[#6b5a49] sm:text-[15px]">
-            Pick a frame, snap 3&ndash;4 candid shots or drop in favorite photos, then press &ldquo;Get strip&rdquo; to print your keepsake.
-          </p>
-        </div>
+        <main className="mx-auto flex w-full max-w-[940px] flex-1 flex-col items-center px-3 pt-10 pb-16 sm:px-6 sm:pt-16">
+          {/* Date context ribbon when opened from a confirmed Date Invite */}
+          {dateContext && (
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#cbb998] bg-[#faf6ea]/95 px-3.5 py-1 text-[12px] font-medium text-[#4a341e] shadow-sm">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-[#8c1b24]" />
+              <span>{dateContext.subtitle ?? "Snap a keepsake strip together"}</span>
+            </div>
+          )}
 
-        {notice && (
-          <div
-            role="alert"
-            className="mb-4 w-full max-w-2xl rounded-[10px] border border-[#b45343]/40 bg-[#fdf0ec] px-4 py-2.5 text-center text-[13px] text-[#7c281b]"
-          >
-            {notice}
-          </div>
-        )}
+          {notice && (
+            <div
+              role="alert"
+              className="mb-4 w-full max-w-[680px] rounded-[8px] border border-[#b45343]/40 bg-[#fdf0ec] px-4 py-2 text-center text-[13px] text-[#7c281b] shadow-sm"
+            >
+              {notice}
+            </div>
+          )}
 
-        {/* Warm Oak Wooden Café Booth Cabinet */}
-        <section
-          aria-label="Cozy wooden café photobooth cabinet"
-          className="relative w-full max-w-[980px] rounded-[28px] border-[3px] border-[#6b4423] bg-[linear-gradient(155deg,#d6a875_0%,#c28c55_45%,#b07841_100%)] p-3.5 shadow-[0_28px_60px_-24px_rgba(62,36,14,0.52),inset_0_2px_0_rgba(255,240,214,0.55),inset_0_-6px_14px_rgba(88,52,22,0.35)] sm:rounded-[34px] sm:p-6"
-        >
-          {/* Inner mitered wood trim */}
-          <div className="rounded-[22px] border-[2px] border-[#7f522b]/75 bg-[linear-gradient(180deg,rgba(255,243,221,0.16),rgba(78,46,18,0.12))] p-3.5 shadow-[inset_0_2px_8px_rgba(74,43,18,0.22)] sm:rounded-[26px] sm:p-5">
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.28fr)_minmax(280px,0.72fr)] lg:gap-7">
-              {/* Left / Top: Camera viewfinder + shot thumbnails */}
-              <div className="flex min-w-0 flex-col gap-4">
+          {/* =================================================================
+              THE REF #5 OAK WOODEN CAFÉ PHOTOBOOTH CABINET + OAK SHELF
+             ================================================================= */}
+          <div className="relative flex w-full flex-col items-center">
+            {/* Mitered Oak Picture-Frame Wooden Cabinet (sits directly on the oak shelf) */}
+            <section
+              aria-label="Cozy wooden café photobooth cabinet"
+              style={{ backgroundImage: `${OAK_GRAIN_BG}, linear-gradient(150deg, #c99d68 0%, #b78650 52%, #a2703c 100%)` }}
+              className="relative z-20 w-full max-w-[700px] border-[12px] border-[#b4834e] bg-[#b78650] shadow-[0_26px_48px_-22px_rgba(44,24,6,0.62),inset_0_0_0_2px_rgba(74,42,14,0.45),0_0_0_1.5px_#7a4e24] sm:border-[16px]"
+            >
+              {/* Crisp recessed oak panel face */}
+              <div
+                style={{ backgroundImage: `${OAK_GRAIN_BG}, linear-gradient(180deg, rgba(255,244,224,0.14) 0%, rgba(74,42,14,0.12) 100%)` }}
+                className="relative grid items-start gap-6 p-4 sm:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] sm:gap-7 sm:p-7"
+              >
+                {/* LEFT HALF: Recessed Tall Portrait Tablet Screen + Antique Gold Plaque */}
                 <BoothCameraStage
                   videoRef={videoRef}
                   cameraStatus={effectiveCameraStatus}
@@ -433,12 +454,14 @@ export function PhotoboothExperience() {
                   cameraSupported={cameraSupported}
                   mirrored={mirrored}
                   facing={facing}
+                  frameId={state.frameId}
                   filmLookId={state.filmLookId}
                   phase={state.phase}
                   countdownSeconds={state.countdownSeconds}
                   activeSlotIndex={state.activeSlotIndex}
                   capturedCount={capturedCount}
                   requiredCount={requiredCount}
+                  readyToPrint={readyToPrint}
                   flashing={flashing}
                   onEnableCamera={handleEnableCamera}
                   onStartCapture={() => {
@@ -446,42 +469,16 @@ export function PhotoboothExperience() {
                     dispatch({ type: BoothActionType.StartCapture });
                   }}
                   onCancelCountdown={() => dispatch({ type: BoothActionType.CancelCountdown })}
+                  onPrint={() => void handlePrint()}
                   onToggleMirror={() => setMirrored((prev) => !prev)}
                   onSwitchFacing={handleSwitchFacing}
                   onUploadFiles={(files) => void handleUploadFiles(files)}
                 />
 
-                <ShotTray
-                  shots={visibleShots}
-                  activeSlotIndex={state.activeSlotIndex}
-                  filmLookId={state.filmLookId}
-                  cameraLive={effectiveCameraStatus === "live"}
-                  busy={busy}
-                  onRetakeSlot={(slotIndex) => {
-                    setStripRevealed(false);
-                    dispatch({ type: BoothActionType.RetakeSlot, slotIndex });
-                  }}
-                  onUploadSlot={(slotIndex, file) => void handleUploadSlot(slotIndex, file)}
-                />
-
-                <StripCustomizer
-                  frameId={state.frameId}
-                  filmLookId={state.filmLookId}
-                  values={resolvedMeta}
-                  busy={busy}
-                  onSelectFrame={handleSelectFrame}
-                  onSelectFilmLook={handleSelectFilmLook}
-                  onChangeField={handleChangeField}
-                />
-              </div>
-
-              {/* Right / Bottom: Circular sign, Get Strip push button & thermal dispenser slot */}
-              <div className="flex flex-col items-center rounded-[18px] border border-[#84572f]/55 bg-[#b9824c]/35 px-4 py-5 shadow-[inset_0_2px_10px_rgba(72,41,16,0.18)]">
+                {/* RIGHT HALF: Cream Circle Sticker + Carved Wooden Dispenser Mouth (strip hangs freely down!) */}
                 <StripDispenser
                   phase={state.phase}
-                  readyToPrint={readyToPrint}
-                  capturedCount={capturedCount}
-                  requiredCount={requiredCount}
+                  frameId={state.frameId}
                   frameName={frameSpec.name}
                   refreshing={stripRefreshing}
                   printedDataUrl={state.printedDataUrl}
@@ -489,24 +486,150 @@ export function PhotoboothExperience() {
                   stripHeight={frameSpec.height}
                   stripRevealed={stripRevealed}
                   printCount={state.printCount}
-                  saveFeedback={saveFeedback}
-                  handingOff={handingOff}
-                  onPrint={() => void handlePrint()}
-                  onDownload={handleDownload}
-                  onShare={() => void handleShare()}
-                  onUseInInvite={() => void handleUseInInvite()}
-                  onReset={() => {
-                    setSaveFeedback(null);
-                    setNotice(null);
-                    setStripRevealed(false);
-                    dispatch({ type: BoothActionType.ResetSession });
-                  }}
                 />
+              </div>
+            </section>
+
+            {/* Real Thick Oak Café Shelf Plank resting right beneath the wooden cabinet */}
+            <div className="relative z-10 -mt-1 w-full max-w-[820px]">
+              {/* Top horizontal oak shelf plank edge */}
+              <div
+                aria-hidden="true"
+                style={{ backgroundImage: `${OAK_GRAIN_BG}, linear-gradient(180deg, #c69862 0%, #ad7b45 68%, #885a2b 100%)` }}
+                className="h-7 w-full rounded-[2px] border-y border-[#774c22] shadow-[0_14px_24px_-10px_rgba(44,24,6,0.5)] sm:h-8"
+              />
+              {/* Subtle oak shelf cabinet underside shadow */}
+              <div
+                aria-hidden="true"
+                className="mx-auto h-3 w-[94%] bg-gradient-to-b from-[#69421d]/25 to-transparent"
+              />
+
+              {/* Subtle decorative framed Polaroid prop on far right of the shelf (desktop, Ref #5 charm) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-[104px] right-2 hidden w-[88px] rotate-[2deg] border-[5px] border-[#b4834e] bg-[#f8f4e8] p-1.5 shadow-[0_10px_20px_-10px_rgba(44,24,6,0.5)] lg:block"
+              >
+                <div className="relative aspect-square w-full overflow-hidden bg-[#e5dccb]">
+                  <Image
+                    src="/themes/love-notes/date-cafe.png"
+                    alt=""
+                    fill
+                    sizes="80px"
+                    className="object-cover opacity-85"
+                  />
+                </div>
+                <p className="mt-1 text-center font-hand text-[12px] leading-none text-[#5d4631]">our date</p>
               </div>
             </div>
           </div>
-        </section>
-      </main>
+
+          {/* =================================================================
+              PRINTED STRIP ACTIONS (tucked beside the hanging strip under the oak shelf on desktop!)
+             ================================================================= */}
+          {stripIsPrinted && (
+            <div className="relative z-10 mt-5 grid w-full max-w-[700px] items-start gap-6 sm:grid-cols-[minmax(0,0.98fr)_minmax(0,1.02fr)] sm:min-h-[370px]">
+              <div className="flex flex-col gap-2.5 rounded-[14px] border border-[#d6c6aa] bg-[#faf6ea]/95 p-4 shadow-[0_12px_28px_-16px_rgba(52,32,14,0.32)]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-hand text-[24px] leading-none font-bold text-[#2b1b0f]">
+                    your {frameSpec.name.toLowerCase()} is ready
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSaveFeedback(null);
+                      setNotice(null);
+                      setStripRevealed(false);
+                      dispatch({ type: BoothActionType.ResetSession });
+                    }}
+                    className="text-[12px] font-medium text-[#6f573d] underline decoration-[#6f573d]/40 underline-offset-4 hover:text-[#2b1b0f]"
+                  >
+                    Clear &amp; retake
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={handleDownload}
+                    className="inline-flex min-h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#26180e] bg-[#26180e] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#3d291a] active:translate-y-px"
+                  >
+                    Save PNG
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleShare()}
+                    className="inline-flex min-h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#4b331d] bg-[#fffdf8] px-3.5 py-2 text-[13.5px] font-semibold text-[#26180e] transition hover:bg-[#f4ecdc] active:translate-y-px"
+                  >
+                    Share
+                  </button>
+                  {dateContext ? (
+                    <Link
+                      href={dateContext.backHref}
+                      className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28]"
+                    >
+                      <span>← {dateContext.backLabel}</span>
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={handingOff || stripRefreshing}
+                      onClick={() => void handleUseInInvite()}
+                      className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28] disabled:opacity-60"
+                    >
+                      <span>{handingOff ? "Preparing…" : "Use in a date invite →"}</span>
+                    </button>
+                  )}
+                </div>
+
+                {saveFeedback && (
+                  <p role="status" aria-live="polite" className="text-center font-mono text-[11.5px] text-[#5c4329]">
+                    {saveFeedback}
+                  </p>
+                )}
+              </div>
+              {/* Right column reserves unobstructed vertical room for the receipt draping down from the wooden slot */}
+              <div aria-hidden="true" className="hidden sm:block" />
+            </div>
+          )}
+
+          {/* =================================================================
+              BELOW-SHELF COZY STATIONERY TRAY: Shot Slots + 5 Frames + 4 Looks
+             ================================================================= */}
+          <div className="mt-6 flex w-full max-w-[700px] flex-col gap-4">
+            {/* Compact photo slots strip so you can retake or swap any individual pose */}
+            <div className="rounded-[14px] border border-[#d6c6aa] bg-[#faf6ea]/92 p-3.5 shadow-[0_8px_20px_-14px_rgba(52,32,14,0.25)]">
+              <div className="mb-2.5 flex items-baseline justify-between gap-2">
+                <h2 className="font-mono text-[10.5px] tracking-[0.12em] text-[#6d553c] uppercase">
+                  Your poses ({capturedCount}/{requiredCount})
+                </h2>
+                <span className="text-[11.5px] text-[#7c6852]">Tap any frame to retake or swap</span>
+              </div>
+              <ShotTray
+                shots={visibleShots}
+                activeSlotIndex={state.activeSlotIndex}
+                filmLookId={state.filmLookId}
+                cameraLive={effectiveCameraStatus === "live"}
+                busy={busy}
+                onRetakeSlot={(slotIndex) => {
+                  setStripRevealed(false);
+                  dispatch({ type: BoothActionType.RetakeSlot, slotIndex });
+                }}
+                onUploadSlot={(slotIndex, file) => void handleUploadSlot(slotIndex, file)}
+              />
+            </div>
+
+            {/* 5 Curated Frames, 4 Film Looks & Editable Words */}
+            <StripCustomizer
+              frameId={state.frameId}
+              filmLookId={state.filmLookId}
+              values={resolvedMeta}
+              busy={busy}
+              onSelectFrame={handleSelectFrame}
+              onSelectFilmLook={handleSelectFilmLook}
+              onChangeField={handleChangeField}
+            />
+          </div>
+        </main>
       </div>
     </div>
   );

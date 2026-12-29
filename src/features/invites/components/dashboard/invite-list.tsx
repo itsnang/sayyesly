@@ -84,6 +84,14 @@ export function InviteList({ invites, siteUrl }: { invites: InviteSummary[]; sit
 
             {/* Above the row's link overlay so it stays clickable */}
             <div className="relative z-10 flex shrink-0 items-center gap-1">
+              {invite.status === InviteStatus.Yes && (
+                <Link
+                  href={`/invite/${encodeURIComponent(invite.slug)}/booth`}
+                  className="inline-flex min-h-8 items-center rounded-[6px] border border-ink/20 bg-surface px-2.5 py-1 text-[12px] font-medium text-ink transition hover:border-ink hover:bg-ink hover:text-canvas"
+                >
+                  Photobooth
+                </Link>
+              )}
               <CopyButton text={shareUrl} label="Copy link" shareLink />
               <DuplicateInviteButton inviteId={invite.id} compact />
               <span aria-hidden className="hidden px-1 text-[18px] text-faint transition group-hover:translate-x-0.5 group-hover:text-ink sm:inline">

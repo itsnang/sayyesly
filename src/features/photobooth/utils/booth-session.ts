@@ -59,6 +59,7 @@ export type BoothSessionAction =
 export type InitialBoothSessionOptions = {
   readonly frameId?: FrameId;
   readonly filmLookId?: FilmLookId;
+  readonly meta?: Partial<StripMeta>;
 };
 
 function emptySlots(): (CapturedShot | null)[] {
@@ -83,7 +84,7 @@ export function createInitialBoothSession(options?: InitialBoothSessionOptions):
     captureQueue: [],
     countdownDuration: DEFAULT_COUNTDOWN_SECONDS,
     countdownSeconds: null,
-    meta: {},
+    meta: options?.meta ? { ...options.meta } : {},
     printedDataUrl: null,
     printCount: 0,
   };
