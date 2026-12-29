@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { BoothFilmLookId, BoothFrameId } from "@/lib/booth-enums";
+import { BoothSaveChannel, type AnalyticsEvents } from "./events";
 import { sanitizeEvent } from "./sanitize";
 
 type Props = Record<string, unknown>;
@@ -137,6 +139,49 @@ describe("sanitizeEvent", () => {
 
   test("a dropped event stays dropped", () => {
     expect(sanitizeEvent(null)).toBeNull();
+  });
+
+  test("photobooth enum-only events pass through cleanly while stray free-text and PII keys are stripped", () => {
+    const customEvent = (event: string, properties: Props) => ({ event, properties });
+    const openedProps: AnalyticsEvents["booth_opened"] = {};
+    const printedProps: AnalyticsEvents["booth_strip_printed"] = {
+      frame: BoothFrameId.ThermalReceipt,
+      look: BoothFilmLookId.ThermalReceipt,
+    };
+    const savedProps: AnalyticsEvents["booth_strip_saved"] = {
+      frame: BoothFrameId.ThermalReceipt,
+      channel: BoothSaveChannel.Download,
+    };
+    const shareProps: AnalyticsEvents["booth_strip_saved"] = {
+      frame: BoothFrameId.NowPlaying,
+      channel: BoothSaveChannel.Share,
+    };
+    const attachProps: AnalyticsEvents["booth_strip_attached"] = {
+      frame: BoothFrameId.TheaterTicket,
+    };
+
+    expect(sanitizeEvent(customEvent("booth_opened", { ...openedProps, note: "coffee date" }))?.properties).toEqual({});
+    expect(
+      sanitizeEvent(
+        customEvent("booth_strip_printed", { ...printedProps, title: "our song", note: "friday night", name: "Lina", message: "secret" }),
+      )?.properties,
+    ).toEqual(printedProps);
+    expect(
+      sanitizeEvent(customEvent("booth_strip_saved", { ...savedProps, recipientName: "Lina", slug: "M8rqKCdVS6" }))?.properties,
+    ).toEqual(savedProps);
+    expect(sanitizeEvent(customEvent("booth_strip_saved", { ...shareProps }))?.properties).toEqual(shareProps);
+    expect(
+      sanitizeEvent(
+        customEvent("booth_strip_attached", {
+          ...attachProps,
+          $current_url: "https://sayyesly.site/invite/M8rqKCdVS6/booth",
+          question: "Will you go out with me?",
+        }),
+      )?.properties,
+    ).toEqual({
+      ...attachProps,
+      $current_url: "https://sayyesly.site/invite/[slug]/booth",
+    });
   });
 });
 

@@ -27,6 +27,8 @@ export const RateLimit = {
   AnswerByIp: rule("answer:ip", 20, 200),
   AnswerByInvite: rule("answer:invite", 30, 120),
   AnswerCheckByIp: rule("answer-check:ip", 60, 600),
+  BoothStripByIp: rule("booth-strip:ip", 12, 60),
+  BoothStripByInvite: rule("booth-strip:invite", 12, 40),
   CalendarByIp: rule("calendar:ip", 30, 300),
   SaveInvite: rule("save", 30, 300),
   DuplicateInvite: rule("duplicate", 10, 60),

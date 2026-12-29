@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { InviteStudio } from "../_components/invite-studio";
 import { Note } from "@/components/shared/ui";
@@ -8,6 +9,7 @@ import { SharePanel } from "@/features/invites/components/dashboard/share-panel"
 import { getMyInvite } from "@/features/invites/server/dashboard-data";
 import { getThemeChoices } from "@/features/invites/server/theme-choices";
 import { requireUser } from "@/lib/auth/session";
+import { AnswerKind } from "@/lib/enums";
 import { SITE_URL } from "@/lib/site";
 import { isUploadConfigured } from "@/lib/storage/r2";
 import { getBotUsername } from "@/lib/telegram";
@@ -58,6 +60,15 @@ export default async function EditInvitePage({ params, searchParams }: PageProps
       footer={
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
+            {invite.answerKind === AnswerKind.Yes && (
+              <Link
+                href={`/invite/${encodeURIComponent(invite.slug)}/booth`}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-[7px] border border-ink bg-ink px-3.5 py-1.5 text-[13px] font-medium text-canvas transition hover:opacity-90"
+              >
+                <span>Open date photobooth</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            )}
             {invite.answerKind && (
               <ReopenInviteButton
                 inviteId={invite.id}

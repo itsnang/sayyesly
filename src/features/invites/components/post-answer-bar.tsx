@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CalendarProvider } from "@/lib/analytics/events";
@@ -26,7 +27,9 @@ type PostAnswerBarProps = {
 export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
   const isYes = answer.answer === AnswerKind.Yes;
   const hasTime = isYes && Boolean(answer.startsAt);
+  const savedStripUrl = isYes ? (answer.boothStripUrl ?? null) : null;
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [stripOpen, setStripOpen] = useState(false);
   const [cardState, setCardState] = useState<CardState>(CardState.Idle);
   const menuRef = useRef<HTMLDivElement>(null);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -34,6 +37,15 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
   useEffect(() => () => {
     if (resetTimer.current !== null) clearTimeout(resetTimer.current);
   }, []);
+
+  useEffect(() => {
+    if (!stripOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setStripOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [stripOpen]);
 
   useEffect(() => {
     if (!calendarOpen) return;
@@ -78,7 +90,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
   return (
     <>
       {/* Reserve scroll room below the Theme's answered screen so nothing stays hidden behind the dock. */}
-      <div aria-hidden="true" style={{ height: isYes ? 124 : 68 }} />
+      <div aria-hidden="true" style={{ height: isYes ? (savedStripUrl ? 186 : 168) : 68 }} />
       <aside
         aria-label="After your answer"
         style={{
@@ -105,7 +117,110 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
           }}
         >
           {isYes && (
-            <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
+              {/* Primary couple keepsake row: either view saved strip or open the wooden café photobooth */}
+              {savedStripUrl ? (
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 8,
+                    padding: "6px 8px",
+                    borderRadius: 9,
+                    border: "1px solid rgba(120, 23, 33, 0.24)",
+                    background: "#fffaf2",
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setStripOpen(true)}
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 9,
+                      padding: 0,
+                      border: "none",
+                      background: "transparent",
+                      color: "#231b17",
+                      textAlign: "left",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <Image
+                      src={savedStripUrl}
+                      alt="Our saved date photostrip"
+                      width={34}
+                      height={52}
+                      unoptimized
+                      style={{
+                        height: 44,
+                        width: "auto",
+                        borderRadius: 4,
+                        border: "1px solid rgba(35, 27, 23, 0.16)",
+                        background: "#ffffff",
+                        objectFit: "contain",
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span style={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: "#231b17", lineHeight: 1.2 }}>
+                        Our date photostrip ♥
+                      </span>
+                      <span style={{ fontSize: 11.5, color: "#6b5d57", lineHeight: 1.3 }}>
+                        Tap to view keepsake
+                      </span>
+                    </span>
+                  </button>
+                  <Link
+                    href={`/invite/${encodeURIComponent(invite.slug)}/booth`}
+                    style={{
+                      flexShrink: 0,
+                      minHeight: 34,
+                      padding: "6px 10px",
+                      borderRadius: 7,
+                      border: "1px solid #5e1119",
+                      background: "#781721",
+                      color: "#fdf7ec",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      textDecoration: "none",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    New strip →
+                  </Link>
+                </div>
+              ) : (
+                <Link
+                  href={`/invite/${encodeURIComponent(invite.slug)}/booth`}
+                  style={{
+                    width: "100%",
+                    minHeight: 40,
+                    padding: "8px 12px",
+                    borderRadius: 8,
+                    border: "1px solid #5e1119",
+                    background: "#781721",
+                    color: "#fdf7ec",
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    textDecoration: "none",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 6,
+                  }}
+                >
+                  <span>Take photobooth strips together</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              )}
+
+              <div style={{ display: "flex", gap: 8, alignItems: "stretch" }}>
               {hasTime && (googleUrl || icsHref) && (
                 <div ref={menuRef} style={{ position: "relative", flex: 1 }}>
                   <button
@@ -237,6 +352,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                       ? "Try again"
                       : "Save card"}
               </button>
+              </div>
             </div>
           )}
 
@@ -256,6 +372,140 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
           </div>
         </div>
       </aside>
+
+      {stripOpen && savedStripUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Our date photostrip"
+          onClick={() => setStripOpen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 90,
+            background: "rgba(25, 16, 10, 0.78)",
+            backdropFilter: "blur(6px)",
+            WebkitBackdropFilter: "blur(6px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 16,
+            fontFamily: "var(--font-instrument-sans), ui-sans-serif, system-ui, sans-serif",
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "min(400px, 100%)",
+              maxHeight: "90vh",
+              background: "#fbf6ef",
+              color: "#231b17",
+              borderRadius: 16,
+              border: "1px solid rgba(35, 27, 23, 0.16)",
+              boxShadow: "0 24px 48px -18px rgba(0, 0, 0, 0.55)",
+              padding: 14,
+              display: "flex",
+              flexDirection: "column",
+              gap: 12,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <span style={{ fontSize: 14, fontWeight: 600 }}>Our date photostrip ♥</span>
+              <button
+                type="button"
+                aria-label="Close photostrip"
+                onClick={() => setStripOpen(false)}
+                style={{
+                  minWidth: 32,
+                  minHeight: 32,
+                  borderRadius: 999,
+                  border: "1px solid rgba(35, 27, 23, 0.18)",
+                  background: "#ffffff",
+                  color: "#231b17",
+                  fontSize: 16,
+                  lineHeight: 1,
+                  cursor: "pointer",
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            <div
+              style={{
+                flex: 1,
+                minHeight: 0,
+                overflowY: "auto",
+                display: "flex",
+                justifyContent: "center",
+                padding: "4px 0",
+              }}
+            >
+              <Image
+                src={savedStripUrl}
+                alt="Our saved date photostrip"
+                width={540}
+                height={1350}
+                unoptimized
+                style={{
+                  maxHeight: "62vh",
+                  width: "auto",
+                  height: "auto",
+                  objectFit: "contain",
+                  borderRadius: 6,
+                  boxShadow: "0 12px 26px -12px rgba(35, 27, 23, 0.45)",
+                }}
+              />
+            </div>
+
+            <div style={{ display: "flex", gap: 8 }}>
+              <a
+                href={savedStripUrl}
+                download={`sayyesly-date-strip-${invite.slug}.jpg`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  flex: 1,
+                  minHeight: 40,
+                  padding: "8px 10px",
+                  borderRadius: 8,
+                  border: "1px solid #231b17",
+                  background: "#231b17",
+                  color: "#fbf6ef",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  textDecoration: "none",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                Save image
+              </a>
+              <Link
+                href={`/invite/${encodeURIComponent(invite.slug)}/booth`}
+                style={{
+                  flex: 1,
+                  minHeight: 40,
+                  padding: "8px 10px",
+                  borderRadius: 8,
+                  border: "1px solid #5e1119",
+                  background: "#781721",
+                  color: "#fdf7ec",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  textDecoration: "none",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                Take another →
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

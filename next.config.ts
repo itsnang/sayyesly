@@ -38,6 +38,14 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
         ],
       },
+      {
+        // Scope camera access strictly to the per-Invite date photobooth route.
+        // Placed after /:path* so Next.js overrides Permissions-Policy there only.
+        source: "/invite/:slug/booth",
+        headers: [
+          { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" },
+        ],
+      },
     ];
   },
   async redirects() {

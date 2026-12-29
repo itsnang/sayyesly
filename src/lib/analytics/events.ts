@@ -2,6 +2,7 @@
 // Answer kind or which button. Never free text (names, questions, notes).
 // Adding an event here is the whole change; a typo elsewhere fails typecheck.
 
+import type { BoothFilmLookId, BoothFrameId } from "@/lib/booth-enums";
 import type { AnswerKind, EnumValue } from "@/lib/enums";
 
 type NoProps = Record<string, never>;
@@ -18,6 +19,10 @@ export type CalendarProvider = EnumValue<typeof CalendarProvider>;
 export const ShareChannel = { Telegram: "telegram", Native: "native", Copy: "copy" } as const;
 export type ShareChannel = EnumValue<typeof ShareChannel>;
 
+/** How a visitor saved or shared a printed photostrip from the photobooth. */
+export const BoothSaveChannel = { Download: "download", Share: "share" } as const;
+export type BoothSaveChannel = EnumValue<typeof BoothSaveChannel>;
+
 export type AnalyticsEvents = {
   make_invite_clicked: { location: CtaLocation };
   make_your_own_clicked: { theme: string };
@@ -26,6 +31,10 @@ export type AnalyticsEvents = {
   demo_opened: { theme: string };
   demo_answered: { theme: string; kind: AnswerKind };
   demo_cta_clicked: { theme: string };
+  booth_opened: NoProps;
+  booth_strip_printed: { frame: BoothFrameId; look: BoothFilmLookId };
+  booth_strip_saved: { frame: BoothFrameId; channel: BoothSaveChannel };
+  booth_strip_attached: { frame: BoothFrameId };
   login_started: NoProps;
   creator_signed_up: { canDm: boolean };
   login_completed: { canDm: boolean };

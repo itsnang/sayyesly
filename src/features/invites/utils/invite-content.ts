@@ -66,11 +66,15 @@ export function inviteState<S extends SavedSlot>(
   return { status, outOfTimes, upcomingSlots };
 }
 
-export function toPublicAnswer(answer: Pick<AnswerRow, "kind" | "startsAt" | "note">): PublicAnswer {
+export function toPublicAnswer(
+  answer: Pick<AnswerRow, "kind" | "startsAt" | "note"> & { boothStripUrl?: string | null },
+): PublicAnswer {
+  const boothStripUrl = safeHttpUrl(answer.boothStripUrl ?? null);
   return {
     answer: answer.kind,
     startsAt: answer.startsAt?.toISOString() ?? null,
     note: answer.note,
+    ...(boothStripUrl ? { boothStripUrl } : {}),
   };
 }
 

@@ -47,6 +47,8 @@ export type PublicAnswer = {
   /** ISO 8601 instant; null for maybe_later */
   startsAt: string | null;
   note: string | null;
+  /** Optional saved couple photostrip URL taken together on their date */
+  boothStripUrl?: string | null;
 };
 
 /** Everything a Theme may show to the Recipient. Contains nothing secret. */

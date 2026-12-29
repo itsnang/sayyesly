@@ -7,10 +7,12 @@ import { cache } from "react";
 import { env, requireEnv } from "@/env";
 import { db } from "@/lib/db";
 import { users, type User } from "@/lib/db/schema";
+import { isDevAuthBypassEnabled } from "./dev-bypass";
 import { SESSION_COOKIE } from "./session-cookie";
 
 export { SESSION_COOKIE };
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+const DEV_BYPASS_TELEGRAM_ID = BigInt(999_000_001);
 
 function secretKey(): Uint8Array {
   return new TextEncoder().encode(requireEnv("SESSION_SECRET"));
@@ -51,12 +53,36 @@ async function readSessionUserId(): Promise<string | null> {
   }
 }
 
+async function getOrCreateDevUser(): Promise<User | null> {
+  if (!isDevAuthBypassEnabled()) return null;
+  const existing = await db.query.users.findFirst({ where: eq(users.telegramId, DEV_BYPASS_TELEGRAM_ID) });
+  if (existing) return existing;
+  const [created] = await db
+    .insert(users)
+    .values({
+      telegramId: DEV_BYPASS_TELEGRAM_ID,
+      name: "Dev Creator",
+      username: "dev",
+      canDm: true,
+      testerSince: new Date(),
+    })
+    .onConflictDoNothing()
+    .returning();
+  if (created) return created;
+  return (await db.query.users.findFirst({ where: eq(users.telegramId, DEV_BYPASS_TELEGRAM_ID) })) ?? null;
+}
+
 /** The logged-in Creator, or null. Cached per request. */
 export const getCurrentUser = cache(async (): Promise<User | null> => {
   const userId = await readSessionUserId();
-  if (!userId) return null;
-  const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
-  return user ?? null;
+  if (userId) {
+    const user = await db.query.users.findFirst({ where: eq(users.id, userId) });
+    if (user) return user;
+  }
+  if (isDevAuthBypassEnabled()) {
+    return getOrCreateDevUser();
+  }
+  return null;
 });
 
 /** The logged-in Creator; redirects to /login when there is none. */
