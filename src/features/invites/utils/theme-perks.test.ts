@@ -10,11 +10,11 @@ import {
 } from "./theme-perks";
 
 describe("hasPaidPerks & themePerks", () => {
-  test("free Kitten Soft does not grant Paid perks and keeps the Story Card watermark", () => {
+  test("free Kitten Soft allows Plan photos, gates Song, and keeps the Story Card watermark", () => {
     expect(hasPaidPerks(FREE_STARTER_THEME_ID)).toBe(false);
     expect(hasPaidPerks({ id: "kitten-soft", priceCents: 0 })).toBe(false);
     expect(themePerks("kitten-soft")).toEqual({
-      planPhotos: false,
+      planPhotos: true,
       song: false,
       cleanStoryCard: false,
     });
@@ -22,7 +22,7 @@ describe("hasPaidPerks & themePerks", () => {
   });
 
   test.each(["love-notes", "valentine-kitten", "lookbook", "envelope", "binder", "kitten-night", "christmas-cat", "love-letter"])(
-    "Paid theme %s unlocks photos, looping Song, and a clean Story Card",
+    "Paid theme %s unlocks Plan photos, looping Song, and a clean Story Card",
     (themeId) => {
       expect(hasPaidPerks(themeId)).toBe(true);
       expect(themePerks(themeId)).toEqual({
@@ -47,10 +47,10 @@ describe("hasPaidPerks & themePerks", () => {
 });
 
 describe("invitePerkAccess & evaluateThemePerksSave", () => {
-  test("new free Kitten Soft Invite allows saving without photos or a Song", () => {
+  test("new free Kitten Soft Invite allows Plan photos (up to 3) without a Song", () => {
     const access = invitePerkAccess({ id: "kitten-soft", priceCents: 0 }, null);
     expect(access).toEqual({
-      planPhotos: false,
+      planPhotos: true,
       song: false,
       grandfatheredPlanPhotos: false,
       grandfatheredSong: false,
@@ -60,26 +60,14 @@ describe("invitePerkAccess & evaluateThemePerksSave", () => {
     expect(
       evaluateThemePerksSave({
         theme: { id: "kitten-soft", priceCents: 0 },
-        hasPlanPhotos: false,
+        hasPlanPhotos: true,
         hasSong: false,
         existing: null,
       }),
     ).toEqual({ ok: true });
   });
 
-  test("new free Kitten Soft Invite blocks newly attached photos, Song, or both with clear upgrade errors", () => {
-    const photosOnly = evaluateThemePerksSave({
-      theme: "kitten-soft",
-      hasPlanPhotos: true,
-      hasSong: false,
-      existing: null,
-    });
-    expect(photosOnly.ok).toBe(false);
-    if (!photosOnly.ok) {
-      expect(photosOnly.blocked).toEqual({ planPhotos: true, song: false });
-      expect(photosOnly.error).toContain("$0.99");
-    }
-
+  test("new free Kitten Soft Invite blocks a newly attached Song with a clear upgrade error", () => {
     const songOnly = evaluateThemePerksSave({
       theme: "kitten-soft",
       hasPlanPhotos: false,
@@ -92,54 +80,23 @@ describe("invitePerkAccess & evaluateThemePerksSave", () => {
       expect(songOnly.error).toContain("$0.99");
     }
 
-    const both = evaluateThemePerksSave({
+    const withPhotos = evaluateThemePerksSave({
       theme: "kitten-soft",
       hasPlanPhotos: true,
       hasSong: true,
       existing: null,
     });
-    expect(both.ok).toBe(false);
-    if (!both.ok) {
-      expect(both.blocked).toEqual({ planPhotos: true, song: true });
-      expect(both.error).toContain("$0.99");
+    expect(withPhotos.ok).toBe(false);
+    if (!withPhotos.ok) {
+      expect(withPhotos.blocked).toEqual({ planPhotos: false, song: true });
+      expect(withPhotos.error).toContain("$0.99");
     }
   });
 
-  test("existing Kitten Soft Invite with saved photos is grandfathered for photos, but still blocks adding a brand-new Song", () => {
-    const existing = { themeId: "kitten-soft", hasPlanPhotos: true, hasSong: false };
-    expect(invitePerkAccess("kitten-soft", existing)).toEqual({
-      planPhotos: true,
-      song: false,
-      grandfatheredPlanPhotos: true,
-      grandfatheredSong: false,
-      cleanStoryCard: false,
-    });
-
-    expect(
-      evaluateThemePerksSave({
-        theme: "kitten-soft",
-        hasPlanPhotos: true,
-        hasSong: false,
-        existing,
-      }),
-    ).toEqual({ ok: true });
-
-    const addingSong = evaluateThemePerksSave({
-      theme: "kitten-soft",
-      hasPlanPhotos: true,
-      hasSong: true,
-      existing,
-    });
-    expect(addingSong.ok).toBe(false);
-    if (!addingSong.ok) {
-      expect(addingSong.blocked).toEqual({ planPhotos: false, song: true });
-    }
-  });
-
-  test("existing Kitten Soft Invite with saved Song is grandfathered for Song, but still blocks adding brand-new photos", () => {
+  test("existing Kitten Soft Invite with saved Song is grandfathered for Song and still allows Plan photos", () => {
     const existing = { themeId: "kitten-soft", hasPlanPhotos: false, hasSong: true };
     expect(invitePerkAccess("kitten-soft", existing)).toEqual({
-      planPhotos: false,
+      planPhotos: true,
       song: true,
       grandfatheredPlanPhotos: false,
       grandfatheredSong: true,
@@ -149,29 +106,6 @@ describe("invitePerkAccess & evaluateThemePerksSave", () => {
     expect(
       evaluateThemePerksSave({
         theme: "kitten-soft",
-        hasPlanPhotos: false,
-        hasSong: true,
-        existing,
-      }),
-    ).toEqual({ ok: true });
-
-    const addingPhotos = evaluateThemePerksSave({
-      theme: "kitten-soft",
-      hasPlanPhotos: true,
-      hasSong: true,
-      existing,
-    });
-    expect(addingPhotos.ok).toBe(false);
-    if (!addingPhotos.ok) {
-      expect(addingPhotos.blocked).toEqual({ planPhotos: true, song: false });
-    }
-  });
-
-  test("existing Kitten Soft Invite with both saved photos and Song preserves both", () => {
-    const existing = { themeId: "kitten-soft", hasPlanPhotos: true, hasSong: true };
-    expect(
-      evaluateThemePerksSave({
-        theme: "kitten-soft",
         hasPlanPhotos: true,
         hasSong: true,
         existing,
@@ -179,26 +113,35 @@ describe("invitePerkAccess & evaluateThemePerksSave", () => {
     ).toEqual({ ok: true });
   });
 
-  test("switching an existing Paid-theme Invite down to Kitten Soft does not grandfather Paid perks", () => {
+  test("switching an existing Paid-theme Invite down to Kitten Soft keeps photos allowed but does not grandfather Song", () => {
     const existing = { themeId: "love-notes", hasPlanPhotos: true, hasSong: true };
     expect(invitePerkAccess("kitten-soft", existing)).toEqual({
-      planPhotos: false,
+      planPhotos: true,
       song: false,
       grandfatheredPlanPhotos: false,
       grandfatheredSong: false,
       cleanStoryCard: false,
     });
 
-    const downgrade = evaluateThemePerksSave({
+    const downgradeWithSong = evaluateThemePerksSave({
       theme: "kitten-soft",
       hasPlanPhotos: true,
       hasSong: true,
       existing,
     });
-    expect(downgrade.ok).toBe(false);
-    if (!downgrade.ok) {
-      expect(downgrade.blocked).toEqual({ planPhotos: true, song: true });
+    expect(downgradeWithSong.ok).toBe(false);
+    if (!downgradeWithSong.ok) {
+      expect(downgradeWithSong.blocked).toEqual({ planPhotos: false, song: true });
     }
+
+    expect(
+      evaluateThemePerksSave({
+        theme: "kitten-soft",
+        hasPlanPhotos: true,
+        hasSong: false,
+        existing,
+      }),
+    ).toEqual({ ok: true });
   });
 
   test("Paid theme allows both photos and Song on new and existing Invites", () => {
@@ -239,10 +182,10 @@ describe("stripPaidPerksIfFree", () => {
     songLength: 60,
   };
 
-  test("strips planPhotos and song fields when target Theme is free Kitten Soft", () => {
+  test("strips Paid-only song fields while keeping planPhotos when target Theme is free Kitten Soft", () => {
     expect(stripPaidPerksIfFree("kitten-soft", sampleContent)).toEqual({
       ...sampleContent,
-      planPhotos: [],
+      planPhotos: sampleContent.planPhotos,
       songUrl: null,
       songStart: 0,
       songLength: 30,

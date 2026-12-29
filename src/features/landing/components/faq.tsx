@@ -24,7 +24,7 @@ export const FAQ_QUESTIONS = [
   },
   {
     q: "Can I add music and photos?",
-    a: "Yes — Paid themes ($0.99 one-time or a Bundle) include up to 3 photos, a looping YouTube song clip (15, 30, or 60 seconds), and a clean keepsake Story Card. Kitten Soft is always free for unlimited 1-stop invites.",
+    a: "Yes — you can add up to 3 place photos for free on Kitten Soft. Paid themes ($0.99 one-time or a Bundle) unlock editorial & multi-stop designs, a looping YouTube song clip (15, 30, or 60 seconds), and a clean keepsake Story Card.",
   },
   {
     q: "What if none of my times work for them?",

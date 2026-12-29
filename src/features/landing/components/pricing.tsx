@@ -112,6 +112,7 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
           >
             <ul className="space-y-2">
               <Line item="unlimited 1-stop invites" price="unlimited" />
+              <Line item="up to 3 place photos" price="free" />
               <Line item='runaway "No" button' price="free" />
               <Line item="time slots & calendar" price="free" />
               <Line item="instant Telegram answers" price="free" />
@@ -146,7 +147,6 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
                 {paidThemes.map(({ id, label, price }) => (
                   <Line key={id} item={label} price={<span className="font-mono">{formatUsd(price.priceCents)}</span>} />
                 ))}
-                <Line item="3-photo gallery" price="included" />
                 <Line item="looping song ♪" price="included" />
                 <Line item="clean keepsake Story Card" price="included" />
                 <Line item="everything on Free" price="included" />
