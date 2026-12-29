@@ -12,7 +12,7 @@ import { isUploadConfigured } from "@/lib/storage/r2";
 
 export const metadata: Metadata = {
   title: `Date Photobooth · ${SITE_TITLE}`,
-  description: "Snap a cozy photostrip together on your date and save it right onto your invite keepsake.",
+  description: "Take a photo strip together on your date and save it to your invite.",
   robots: { index: false, follow: false },
 };
 
@@ -57,16 +57,16 @@ export default async function InviteBoothPage({ params }: PageProps<"/invite/[sl
         <div className="max-w-sm rounded-[18px] border-[2px] border-[#8b5d33] bg-[#fbf6ea] px-6 py-8 shadow-[0_18px_36px_-20px_rgba(62,36,14,0.38)]">
           <p className="font-mono text-[11px] tracking-[0.14em] text-[#7c5d3f] uppercase">Date Photobooth</p>
           <h1 className="font-hand mt-2 text-[34px] leading-tight font-bold text-[#261a11]">
-            say yes first, then snap photos together
+            say yes first
           </h1>
           <p className="mt-2.5 text-[14px] leading-relaxed text-[#6b5a49]">
-            The date photobooth unlocks once your invite is confirmed so you can print strips together on your date.
+            The photobooth unlocks once this invite is confirmed.
           </p>
           <Link
             href={`/invite/${encodeURIComponent(slug)}`}
             className="mt-6 inline-flex min-h-11 items-center justify-center rounded-[10px] border-[1.5px] border-[#26180e] bg-[#26180e] px-5 py-2 text-[14px] font-semibold text-[#fdf7ec] transition hover:bg-[#3d291a]"
           >
-            Back to your invite →
+            Back to invite →
           </Link>
         </div>
       </main>
@@ -86,9 +86,9 @@ export default async function InviteBoothPage({ params }: PageProps<"/invite/[sl
   const dateContext: BoothDateContext = {
     inviteSlug: invite.slug,
     backHref: `/invite/${encodeURIComponent(slug)}`,
-    backLabel: "Back to our invite",
-    badgeLabel: recipient ? `Date booth — with ${recipient}` : "Our date photobooth",
-    subtitle: isCreator && !saidYes ? "Previewing your date photobooth" : "Snap a keepsake strip together",
+    backLabel: "Back to invite",
+    badgeLabel: recipient ? `Date booth, ${recipient}` : "Date photobooth",
+    subtitle: isCreator && !saidYes ? "Preview mode" : undefined,
     canSaveToInvite: saidYes,
     uploadsEnabled: isUploadConfigured(),
     savedStripUrl: invite.answer?.boothStripUrl ?? null,

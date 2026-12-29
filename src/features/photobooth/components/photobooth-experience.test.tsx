@@ -50,10 +50,10 @@ describe("PhotoboothExperience standalone vs Invite modes", () => {
     expect(html).toContain("Now Playing");
     expect(html).toContain("Scalloped Bow");
     expect(html).toContain("Classic 2×2 Print");
-    expect(html).not.toContain("Back to our invite");
-    expect(html).not.toContain("Save to our invite");
-    expect(html).not.toContain("Once they say yes");
-    expect(html).not.toContain("Saved on your invite");
+    expect(html).not.toContain("Back to invite");
+    expect(html).not.toContain("Save to invite");
+    expect(html).not.toContain("Saving to the invite unlocks");
+    expect(html).not.toContain("Saved on invite");
   });
 
   test("preserves Invite header, back link, subtitle, and initial caption when dateContext is provided", () => {
@@ -81,31 +81,31 @@ describe("PrintedStripActions", () => {
 
     expect(html).toContain("Save PNG");
     expect(html).toContain("Share");
-    expect(html).not.toContain("Save to our invite");
-    expect(html).not.toContain("Back to our invite");
-    expect(html).not.toContain("Once they say yes");
+    expect(html).not.toContain("Save to invite");
+    expect(html).not.toContain("Back to invite");
+    expect(html).not.toContain("Saving to the invite unlocks");
     expect(html).not.toContain("<a ");
   });
 
-  test("shows Save to our invite alongside Save PNG and Share for a confirmed Invite", () => {
+  test("shows Save to invite alongside Save PNG and Share for a confirmed Invite", () => {
     const html = renderToStaticMarkup(
       <PrintedStripActions {...baseProps} inviteSave={makeInviteSave(CONFIRMED_DATE_CONTEXT)} />,
     );
 
-    expect(html).toContain("Save to our invite ♥");
+    expect(html).toContain("Save to invite");
     expect(html).toContain("Save PNG");
     expect(html).toContain("Share");
-    expect(html).not.toContain("Once they say yes");
+    expect(html).not.toContain("Saving to the invite unlocks");
   });
 
-  test("shows Back to our invite and helper note for an unconfirmed Invite preview", () => {
+  test("shows Back to invite and helper note for an unconfirmed Invite preview", () => {
     const html = renderToStaticMarkup(
       <PrintedStripActions {...baseProps} inviteSave={makeInviteSave(PREVIEW_DATE_CONTEXT)} />,
     );
 
     expect(html).toContain("Back to our invite");
     expect(html).toContain('href="/invite/abc123"');
-    expect(html).toContain("Once they say yes, you can save your date strip right onto this invite.");
+    expect(html).toContain("Saving to the invite unlocks once they say yes.");
     expect(html).toContain("Save PNG");
     expect(html).toContain("Share");
   });

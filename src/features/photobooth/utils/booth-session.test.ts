@@ -251,3 +251,40 @@ describe("gallery upload and frame switching", () => {
     expect(canPrint(state)).toBe(false);
   });
 });
+
+describe("boothSessionReducer timer configuration and slot reordering", () => {
+  test("SetCountdownDuration persists chosen timer for subsequent captures and retakes", () => {
+    let state = createInitialBoothSession();
+    state = boothSessionReducer(state, { type: BoothActionType.SetCountdownDuration, seconds: 5 });
+    expect(state.countdownDuration).toBe(5);
+
+    state = boothSessionReducer(state, { type: BoothActionType.StartCapture });
+    expect(state.phase).toBe(BoothPhase.Countdown);
+    expect(state.countdownSeconds).toBe(5);
+
+    state = boothSessionReducer(state, { type: BoothActionType.CancelCountdown });
+    state = boothSessionReducer(state, { type: BoothActionType.RetakeSlot, slotIndex: 1 });
+    expect(state.countdownSeconds).toBe(5);
+  });
+
+  test("SwapSlots reorders poses and keeps Printed phase so the strip can refresh live", () => {
+    let state = createInitialBoothSession();
+    state = boothSessionReducer(state, {
+      type: BoothActionType.UploadBatch,
+      shots: [makeShot("a", ShotSource.Upload), makeShot("b", ShotSource.Upload), makeShot("c", ShotSource.Upload)],
+    });
+    state = boothSessionReducer(state, { type: BoothActionType.StartPrinting });
+    state = boothSessionReducer(state, {
+      type: BoothActionType.FinishPrinting,
+      dataUrl: "data:image/png;base64,STRIP",
+    });
+
+    state = boothSessionReducer(state, { type: BoothActionType.SwapSlots, fromIndex: 0, toIndex: 2 });
+    expect(state.phase).toBe(BoothPhase.Printed);
+    expect(getVisibleShots(state).map((s) => s?.id)).toEqual(["c", "b", "a"]);
+
+    // Out-of-bounds or no-op swaps are safely ignored
+    const unchanged = boothSessionReducer(state, { type: BoothActionType.SwapSlots, fromIndex: 0, toIndex: 9 });
+    expect(unchanged).toBe(state);
+  });
+});

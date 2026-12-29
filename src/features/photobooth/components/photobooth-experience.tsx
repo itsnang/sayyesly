@@ -15,6 +15,7 @@ import {
   type StripField,
 } from "../enums";
 import type { StripMeta } from "../types";
+import { playCountdownTick, playShutterClick } from "../utils/booth-audio";
 import {
   BoothActionType,
   boothSessionReducer,
@@ -73,29 +74,30 @@ export type PrintedStripActionsProps = {
   readonly onReset: () => void;
   readonly onDownload: () => void;
   readonly onShare: () => void;
+  readonly onInspect?: (() => void) | undefined;
 };
 
 export function PrintedStripActions({
-  frameName,
   inviteSave,
   saveFeedback,
   onReset,
   onDownload,
   onShare,
+  onInspect,
 }: PrintedStripActionsProps) {
   return (
-    <div className="relative z-10 mt-5 grid w-full max-w-[700px] items-start gap-6 sm:min-h-[370px] sm:grid-cols-[minmax(0,0.98fr)_minmax(0,1.02fr)]">
-      <div className="flex flex-col gap-2.5 rounded-[14px] border border-[#d6c6aa] bg-[#faf6ea]/95 p-4 shadow-[0_12px_28px_-16px_rgba(52,32,14,0.32)]">
+    <div className="relative z-10 mt-5 grid w-full max-w-[700px] items-start gap-6 sm:min-h-[300px] sm:grid-cols-[minmax(0,0.98fr)_minmax(0,1.02fr)]">
+      <div className="flex flex-col gap-2.5 rounded-[12px] border border-[#d6c6aa] bg-[#fbf7ee]/95 p-4 shadow-[0_12px_28px_-16px_rgba(52,32,14,0.28)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-hand text-[24px] leading-none font-bold text-[#2b1b0f]">
-            your {frameName.toLowerCase()} is ready
+            Strip ready
           </p>
           <button
             type="button"
             onClick={onReset}
             className="text-[12px] font-medium text-[#6f573d] underline decoration-[#6f573d]/40 underline-offset-4 hover:text-[#2b1b0f]"
           >
-            Clear &amp; retake
+            Start over
           </button>
         </div>
 
@@ -105,30 +107,30 @@ export function PrintedStripActions({
               inviteSave.savedCurrentPrint ? (
                 <Link
                   href={inviteSave.dateContext.backHref}
-                  className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#2e5237] bg-[#366141] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#2c5035]"
+                  className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] border-[1.5px] border-[#2e5237] bg-[#366141] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#2c5035]"
                 >
-                  <span>Saved to our invite ♥ — View invite →</span>
+                  <span>Saved to invite. View invite →</span>
                 </Link>
               ) : (
                 <button
                   type="button"
                   disabled={inviteSave.savingToInvite || inviteSave.stripRefreshing}
                   onClick={inviteSave.onSaveToInvite}
-                  className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28] disabled:opacity-60"
+                  className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28] disabled:opacity-60"
                 >
                   <span>
                     {inviteSave.savingToInvite
-                      ? "Saving to our invite…"
+                      ? "Saving to invite..."
                       : inviteSave.savedStripUrl
-                        ? "Update strip on our invite ♥"
-                        : "Save to our invite ♥"}
+                        ? "Update invite strip"
+                        : "Save to invite"}
                   </span>
                 </button>
               )
             ) : (
               <Link
                 href={inviteSave.dateContext.backHref}
-                className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28]"
+                className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28]"
               >
                 <span>← {inviteSave.dateContext.backLabel}</span>
               </Link>
@@ -137,22 +139,31 @@ export function PrintedStripActions({
           <button
             type="button"
             onClick={onDownload}
-            className="inline-flex min-h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#26180e] bg-[#26180e] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#3d291a] active:translate-y-px"
+            className="inline-flex min-h-11 items-center justify-center rounded-[8px] border-[1.5px] border-[#26180e] bg-[#26180e] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#3d291a] active:translate-y-px"
           >
             Save PNG
           </button>
           <button
             type="button"
             onClick={onShare}
-            className="inline-flex min-h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#4b331d] bg-[#fffdf8] px-3.5 py-2 text-[13.5px] font-semibold text-[#26180e] transition hover:bg-[#f4ecdc] active:translate-y-px"
+            className="inline-flex min-h-11 items-center justify-center rounded-[8px] border-[1.5px] border-[#4b331d] bg-[#fffdf8] px-3.5 py-2 text-[13.5px] font-semibold text-[#26180e] transition hover:bg-[#f4ecdc] active:translate-y-px"
           >
             Share
           </button>
+          {onInspect && (
+            <button
+              type="button"
+              onClick={onInspect}
+              className="col-span-2 inline-flex min-h-10 items-center justify-center rounded-[8px] border border-[#cbb99a] bg-[#f4ecdc]/75 px-3 py-1.5 text-[12.5px] font-medium text-[#3c2716] transition hover:bg-[#eee3cd]"
+            >
+              Full size
+            </button>
+          )}
         </div>
 
         {inviteSave && !inviteSave.dateContext.canSaveToInvite && (
           <p className="text-center text-[11.5px] text-[#7c6852]">
-            Once they say yes, you can save your date strip right onto this invite.
+            Saving to the invite unlocks once they say yes.
           </p>
         )}
 
@@ -162,7 +173,7 @@ export function PrintedStripActions({
           </p>
         )}
       </div>
-      {/* Right column reserves unobstructed vertical room for the receipt draping down from the wooden slot */}
+      {/* Right column reserves room for the strip hanging from the slot */}
       <div aria-hidden="true" className="hidden sm:block" />
     </div>
   );
@@ -191,7 +202,9 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const capturedToastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const revealRafRef = useRef<number | null>(null);
+  const printedActionsRef = useRef<HTMLDivElement | null>(null);
 
   const cameraSupported = useSyncExternalStore(
     noopSubscribe,
@@ -202,33 +215,40 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [facing, setFacing] = useState<CameraFacing>(CameraFacing.User);
   const [mirrored, setMirrored] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [flashing, setFlashing] = useState(false);
+  const [lastCapturedLabel, setLastCapturedLabel] = useState<string | null>(null);
   const [stripRevealed, setStripRevealed] = useState(false);
+  const [stripLightboxOpen, setStripLightboxOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
   const [savingToInvite, setSavingToInvite] = useState(false);
   const [savedStripUrl, setSavedStripUrl] = useState<string | null>(dateContext?.savedStripUrl ?? null);
   const [savedCurrentPrint, setSavedCurrentPrint] = useState(false);
   const [stampNow, setStampNow] = useState(() => new Date());
-  /** Signature (frame + look + text) of the strip currently hanging from the dispenser. */
+  /** Signature (frame + look + shot order + text) of the strip currently hanging from the dispenser. */
   const [renderedSignature, setRenderedSignature] = useState<string | null>(null);
 
   const effectiveCameraStatus: CameraStatus = cameraSupported ? cameraStatus : "unavailable";
   const frameSpec = getFrameSpec(state.frameId);
+  const firstSlot = frameSpec.slots[0];
+  const slotAspectRatio = firstSlot ? firstSlot.width / firstSlot.height : 1.5;
   const visibleShots = getVisibleShots(state);
   const capturedCount = getCapturedCount(state);
   const requiredCount = getRequiredShotCount(state);
+  const missingCount = Math.max(0, requiredCount - capturedCount);
   const readyToPrint = canPrint(state);
   const busy = isBoothBusy(state);
   const resolvedMeta = sanitizeStripMeta(state.meta, state.frameId, stampNow);
-  const renderSignature = `${state.frameId}|${state.filmLookId}|${JSON.stringify(resolvedMeta)}`;
+  const visibleShotIds = visibleShots.map((shot) => shot?.id ?? "").join(",");
+  const renderSignature = `${state.frameId}|${state.filmLookId}|${visibleShotIds}|${JSON.stringify(resolvedMeta)}`;
   const stripIsPrinted = state.phase === BoothPhase.Printed && state.printedDataUrl !== null;
   const stripRefreshing = stripIsPrinted && renderedSignature !== renderSignature;
 
   const startCamera = useCallback(async (targetFacing: CameraFacing) => {
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
       setCameraStatus("unavailable");
-      setCameraError("This browser does not expose camera access. Upload photos from your gallery anytime.");
+      setCameraError("Camera is unavailable in this browser. Upload photos instead.");
       return;
     }
 
@@ -267,13 +287,13 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
 
       if (isDenied) {
         setCameraStatus("denied");
-        setCameraError("Camera permission was declined. Allow it in your browser or pick photos from your gallery.");
+        setCameraError("Camera permission denied. Allow access in your browser or upload photos.");
       } else if (isNotFound) {
         setCameraStatus("unavailable");
-        setCameraError("No camera found here. Pick photos straight from your gallery.");
+        setCameraError("No camera found. Upload photos instead.");
       } else {
         setCameraStatus("unavailable");
-        setCameraError("Camera could not start here. Pick photos from your gallery instead.");
+        setCameraError("Could not start the camera. Upload photos instead.");
       }
     }
   }, []);
@@ -283,9 +303,15 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
       stopMediaStream(streamRef.current);
       streamRef.current = null;
       if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+      if (capturedToastTimerRef.current) clearTimeout(capturedToastTimerRef.current);
       if (revealRafRef.current !== null) cancelAnimationFrame(revealRafRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (state.phase !== BoothPhase.Countdown || state.countdownSeconds === null) return;
+    playCountdownTick(state.countdownSeconds, soundEnabled);
+  }, [state.phase, state.countdownSeconds, state.activeSlotIndex, soundEnabled]);
 
   useEffect(() => {
     if (state.phase !== BoothPhase.Countdown) return;
@@ -301,25 +327,30 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
     const rafId = requestAnimationFrame(() => {
       const video = videoRef.current;
       if (!video || effectiveCameraStatus !== "live" || video.videoWidth === 0) {
-        setNotice("Camera stream is not ready. Turn on the camera or pick photos from your gallery.");
+        setNotice("Camera is not ready. Turn it on or upload photos.");
         dispatch({ type: BoothActionType.CancelCountdown });
         return;
       }
 
       try {
+        const capturedNumber = (state.activeSlotIndex ?? 0) + 1;
         const shot = captureVideoFrame(video, { mirrored });
+        playShutterClick(soundEnabled);
         setFlashing(true);
         if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
         flashTimerRef.current = setTimeout(() => setFlashing(false), 180);
+        setLastCapturedLabel(`Photo ${capturedNumber} saved`);
+        if (capturedToastTimerRef.current) clearTimeout(capturedToastTimerRef.current);
+        capturedToastTimerRef.current = setTimeout(() => setLastCapturedLabel(null), 1500);
         dispatch({ type: BoothActionType.CommitCapture, shot });
       } catch {
-        setNotice("Could not snap that photo. Please try again or pick from your gallery.");
+        setNotice("Photo capture failed. Try again or upload photos.");
         dispatch({ type: BoothActionType.CancelCountdown });
       }
     });
 
     return () => cancelAnimationFrame(rafId);
-  }, [state.phase, effectiveCameraStatus, mirrored]);
+  }, [state.phase, state.activeSlotIndex, effectiveCameraStatus, mirrored, soundEnabled]);
 
   useEffect(() => {
     if (state.phase !== BoothPhase.Printed || !state.printedDataUrl) return;
@@ -434,7 +465,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
     }
   };
 
-  const handlePrint = async () => {
+  const handlePrint = useCallback(async () => {
     if (!readyToPrint) return;
     setNotice(null);
     setSaveFeedback(null);
@@ -444,7 +475,10 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
 
     const printNow = new Date();
     const printMeta = sanitizeStripMeta(state.meta, state.frameId, printNow);
-    const printSignature = `${state.frameId}|${state.filmLookId}|${JSON.stringify(printMeta)}`;
+    const printShotIds = getVisibleShots(state)
+      .map((shot) => shot?.id ?? "")
+      .join(",");
+    const printSignature = `${state.frameId}|${state.filmLookId}|${printShotIds}|${JSON.stringify(printMeta)}`;
     setStampNow(printNow);
 
     try {
@@ -458,18 +492,69 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
       setRenderedSignature(printSignature);
       dispatch({ type: BoothActionType.FinishPrinting, dataUrl });
       track("booth_strip_printed", { frame: state.frameId, look: state.filmLookId });
+
+      // On compact viewports, gently bring the freshly printed strip actions into view.
+      if (typeof window !== "undefined" && window.innerWidth < 640) {
+        const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+        requestAnimationFrame(() => {
+          printedActionsRef.current?.scrollIntoView({
+            behavior: reducedMotion ? "auto" : "smooth",
+            block: "center",
+          });
+        });
+      }
     } catch {
-      setNotice("Something went wrong printing your strip. Please try again.");
+      setNotice("Printing failed. Try again.");
       dispatch({ type: BoothActionType.FailPrinting });
     }
-  };
+  }, [readyToPrint, state]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (stripLightboxOpen) {
+          setStripLightboxOpen(false);
+          return;
+        }
+        if (state.phase === BoothPhase.Countdown || state.phase === BoothPhase.Capturing) {
+          dispatch({ type: BoothActionType.CancelCountdown });
+        }
+        return;
+      }
+
+      if (event.code !== "Space" || event.repeat || stripLightboxOpen) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "BUTTON" ||
+          target.tagName === "A" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (readyToPrint && !busy) {
+        event.preventDefault();
+        void handlePrint();
+      } else if (effectiveCameraStatus === "live" && !busy) {
+        event.preventDefault();
+        setStripRevealed(false);
+        dispatch({ type: BoothActionType.StartCapture });
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [stripLightboxOpen, state.phase, readyToPrint, busy, effectiveCameraStatus, handlePrint]);
 
   const handleDownload = () => {
     if (!state.printedDataUrl) return;
     const filename = stripFilename(state.frameId);
     downloadStripPng(state.printedDataUrl, filename);
     track("booth_strip_saved", { frame: state.frameId, channel: BoothSaveChannel.Download });
-    setSaveFeedback("Saved crisp PNG to your device");
+    setSaveFeedback("PNG saved.");
   };
 
   const handleShare = async () => {
@@ -478,10 +563,10 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
     const outcome = await shareStripPng(state.printedDataUrl, filename);
     if (outcome === StripSaveOutcome.Shared) {
       track("booth_strip_saved", { frame: state.frameId, channel: BoothSaveChannel.Share });
-      setSaveFeedback("Shared your strip!");
+      setSaveFeedback("Strip shared.");
     } else if (outcome === StripSaveOutcome.Downloaded) {
       track("booth_strip_saved", { frame: state.frameId, channel: BoothSaveChannel.Download });
-      setSaveFeedback("Saved PNG (share sheet unavailable here)");
+      setSaveFeedback("PNG saved.");
     }
   };
 
@@ -545,13 +630,13 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
 
       setSavedStripUrl(commitJson.boothStripUrl);
       setSavedCurrentPrint(true);
-      setSaveFeedback("Saved onto your invite keepsake ♥");
+      setSaveFeedback("Saved to your invite.");
       track("booth_strip_attached", { frame: state.frameId });
     } catch (error) {
       setNotice(
         error instanceof Error
           ? error.message
-          : "Could not save to your invite. Save PNG above to keep it on your phone.",
+          : "Could not save to the invite. Use Save PNG instead.",
       );
     } finally {
       setSavingToInvite(false);
@@ -569,7 +654,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
           badgeLabel={dateContext?.badgeLabel}
         />
 
-        <main className="mx-auto flex w-full max-w-[940px] flex-1 flex-col items-center px-3 pt-8 pb-16 sm:px-6 sm:pt-14">
+        <main className="mx-auto flex w-full max-w-[940px] flex-1 flex-col items-center px-3 pt-4 pb-16 sm:px-6 sm:pt-12">
           {dateContext && !dateContext.canSaveToInvite && dateContext.subtitle && (
             <p className="mb-4 font-mono text-[11px] tracking-[0.1em] text-[#6d553c] uppercase">
               {dateContext.subtitle}
@@ -598,7 +683,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
               {/* Crisp recessed oak panel face */}
               <div
                 style={{ backgroundImage: `${OAK_GRAIN_BG}, linear-gradient(180deg, rgba(255,244,224,0.14) 0%, rgba(74,42,14,0.12) 100%)` }}
-                className="relative grid items-start gap-6 p-4 sm:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] sm:gap-7 sm:p-7"
+                className="relative grid items-start gap-4 p-3.5 sm:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] sm:gap-7 sm:p-7"
               >
                 {/* LEFT HALF: Recessed Tall Portrait Tablet Screen + Antique Gold Plaque */}
                 <BoothCameraStage
@@ -610,13 +695,17 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                   facing={facing}
                   frameId={state.frameId}
                   filmLookId={state.filmLookId}
+                  slotAspectRatio={slotAspectRatio}
                   phase={state.phase}
+                  countdownDuration={state.countdownDuration}
                   countdownSeconds={state.countdownSeconds}
                   activeSlotIndex={state.activeSlotIndex}
                   capturedCount={capturedCount}
                   requiredCount={requiredCount}
                   readyToPrint={readyToPrint}
                   flashing={flashing}
+                  soundEnabled={soundEnabled}
+                  lastCapturedLabel={lastCapturedLabel}
                   onEnableCamera={handleEnableCamera}
                   onStartCapture={() => {
                     setStripRevealed(false);
@@ -626,6 +715,13 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                   onPrint={() => void handlePrint()}
                   onToggleMirror={() => setMirrored((prev) => !prev)}
                   onSwitchFacing={handleSwitchFacing}
+                  onToggleCountdownDuration={() =>
+                    dispatch({
+                      type: BoothActionType.SetCountdownDuration,
+                      seconds: state.countdownDuration === 3 ? 5 : 3,
+                    })
+                  }
+                  onToggleSound={() => setSoundEnabled((prev) => !prev)}
                   onUploadFiles={(files) => void handleUploadFiles(files)}
                 />
 
@@ -640,6 +736,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                   stripHeight={frameSpec.height}
                   stripRevealed={stripRevealed}
                   printCount={state.printCount}
+                  onInspectStrip={() => setStripLightboxOpen(true)}
                 />
               </div>
             </section>
@@ -657,23 +754,6 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                 aria-hidden="true"
                 className="mx-auto h-3 w-[94%] bg-gradient-to-b from-[#69421d]/25 to-transparent"
               />
-
-              {/* Subtle decorative framed Polaroid prop on far right of the shelf (desktop, Ref #5 charm) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-[104px] right-2 hidden w-[88px] rotate-[2deg] border-[5px] border-[#b4834e] bg-[#f8f4e8] p-1.5 shadow-[0_10px_20px_-10px_rgba(44,24,6,0.5)] lg:block"
-              >
-                <div className="relative aspect-square w-full overflow-hidden bg-[#e5dccb]">
-                  <Image
-                    src="/themes/love-notes/date-cafe.png"
-                    alt=""
-                    fill
-                    sizes="80px"
-                    className="object-cover opacity-85"
-                  />
-                </div>
-                <p className="mt-1 text-center font-hand text-[12px] leading-none text-[#5d4631]">our date</p>
-              </div>
             </div>
           </div>
 
@@ -681,44 +761,47 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
               PRINTED STRIP ACTIONS (tucked beside the hanging strip under the oak shelf on desktop!)
              ================================================================= */}
           {stripIsPrinted && (
-            <PrintedStripActions
-              frameName={frameSpec.name}
-              inviteSave={
-                dateContext
-                  ? {
-                      dateContext,
-                      savingToInvite,
-                      stripRefreshing,
-                      savedCurrentPrint,
-                      savedStripUrl,
-                      onSaveToInvite: () => void handleSaveToInvite(),
-                    }
-                  : undefined
-              }
-              saveFeedback={saveFeedback}
-              onReset={() => {
-                setSaveFeedback(null);
-                setNotice(null);
-                setSavedCurrentPrint(false);
-                setStripRevealed(false);
-                dispatch({ type: BoothActionType.ResetSession });
-              }}
-              onDownload={handleDownload}
-              onShare={() => void handleShare()}
-            />
+            <div ref={printedActionsRef} className="w-full flex justify-center">
+              <PrintedStripActions
+                frameName={frameSpec.name}
+                inviteSave={
+                  dateContext
+                    ? {
+                        dateContext,
+                        savingToInvite,
+                        stripRefreshing,
+                        savedCurrentPrint,
+                        savedStripUrl,
+                        onSaveToInvite: () => void handleSaveToInvite(),
+                      }
+                    : undefined
+                }
+                saveFeedback={saveFeedback}
+                onReset={() => {
+                  setSaveFeedback(null);
+                  setNotice(null);
+                  setSavedCurrentPrint(false);
+                  setStripRevealed(false);
+                  setStripLightboxOpen(false);
+                  dispatch({ type: BoothActionType.ResetSession });
+                }}
+                onDownload={handleDownload}
+                onShare={() => void handleShare()}
+                onInspect={() => setStripLightboxOpen(true)}
+              />
+            </div>
           )}
 
           {/* =================================================================
-              BELOW-SHELF COZY STATIONERY TRAY: Shot Slots + 5 Frames + 4 Looks
+              BELOW-SHELF STATIONERY SHEET: Photos + Frame + Film Look + Text
              ================================================================= */}
-          <div className="mt-6 flex w-full max-w-[700px] flex-col gap-4">
-            {/* Existing keepsake strip already saved on this Date Invite */}
+          <div className="mt-5 flex w-full max-w-[700px] flex-col gap-3.5">
             {dateContext && savedStripUrl && (
-              <div className="flex items-center justify-between gap-3 rounded-[14px] border border-[#d6c6aa] bg-[#faf6ea]/95 px-3.5 py-2.5 shadow-[0_8px_20px_-14px_rgba(52,32,14,0.25)]">
+              <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[#d6c6aa] bg-[#fbf7ee]/95 px-3.5 py-2.5 shadow-[0_8px_20px_-14px_rgba(52,32,14,0.2)]">
                 <div className="flex min-w-0 items-center gap-3">
                   <Image
                     src={savedStripUrl}
-                    alt="Saved date photostrip on this invite"
+                    alt="Saved photostrip on this invite"
                     width={42}
                     height={96}
                     unoptimized
@@ -726,10 +809,10 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                   />
                   <div className="min-w-0">
                     <p className="font-mono text-[10px] tracking-[0.12em] text-[#781721] uppercase">
-                      Saved on your invite
+                      Saved on invite
                     </p>
                     <p className="truncate text-[13px] font-medium text-[#2b1b0f]">
-                      Your couple photostrip is pinned to this invite
+                      Strip saved on this invite.
                     </p>
                   </div>
                 </div>
@@ -741,41 +824,116 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                 </Link>
               </div>
             )}
-            {/* Compact photo slots strip so you can retake or swap any individual pose */}
-            <div className="rounded-[14px] border border-[#d6c6aa] bg-[#faf6ea]/92 p-3.5 shadow-[0_8px_20px_-14px_rgba(52,32,14,0.25)]">
-              <div className="mb-2.5 flex items-baseline justify-between gap-2">
-                <h2 className="font-mono text-[10.5px] tracking-[0.12em] text-[#6d553c] uppercase">
-                  Your poses ({capturedCount}/{requiredCount})
-                </h2>
-                <span className="text-[11.5px] text-[#7c6852]">Tap any frame to retake or swap</span>
+
+            <div className="overflow-hidden rounded-[12px] border border-[#d6c6aa] bg-[#fbf7ee]/95 shadow-[0_10px_24px_-16px_rgba(52,32,14,0.22)]">
+              <div className="border-b border-[#e4d8c2] p-3.5 sm:p-4">
+                <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="font-mono text-[10.5px] tracking-[0.12em] text-[#6d553c] uppercase">
+                    Photos ({capturedCount}/{requiredCount})
+                  </h2>
+                  <span className="text-[11.5px] text-[#7c6852]">
+                    {capturedCount > 0 && missingCount > 0
+                      ? `Add ${missingCount} more ${missingCount === 1 ? "photo" : "photos"} for ${frameSpec.shortName}`
+                      : "Retake, swap, or reorder"}
+                  </span>
+                </div>
+                <ShotTray
+                  shots={visibleShots}
+                  activeSlotIndex={state.activeSlotIndex}
+                  filmLookId={state.filmLookId}
+                  cameraLive={effectiveCameraStatus === "live"}
+                  busy={busy}
+                  onRetakeSlot={(slotIndex) => {
+                    setStripRevealed(false);
+                    dispatch({ type: BoothActionType.RetakeSlot, slotIndex });
+                  }}
+                  onUploadSlot={(slotIndex, file) => void handleUploadSlot(slotIndex, file)}
+                  onClearSlot={(slotIndex) => {
+                    setStripRevealed(false);
+                    setStripLightboxOpen(false);
+                    dispatch({ type: BoothActionType.ClearSlot, slotIndex });
+                  }}
+                  onSwapSlots={(fromIndex, toIndex) => {
+                    dispatch({ type: BoothActionType.SwapSlots, fromIndex, toIndex });
+                  }}
+                />
               </div>
-              <ShotTray
-                shots={visibleShots}
-                activeSlotIndex={state.activeSlotIndex}
+
+              <StripCustomizer
+                frameId={state.frameId}
                 filmLookId={state.filmLookId}
-                cameraLive={effectiveCameraStatus === "live"}
+                values={resolvedMeta}
                 busy={busy}
-                onRetakeSlot={(slotIndex) => {
-                  setStripRevealed(false);
-                  dispatch({ type: BoothActionType.RetakeSlot, slotIndex });
-                }}
-                onUploadSlot={(slotIndex, file) => void handleUploadSlot(slotIndex, file)}
+                onSelectFrame={handleSelectFrame}
+                onSelectFilmLook={handleSelectFilmLook}
+                onChangeField={handleChangeField}
               />
             </div>
-
-            {/* 5 Curated Frames, 4 Film Looks & Editable Words */}
-            <StripCustomizer
-              frameId={state.frameId}
-              filmLookId={state.filmLookId}
-              values={resolvedMeta}
-              busy={busy}
-              onSelectFrame={handleSelectFrame}
-              onSelectFilmLook={handleSelectFilmLook}
-              onChangeField={handleChangeField}
-            />
           </div>
         </main>
       </div>
+
+      {/* Full-resolution strip lightbox for admiring details or long-pressing to Save to Photos on iOS */}
+      {stripLightboxOpen && state.printedDataUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Full-size ${frameSpec.name} photostrip`}
+          onClick={() => setStripLightboxOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18100a]/82 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="flex max-h-[92vh] w-full max-w-[420px] flex-col gap-3 rounded-[16px] border border-[#d6c6aa]/45 bg-[#fbf6ea] p-4 text-[#26180e] shadow-[0_28px_60px_-20px_rgba(0,0,0,0.65)]"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-hand text-[24px] leading-none font-bold text-[#2b1b0f]">
+                {frameSpec.name}
+              </p>
+              <button
+                type="button"
+                aria-label="Close full-size strip"
+                onClick={() => setStripLightboxOpen(false)}
+                className="grid size-9 place-items-center rounded-[7px] border border-[#cbb99a] bg-[#fffdf8] text-[18px] leading-none text-[#26180e] transition hover:bg-[#f2e8d5]"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto py-1">
+              <Image
+                src={state.printedDataUrl}
+                alt={`Full-size ${frameSpec.name} photostrip`}
+                width={frameSpec.width}
+                height={frameSpec.height}
+                unoptimized
+                style={{ maxHeight: "62vh", width: "auto", height: "auto" }}
+                className="rounded-[3px] object-contain shadow-[0_14px_30px_-14px_rgba(32,18,6,0.55)]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={handleDownload}
+                className="inline-flex min-h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#26180e] bg-[#26180e] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#3d291a]"
+              >
+                Save PNG
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleShare()}
+                className="inline-flex min-h-11 items-center justify-center rounded-[9px] border-[1.5px] border-[#4b331d] bg-[#fffdf8] px-3.5 py-2 text-[13.5px] font-semibold text-[#26180e] transition hover:bg-[#f4ecdc]"
+              >
+                Share
+              </button>
+            </div>
+            <p className="text-center font-mono text-[10.5px] text-[#7c6852]">
+              On iPhone, press and hold the strip to save to Photos.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

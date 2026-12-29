@@ -13,7 +13,7 @@ describe("standalone /booth route", () => {
   test("exports indexable public metadata with canonical /booth and Open Graph fields", async () => {
     const { metadata } = await import("./page");
 
-    expect(metadata.title).toBe("Cozy Café Photobooth");
+    expect(metadata.title).toBe("Café Photobooth");
     expect(typeof metadata.description).toBe("string");
     expect(metadata.description!.length).toBeGreaterThan(20);
     expect(metadata.alternates?.canonical).toBe("/booth");
@@ -22,12 +22,12 @@ describe("standalone /booth route", () => {
       type: "website",
       siteName: "sayyesly",
       url: "/booth",
-      title: "Cozy Café Photobooth · sayyesly",
+      title: "Café Photobooth · sayyesly",
       description: metadata.description,
     });
     expect(metadata.twitter).toMatchObject({
       card: "summary_large_image",
-      title: "Cozy Café Photobooth · sayyesly",
+      title: "Café Photobooth · sayyesly",
       description: metadata.description,
     });
   });

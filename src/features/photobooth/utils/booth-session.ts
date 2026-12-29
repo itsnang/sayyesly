@@ -8,12 +8,14 @@ export const DEFAULT_COUNTDOWN_SECONDS = 3;
 export const BoothActionType = {
   StartCapture: "start_capture",
   RetakeSlot: "retake_slot",
+  SetCountdownDuration: "set_countdown_duration",
   TickCountdown: "tick_countdown",
   CancelCountdown: "cancel_countdown",
   CommitCapture: "commit_capture",
   UploadShot: "upload_shot",
   UploadBatch: "upload_batch",
   ClearSlot: "clear_slot",
+  SwapSlots: "swap_slots",
   SelectFrame: "select_frame",
   SelectFilmLook: "select_film_look",
   UpdateMeta: "update_meta",
@@ -42,12 +44,14 @@ export type BoothSessionState = {
 export type BoothSessionAction =
   | { readonly type: typeof BoothActionType.StartCapture; readonly countdownFrom?: number }
   | { readonly type: typeof BoothActionType.RetakeSlot; readonly slotIndex: number; readonly countdownFrom?: number }
+  | { readonly type: typeof BoothActionType.SetCountdownDuration; readonly seconds: number }
   | { readonly type: typeof BoothActionType.TickCountdown }
   | { readonly type: typeof BoothActionType.CancelCountdown }
   | { readonly type: typeof BoothActionType.CommitCapture; readonly shot: CapturedShot }
   | { readonly type: typeof BoothActionType.UploadShot; readonly slotIndex: number; readonly shot: CapturedShot }
   | { readonly type: typeof BoothActionType.UploadBatch; readonly shots: readonly CapturedShot[] }
   | { readonly type: typeof BoothActionType.ClearSlot; readonly slotIndex: number }
+  | { readonly type: typeof BoothActionType.SwapSlots; readonly fromIndex: number; readonly toIndex: number }
   | { readonly type: typeof BoothActionType.SelectFrame; readonly frameId: FrameId }
   | { readonly type: typeof BoothActionType.SelectFilmLook; readonly filmLookId: FilmLookId }
   | { readonly type: typeof BoothActionType.UpdateMeta; readonly patch: Partial<StripMeta> }
@@ -133,7 +137,7 @@ export function boothSessionReducer(state: BoothSessionState, action: BoothSessi
       const plan = emptyIndices.length > 0 ? emptyIndices : Array.from({ length: required }, (_, i) => i);
       const firstSlot = plan[0];
       if (firstSlot === undefined) return state;
-      const duration = normalizeCountdown(action.countdownFrom);
+      const duration = normalizeCountdown(action.countdownFrom ?? state.countdownDuration);
 
       return {
         ...state,
@@ -149,7 +153,7 @@ export function boothSessionReducer(state: BoothSessionState, action: BoothSessi
       if (isBoothBusy(state)) return state;
       const required = getRequiredShotCount(state);
       if (action.slotIndex < 0 || action.slotIndex >= required) return state;
-      const duration = normalizeCountdown(action.countdownFrom);
+      const duration = normalizeCountdown(action.countdownFrom ?? state.countdownDuration);
 
       return {
         ...state,
@@ -158,6 +162,16 @@ export function boothSessionReducer(state: BoothSessionState, action: BoothSessi
         captureQueue: [],
         countdownDuration: duration,
         countdownSeconds: duration,
+      };
+    }
+
+    case BoothActionType.SetCountdownDuration: {
+      if (isBoothBusy(state)) return state;
+      const duration = normalizeCountdown(action.seconds);
+      if (duration === state.countdownDuration) return state;
+      return {
+        ...state,
+        countdownDuration: duration,
       };
     }
 
@@ -277,6 +291,30 @@ export function boothSessionReducer(state: BoothSessionState, action: BoothSessi
         phase: BoothPhase.Idle,
         shots: nextShots,
         printedDataUrl: null,
+      };
+    }
+
+    case BoothActionType.SwapSlots: {
+      if (isBoothBusy(state)) return state;
+      const required = getRequiredShotCount(state);
+      const { fromIndex, toIndex } = action;
+      if (
+        fromIndex === toIndex ||
+        fromIndex < 0 ||
+        fromIndex >= required ||
+        toIndex < 0 ||
+        toIndex >= required
+      ) {
+        return state;
+      }
+      const nextShots = [...state.shots];
+      const temp = nextShots[fromIndex] ?? null;
+      nextShots[fromIndex] = nextShots[toIndex] ?? null;
+      nextShots[toIndex] = temp;
+
+      return {
+        ...state,
+        shots: nextShots,
       };
     }
 
