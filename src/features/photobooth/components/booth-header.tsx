@@ -15,7 +15,7 @@ export function BoothHeader({ backHref, backLabel, badgeLabel }: BoothHeaderProp
           <Link href="/" aria-label="sayyesly, home" className="shrink-0">
             <Wordmark className="h-7 w-auto sm:h-8" />
           </Link>
-          <span className="hidden truncate rounded-full border border-[#cfc1a5] bg-[#faf6ea] px-2.5 py-0.5 font-mono text-[10.5px] tracking-[0.06em] text-[#6a553c] uppercase sm:inline-block">
+          <span className="hidden truncate border-l border-[#cfc1a5] pl-2.5 font-mono text-[11px] tracking-[0.06em] text-[#6a553c] uppercase sm:inline-block">
             {badgeLabel ?? "Café Photobooth"}
           </span>
         </div>

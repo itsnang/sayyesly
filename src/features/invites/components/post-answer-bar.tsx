@@ -110,7 +110,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
             backdropFilter: "blur(10px)",
             WebkitBackdropFilter: "blur(10px)",
             color: "#231b17",
-            borderRadius: isYes ? 12 : 999,
+            borderRadius: 10,
             border: "1px solid rgba(35, 27, 23, 0.14)",
             boxShadow: "0 12px 28px -12px rgba(60, 30, 20, 0.34)",
             padding: isYes ? "10px 12px 9px" : "8px 16px",
@@ -418,7 +418,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                 style={{
                   minWidth: 32,
                   minHeight: 32,
-                  borderRadius: 999,
+                  borderRadius: 6,
                   border: "1px solid rgba(35, 27, 23, 0.18)",
                   background: "#ffffff",
                   color: "#231b17",
