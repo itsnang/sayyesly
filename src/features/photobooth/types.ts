@@ -22,6 +22,7 @@ export type StripMeta = {
   readonly artist: string;
   readonly row: string;
   readonly show: string;
+  readonly time: string;
 };
 
 export type FrameSpec = {

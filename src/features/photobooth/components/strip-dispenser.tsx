@@ -3,21 +3,21 @@
 import Image from "next/image";
 import { cx } from "@/components/shared/ui";
 import { BoothPhase } from "../enums";
-import { STRIP_META_LIMITS } from "../utils/strip-layout";
 
 type StripDispenserProps = {
   phase: BoothPhase;
   readyToPrint: boolean;
   capturedCount: number;
   requiredCount: number;
-  caption: string;
+  frameName: string;
+  /** True while the dispensed strip is being re-rendered for a new frame, look or text. */
+  refreshing: boolean;
   printedDataUrl: string | null;
   stripWidth: number;
   stripHeight: number;
   stripRevealed: boolean;
   printCount: number;
   saveFeedback: string | null;
-  onCaptionChange: (value: string) => void;
   onPrint: () => void;
   onDownload: () => void;
   onShare: () => void;
@@ -49,14 +49,14 @@ export function StripDispenser({
   readyToPrint,
   capturedCount,
   requiredCount,
-  caption,
+  frameName,
+  refreshing,
   printedDataUrl,
   stripWidth,
   stripHeight,
   stripRevealed,
   printCount,
   saveFeedback,
-  onCaptionChange,
   onPrint,
   onDownload,
   onShare,
@@ -77,25 +77,6 @@ export function StripDispenser({
         </p>
       </div>
 
-      {/* Receipt footer note slip */}
-      <div className="w-full max-w-[280px]">
-        <label
-          htmlFor="booth-receipt-note"
-          className="mb-1 block text-center font-mono text-[11px] tracking-[0.07em] text-[#452b15] uppercase"
-        >
-          Receipt note (optional)
-        </label>
-        <input
-          id="booth-receipt-note"
-          type="text"
-          value={caption}
-          maxLength={STRIP_META_LIMITS.caption}
-          onChange={(event) => onCaptionChange(event.target.value)}
-          placeholder="coffee & us"
-          className="w-full rounded-[9px] border-[1.5px] border-[#6a4525] bg-[#fbf6ec] px-3 py-2 text-center font-hand text-[20px] text-[#241911] placeholder:text-[#a69580] shadow-[inset_0_1px_3px_rgba(45,28,12,0.12)] focus:border-[#2d1c0f] focus:outline-none"
-        />
-      </div>
-
       {/* Tactile wooden push button: "Get strip" */}
       <div className="w-full max-w-[260px] rounded-[16px] border-2 border-[#5c3a1c] bg-[#442a14] p-2 shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)]">
         <button
@@ -110,7 +91,7 @@ export function StripDispenser({
           )}
         >
           {isPrinting ? (
-            <span>Printing receipt…</span>
+            <span>Printing strip…</span>
           ) : readyToPrint ? (
             <span>{isPrinted ? "Reprint strip" : "Get strip"}</span>
           ) : (
@@ -124,7 +105,7 @@ export function StripDispenser({
       {/* Wooden print-dispenser slot where the thermal strip physically slides out */}
       <div className="w-full max-w-[290px]">
         <div className="mx-auto flex items-center justify-between px-2 pb-1 font-mono text-[10px] tracking-[0.12em] text-[#4c3018] uppercase">
-          <span>Thermal Dispenser</span>
+          <span>Print Dispenser</span>
           <span>{isPrinted ? "Ready" : isPrinting ? "Printing" : "Slot"}</span>
         </div>
 
@@ -142,13 +123,14 @@ export function StripDispenser({
               <div
                 key={printCount}
                 className={cx(
-                  "mx-auto w-full max-w-[232px] transition-transform duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                  "mx-auto w-full max-w-[232px] transition-[transform,opacity] duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
                   stripRevealed ? "translate-y-0" : "-translate-y-[74%]",
+                  refreshing && "opacity-70",
                 )}
               >
                 <Image
                   src={printedDataUrl}
-                  alt="Your printed Thermal Café Receipt photostrip"
+                  alt={`Your printed ${frameName} photostrip`}
                   width={stripWidth}
                   height={stripHeight}
                   unoptimized
@@ -158,7 +140,7 @@ export function StripDispenser({
             ) : (
               <div className="mx-auto mt-1 flex min-h-[118px] max-w-[220px] flex-col items-center justify-center rounded-b-[6px] border border-dashed border-[#7a5a3a]/60 bg-[#f6f0e4]/10 px-4 py-5 text-center">
                 <p className="font-mono text-[11px] leading-relaxed tracking-[0.06em] text-[#d6be9c] uppercase">
-                  {isPrinting ? "Feeding thermal paper…" : "Your printed strip slides out here"}
+                  {isPrinting ? "Feeding photo paper…" : "Your printed strip slides out here"}
                 </p>
               </div>
             )}

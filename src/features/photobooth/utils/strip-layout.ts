@@ -12,9 +12,9 @@ export const ALL_FRAME_IDS: readonly FrameId[] = [
 ] as const;
 
 export const ALL_FILM_LOOK_IDS: readonly FilmLookId[] = [
-  FilmLookId.ThermalReceipt,
   FilmLookId.WarmNatural,
   FilmLookId.VintageBw,
+  FilmLookId.ThermalReceipt,
   FilmLookId.SoftKodachrome,
 ] as const;
 
@@ -26,6 +26,7 @@ export const STRIP_META_LIMITS = {
   artist: 32,
   row: 12,
   show: 28,
+  time: 8,
 } as const;
 
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"] as const;
@@ -35,6 +36,13 @@ export function formatStripDate(date: Date = new Date()): string {
   const month = MONTHS[date.getMonth()] ?? "JAN";
   const day = String(date.getDate()).padStart(2, "0");
   return `${month} ${day}, ${date.getFullYear()}`;
+}
+
+/** Formats a 24-hour clock label for strip headers (e.g. "15:08"). */
+export function formatStripTime(date: Date = new Date()): string {
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  return `${hours}:${minutes}`;
 }
 
 /** Formats a compact receipt timestamp (e.g. "APR 12, 2026 · 15:08"). */
@@ -67,6 +75,7 @@ export const FRAME_CATALOG: Readonly<Record<FrameId, FrameSpec>> = {
       artist: "",
       row: "",
       show: "",
+      time: "",
     },
   },
   [FrameId.TheaterTicket]: {
@@ -92,6 +101,7 @@ export const FRAME_CATALOG: Readonly<Record<FrameId, FrameSpec>> = {
       artist: "",
       row: "ROW C · 04",
       show: "LATE MATINEE",
+      time: "",
     },
   },
   [FrameId.NowPlaying]: {
@@ -116,6 +126,7 @@ export const FRAME_CATALOG: Readonly<Record<FrameId, FrameSpec>> = {
       artist: "Sunday Afternoon",
       row: "",
       show: "",
+      time: "",
     },
   },
   [FrameId.ScallopedBow]: {
@@ -140,6 +151,7 @@ export const FRAME_CATALOG: Readonly<Record<FrameId, FrameSpec>> = {
       artist: "",
       row: "",
       show: "",
+      time: "",
     },
   },
   [FrameId.ClassicGrid]: {
@@ -165,6 +177,7 @@ export const FRAME_CATALOG: Readonly<Record<FrameId, FrameSpec>> = {
       artist: "",
       row: "",
       show: "",
+      time: "",
     },
   },
 };
@@ -238,5 +251,6 @@ export function sanitizeStripMeta(
     artist: sanitizeField(input.artist, defaults.artist, STRIP_META_LIMITS.artist),
     row: sanitizeField(input.row, defaults.row, STRIP_META_LIMITS.row),
     show: sanitizeField(input.show, defaults.show, STRIP_META_LIMITS.show),
+    time: sanitizeField(input.time, defaults.time || formatStripTime(now), STRIP_META_LIMITS.time),
   };
 }

@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
-import { BoothPhase, CameraFacing, StripSaveOutcome } from "../enums";
+import {
+  BoothPhase,
+  CameraFacing,
+  StripSaveOutcome,
+  type FilmLookId,
+  type FrameId,
+  type StripField,
+} from "../enums";
 import {
   BoothActionType,
   boothSessionReducer,
@@ -19,10 +26,11 @@ import {
   shareStripPng,
   stripFilename,
 } from "../utils/render-strip";
-import { getFrameSpec } from "../utils/strip-layout";
+import { getFrameSpec, sanitizeStripMeta } from "../utils/strip-layout";
 import { BoothCameraStage, type CameraStatus } from "./booth-camera-stage";
 import { BoothHeader } from "./booth-header";
 import { ShotTray } from "./shot-tray";
+import { StripCustomizer } from "./strip-customizer";
 import { StripDispenser } from "./strip-dispenser";
 
 function stopMediaStream(stream: MediaStream | null): void {
@@ -58,6 +66,9 @@ export function PhotoboothExperience() {
   const [stripRevealed, setStripRevealed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+  const [stampNow, setStampNow] = useState(() => new Date());
+  /** Signature (frame + look + text) of the strip currently shown in the dispenser. */
+  const [renderedSignature, setRenderedSignature] = useState<string | null>(null);
 
   const effectiveCameraStatus: CameraStatus = cameraSupported ? cameraStatus : "unavailable";
   const frameSpec = getFrameSpec(state.frameId);
@@ -66,6 +77,10 @@ export function PhotoboothExperience() {
   const requiredCount = getRequiredShotCount(state);
   const readyToPrint = canPrint(state);
   const busy = isBoothBusy(state);
+  const resolvedMeta = sanitizeStripMeta(state.meta, state.frameId, stampNow);
+  const renderSignature = `${state.frameId}|${state.filmLookId}|${JSON.stringify(resolvedMeta)}`;
+  const stripIsPrinted = state.phase === BoothPhase.Printed && state.printedDataUrl !== null;
+  const stripRefreshing = stripIsPrinted && renderedSignature !== renderSignature;
 
   const startCamera = useCallback(async (targetFacing: CameraFacing) => {
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
@@ -182,6 +197,61 @@ export function PhotoboothExperience() {
     };
   }, [state.phase, state.printCount, state.printedDataUrl]);
 
+  // Re-render the dispensed strip whenever frame, film look or text changes after printing.
+  useEffect(() => {
+    if (state.phase !== BoothPhase.Printed || state.printedDataUrl === null) return;
+    if (renderedSignature === renderSignature) return;
+
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      renderStripToDataUrl({
+        frameId: state.frameId,
+        filmLookId: state.filmLookId,
+        shots: state.shots,
+        meta: state.meta,
+        now: stampNow,
+      })
+        .then((dataUrl) => {
+          if (cancelled) return;
+          setRenderedSignature(renderSignature);
+          dispatch({ type: BoothActionType.FinishPrinting, dataUrl });
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setRenderedSignature(renderSignature);
+          setNotice("Could not refresh your strip. Press Reprint strip to try again.");
+        });
+    }, 220);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [
+    state.phase,
+    state.printedDataUrl,
+    state.frameId,
+    state.filmLookId,
+    state.shots,
+    state.meta,
+    stampNow,
+    renderSignature,
+    renderedSignature,
+  ]);
+
+  const handleSelectFrame = (frameId: FrameId) => {
+    setNotice(null);
+    dispatch({ type: BoothActionType.SelectFrame, frameId });
+  };
+
+  const handleSelectFilmLook = (filmLookId: FilmLookId) => {
+    dispatch({ type: BoothActionType.SelectFilmLook, filmLookId });
+  };
+
+  const handleChangeField = (field: StripField, value: string) => {
+    dispatch({ type: BoothActionType.UpdateMeta, patch: { [field]: value } });
+  };
+
   const handleEnableCamera = () => {
     void startCamera(facing);
   };
@@ -232,13 +302,20 @@ export function PhotoboothExperience() {
     setStripRevealed(false);
     dispatch({ type: BoothActionType.StartPrinting });
 
+    const printNow = new Date();
+    const printMeta = sanitizeStripMeta(state.meta, state.frameId, printNow);
+    const printSignature = `${state.frameId}|${state.filmLookId}|${JSON.stringify(printMeta)}`;
+    setStampNow(printNow);
+
     try {
       const dataUrl = await renderStripToDataUrl({
         frameId: state.frameId,
         filmLookId: state.filmLookId,
         shots: state.shots,
         meta: state.meta,
+        now: printNow,
       });
+      setRenderedSignature(printSignature);
       dispatch({ type: BoothActionType.FinishPrinting, dataUrl });
     } catch {
       setNotice("Something went wrong printing your strip. Please try again.");
@@ -264,8 +341,6 @@ export function PhotoboothExperience() {
     }
   };
 
-  const captionValue = state.meta.caption ?? frameSpec.defaults.caption;
-
   return (
     <div className="studio flex min-h-screen flex-col overflow-x-hidden bg-[#f5ede0]">
       <BoothHeader />
@@ -280,7 +355,7 @@ export function PhotoboothExperience() {
             Cozy Café <em className="font-serif italic">Photobooth</em>
           </h1>
           <p className="mt-1.5 text-[14px] leading-relaxed text-[#6b5a49] sm:text-[15px]">
-            Snap 3 candid frames or drop in favorite photos, then press &ldquo;Get strip&rdquo; to print your thermal keepsake.
+            Pick a frame, snap 3&ndash;4 candid shots or drop in favorite photos, then press &ldquo;Get strip&rdquo; to print your keepsake.
           </p>
         </div>
 
@@ -340,6 +415,16 @@ export function PhotoboothExperience() {
                   }}
                   onUploadSlot={(slotIndex, file) => void handleUploadSlot(slotIndex, file)}
                 />
+
+                <StripCustomizer
+                  frameId={state.frameId}
+                  filmLookId={state.filmLookId}
+                  values={resolvedMeta}
+                  busy={busy}
+                  onSelectFrame={handleSelectFrame}
+                  onSelectFilmLook={handleSelectFilmLook}
+                  onChangeField={handleChangeField}
+                />
               </div>
 
               {/* Right / Bottom: Circular sign, Get Strip push button & thermal dispenser slot */}
@@ -349,16 +434,14 @@ export function PhotoboothExperience() {
                   readyToPrint={readyToPrint}
                   capturedCount={capturedCount}
                   requiredCount={requiredCount}
-                  caption={captionValue}
+                  frameName={frameSpec.name}
+                  refreshing={stripRefreshing}
                   printedDataUrl={state.printedDataUrl}
                   stripWidth={frameSpec.width}
                   stripHeight={frameSpec.height}
                   stripRevealed={stripRevealed}
                   printCount={state.printCount}
                   saveFeedback={saveFeedback}
-                  onCaptionChange={(value) =>
-                    dispatch({ type: BoothActionType.UpdateMeta, patch: { caption: value } })
-                  }
                   onPrint={() => void handlePrint()}
                   onDownload={handleDownload}
                   onShare={() => void handleShare()}

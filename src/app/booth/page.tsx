@@ -5,7 +5,7 @@ import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_TITLE } from "@/lib/site";
 
 const BOOTH_TITLE = "Cozy Café Photobooth";
 const BOOTH_DESCRIPTION =
-  "Snap a free 3-cut thermal café photostrip right in your browser — live camera countdown or gallery upload, zero login, nothing uploaded to a server.";
+  "Snap a free 3 or 4-cut photostrip in 5 original frames and 4 film looks, right in your browser — live camera countdown or gallery upload, zero login, nothing uploaded to a server.";
 
 export const metadata: Metadata = {
   title: BOOTH_TITLE,

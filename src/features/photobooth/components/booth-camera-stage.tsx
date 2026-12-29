@@ -153,7 +153,7 @@ export function BoothCameraStage({
               </p>
               <p className="mt-1 max-w-xs text-[12.5px] leading-relaxed text-[#cbb699]">
                 {cameraError ??
-                  "Snap 3 live poses with a 3-2-1 countdown, or pick favorite photos straight from your device."}
+                  `Snap ${requiredCount} live poses with a 3-2-1 countdown, or pick favorite photos straight from your device.`}
               </p>
 
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">

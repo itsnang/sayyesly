@@ -50,3 +50,15 @@ export const StripSaveOutcome = {
   Cancelled: "cancelled",
 } as const;
 export type StripSaveOutcome = EnumValue<typeof StripSaveOutcome>;
+
+/** Editable short-text fields a strip frame can expose in the customizer. */
+export const StripField = {
+  Caption: "caption",
+  DateLabel: "dateLabel",
+  Song: "song",
+  Artist: "artist",
+  Row: "row",
+  Show: "show",
+  Time: "time",
+} as const;
+export type StripField = EnumValue<typeof StripField>;

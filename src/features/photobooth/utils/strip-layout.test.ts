@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { FrameId } from "../enums";
 import {
+  ALL_FILM_LOOK_IDS,
   ALL_FRAME_IDS,
   FRAME_CATALOG,
   MAX_STRIP_SLOTS,
@@ -44,6 +45,64 @@ describe("FRAME_CATALOG", () => {
         expect(slot.x + slot.width).toBeLessThanOrEqual(spec.width);
         expect(slot.y + slot.height).toBeLessThanOrEqual(spec.height);
       }
+    }
+  });
+});
+
+describe("FRAME_CATALOG geometry", () => {
+  test("slots never overlap, keep top-to-bottom reading order, and leave room for a header and footer", () => {
+    for (const frameId of ALL_FRAME_IDS) {
+      const spec = FRAME_CATALOG[frameId];
+      for (let i = 0; i < spec.slots.length; i += 1) {
+        for (let j = i + 1; j < spec.slots.length; j += 1) {
+          const a = spec.slots[i];
+          const b = spec.slots[j];
+          if (!a || !b) throw new Error("missing slot");
+          const separated =
+            a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+          expect(separated).toBe(true);
+        }
+      }
+      const top = Math.min(...spec.slots.map((slot) => slot.y));
+      const bottom = Math.max(...spec.slots.map((slot) => slot.y + slot.height));
+      expect(top).toBeGreaterThanOrEqual(60);
+      expect(spec.height - bottom).toBeGreaterThanOrEqual(240);
+    }
+  });
+
+  test("vertical strips center a single column of equal-size photos with equal side margins", () => {
+    const vertical = [FrameId.ThermalReceipt, FrameId.TheaterTicket, FrameId.NowPlaying, FrameId.ScallopedBow];
+    for (const frameId of vertical) {
+      const spec = FRAME_CATALOG[frameId];
+      for (const slot of spec.slots) {
+        expect(slot.x).toBe(spec.width - slot.x - slot.width);
+        expect(slot.width).toBe(spec.slots[0]?.width ?? -1);
+        expect(slot.height).toBe(spec.slots[0]?.height ?? -1);
+      }
+    }
+  });
+
+  test("the Classic 2×2 grid is two balanced columns and rows with matching white gutters", () => {
+    const spec = FRAME_CATALOG[FrameId.ClassicGrid];
+    const [tl, tr, bl, br] = spec.slots;
+    if (!tl || !tr || !bl || !br) throw new Error("grid needs 4 slots");
+    expect(tl.y).toBe(tr.y);
+    expect(bl.y).toBe(br.y);
+    expect(tl.x).toBe(bl.x);
+    expect(tr.x).toBe(br.x);
+    const columnGutter = tr.x - (tl.x + tl.width);
+    const rowGutter = bl.y - (tl.y + tl.height);
+    expect(columnGutter).toBe(rowGutter);
+    expect(tl.x).toBe(spec.width - (tr.x + tr.width));
+  });
+
+  test("each frame advertises a film look from the catalog and non-empty display copy", () => {
+    for (const frameId of ALL_FRAME_IDS) {
+      const spec = FRAME_CATALOG[frameId];
+      expect(ALL_FILM_LOOK_IDS).toContain(spec.defaultLook);
+      expect(spec.name.length).toBeGreaterThan(0);
+      expect(spec.shortName.length).toBeGreaterThan(0);
+      expect(spec.tagline.length).toBeGreaterThan(0);
     }
   });
 });

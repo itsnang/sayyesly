@@ -30,6 +30,10 @@ export const FILM_LOOK_CATALOG: Readonly<Record<FilmLookId, FilmLookSpec>> = {
   },
 };
 
+export function getFilmLookSpec(look: FilmLookId): FilmLookSpec {
+  return FILM_LOOK_CATALOG[look];
+}
+
 // 4x4 Bayer ordered dithering threshold matrix normalized to [-0.5, 0.5]
 const BAYER_4X4 = [
   0, 8, 2, 10,
