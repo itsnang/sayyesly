@@ -57,30 +57,29 @@ type PhotoboothExperienceProps = {
   readonly dateContext?: BoothDateContext | undefined;
 };
 
-export type PrintedStripActionsProps = {
-  readonly frameName: string;
-  readonly dateContext?: BoothDateContext | undefined;
+export type PrintedStripInviteSave = {
+  readonly dateContext: BoothDateContext;
   readonly savingToInvite: boolean;
   readonly stripRefreshing: boolean;
   readonly savedCurrentPrint: boolean;
   readonly savedStripUrl: string | null;
+  readonly onSaveToInvite: () => void;
+};
+
+export type PrintedStripActionsProps = {
+  readonly frameName: string;
+  readonly inviteSave?: PrintedStripInviteSave | undefined;
   readonly saveFeedback: string | null;
   readonly onReset: () => void;
-  readonly onSaveToInvite: () => void;
   readonly onDownload: () => void;
   readonly onShare: () => void;
 };
 
 export function PrintedStripActions({
   frameName,
-  dateContext,
-  savingToInvite,
-  stripRefreshing,
-  savedCurrentPrint,
-  savedStripUrl,
+  inviteSave,
   saveFeedback,
   onReset,
-  onSaveToInvite,
   onDownload,
   onShare,
 }: PrintedStripActionsProps) {
@@ -101,11 +100,11 @@ export function PrintedStripActions({
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          {dateContext &&
-            (dateContext.canSaveToInvite && dateContext.uploadsEnabled ? (
-              savedCurrentPrint ? (
+          {inviteSave &&
+            (inviteSave.dateContext.canSaveToInvite && inviteSave.dateContext.uploadsEnabled ? (
+              inviteSave.savedCurrentPrint ? (
                 <Link
-                  href={dateContext.backHref}
+                  href={inviteSave.dateContext.backHref}
                   className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#2e5237] bg-[#366141] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#2c5035]"
                 >
                   <span>Saved to our invite ♥ — View invite →</span>
@@ -113,14 +112,14 @@ export function PrintedStripActions({
               ) : (
                 <button
                   type="button"
-                  disabled={savingToInvite || stripRefreshing}
-                  onClick={onSaveToInvite}
+                  disabled={inviteSave.savingToInvite || inviteSave.stripRefreshing}
+                  onClick={inviteSave.onSaveToInvite}
                   className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28] disabled:opacity-60"
                 >
                   <span>
-                    {savingToInvite
+                    {inviteSave.savingToInvite
                       ? "Saving to our invite…"
-                      : savedStripUrl
+                      : inviteSave.savedStripUrl
                         ? "Update strip on our invite ♥"
                         : "Save to our invite ♥"}
                   </span>
@@ -128,10 +127,10 @@ export function PrintedStripActions({
               )
             ) : (
               <Link
-                href={dateContext.backHref}
+                href={inviteSave.dateContext.backHref}
                 className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[9px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#8d1c28]"
               >
-                <span>← {dateContext.backLabel}</span>
+                <span>← {inviteSave.dateContext.backLabel}</span>
               </Link>
             ))}
 
@@ -151,7 +150,7 @@ export function PrintedStripActions({
           </button>
         </div>
 
-        {dateContext && !dateContext.canSaveToInvite && (
+        {inviteSave && !inviteSave.dateContext.canSaveToInvite && (
           <p className="text-center text-[11.5px] text-[#7c6852]">
             Once they say yes, you can save your date strip right onto this invite.
           </p>
@@ -684,11 +683,18 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
           {stripIsPrinted && (
             <PrintedStripActions
               frameName={frameSpec.name}
-              dateContext={dateContext}
-              savingToInvite={savingToInvite}
-              stripRefreshing={stripRefreshing}
-              savedCurrentPrint={savedCurrentPrint}
-              savedStripUrl={savedStripUrl}
+              inviteSave={
+                dateContext
+                  ? {
+                      dateContext,
+                      savingToInvite,
+                      stripRefreshing,
+                      savedCurrentPrint,
+                      savedStripUrl,
+                      onSaveToInvite: () => void handleSaveToInvite(),
+                    }
+                  : undefined
+              }
               saveFeedback={saveFeedback}
               onReset={() => {
                 setSaveFeedback(null);
@@ -697,7 +703,6 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                 setStripRevealed(false);
                 dispatch({ type: BoothActionType.ResetSession });
               }}
-              onSaveToInvite={() => void handleSaveToInvite()}
               onDownload={handleDownload}
               onShare={() => void handleShare()}
             />
