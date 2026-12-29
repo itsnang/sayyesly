@@ -64,9 +64,13 @@ function Receipt({
   );
 }
 
-const PAID_THEME_LABELS: Array<{ id: "love-notes" | "valentine-kitten" | "envelope" | "binder"; label: string }> = [
+const PAID_THEME_LABELS: Array<{
+  id: "love-notes" | "valentine-kitten" | "lookbook" | "envelope" | "binder";
+  label: string;
+}> = [
   { id: "love-notes", label: "love notes" },
   { id: "valentine-kitten", label: "valentine kitten" },
+  { id: "lookbook", label: "lookbook" },
   { id: "envelope", label: "envelope" },
   { id: "binder", label: "binder" },
 ];
@@ -195,10 +199,10 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
             {activeBundles.map((bundle) => {
               const isTrio = bundle.id === BundleId.ValentineTrio;
               const name = isTrio ? "Valentine's Trio" : "All-Themes Pass";
-              const badge = isTrio ? "Feb 1–14 · Save $1.48" : "Best value · Save $1.47";
+              const badge = isTrio ? "Feb 1–14 · Save $1.48" : "Best value · Save $2.46";
               const desc = isTrio
                 ? "Love Notes, Valentine Kitten & Binder unlocked permanently in one KHQR scan."
-                : "All 4 curated Paid themes unlocked permanently for every date all year.";
+                : "All 5 curated Paid themes unlocked permanently for every date all year.";
               const approxKhr = isTrio ? "~6,000 KHR" : "~10,000 KHR";
 
               return (

@@ -32,8 +32,8 @@ function bundleCopy(id: BundleId) {
   }
   return {
     name: "All-Themes Pass",
-    badge: "Best value · Save $1.47",
-    desc: "All 4 curated Paid themes unlocked permanently for every date all year.",
+    badge: "Best value · Save $2.46",
+    desc: "All 5 curated Paid themes unlocked permanently for every date all year.",
     approxKhr: "~10,000 KHR",
     tone: "ink" as const,
   };

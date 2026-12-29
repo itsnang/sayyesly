@@ -86,30 +86,35 @@ type FanSlot = {
 
 const FAN_SLOTS: readonly FanSlot[] = [
   {
-    desktopPose: "sm:-rotate-[7deg] sm:translate-y-5 sm:z-20",
+    desktopPose: "sm:-rotate-[8deg] sm:translate-y-6 sm:z-10",
     mobilePose: "max-sm:-rotate-[2.2deg]",
     stampTilt: "-rotate-[6deg]",
     tape: true,
   },
   {
-    desktopPose: "sm:-rotate-[3deg] sm:-translate-y-1 sm:z-30",
+    desktopPose: "sm:-rotate-[4.5deg] sm:translate-y-1 sm:z-20",
     mobilePose: "max-sm:rotate-[1.8deg]",
     stampTilt: "rotate-[5deg]",
   },
   {
-    desktopPose: "sm:rotate-[0.5deg] sm:-translate-y-2 sm:z-20",
+    desktopPose: "sm:-rotate-[1.2deg] sm:-translate-y-2 sm:z-30",
     mobilePose: "max-sm:-rotate-[1.6deg]",
     stampTilt: "-rotate-[5deg]",
   },
   {
-    desktopPose: "sm:rotate-[4deg] sm:translate-y-1 sm:z-10",
+    desktopPose: "sm:rotate-[1.8deg] sm:-translate-y-1.5 sm:z-20",
     mobilePose: "max-sm:rotate-[1.8deg]",
     stampTilt: "rotate-[5deg]",
   },
   {
-    desktopPose: "sm:rotate-[7.5deg] sm:translate-y-6 sm:z-10",
+    desktopPose: "sm:rotate-[5deg] sm:translate-y-1.5 sm:z-10",
     mobilePose: "max-sm:-rotate-[2deg]",
     stampTilt: "-rotate-[6deg]",
+  },
+  {
+    desktopPose: "sm:rotate-[8deg] sm:translate-y-6 sm:z-10",
+    mobilePose: "max-sm:rotate-[2deg]",
+    stampTilt: "rotate-[6deg]",
   },
 ];
 
@@ -125,6 +130,7 @@ type PreviewPostcard = {
 export function Hero({ prices }: { prices: LandingThemePrices }) {
   const loveNotesPrice = prices["love-notes"];
   const valentineKittenPrice = prices["valentine-kitten"];
+  const lookbookPrice = prices["lookbook"];
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
 
@@ -148,8 +154,20 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             name: "Valentine Kitten",
             edition: "valentine",
             src: "/themes/valentine-kitten.png",
-            alt: "the Valentine Kitten Theme: a blush cupid kitten Valentine invite",
+            alt: "the Valentine Kitten Theme: a blush rose kitten Valentine invite",
             price: valentineKittenPrice,
+          },
+        ]
+      : []),
+    ...(lookbookPrice !== undefined
+      ? [
+          {
+            id: "lookbook",
+            name: "Lookbook",
+            edition: "folder",
+            src: "/themes/lookbook.png",
+            alt: "the Lookbook Theme: butter-yellow and slate-blue patisserie stationery folders",
+            price: lookbookPrice,
           },
         ]
       : []),
@@ -255,12 +273,12 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
                   <div
                     key={card.id}
                     role="listitem"
-                    className={`shrink-0 snap-center sm:-ml-8 sm:first:ml-0 md:-ml-9 lg:-ml-7 ${slot.desktopPose} ${slot.mobilePose} transition-[transform,z-index] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:hover:z-50 sm:hover:-translate-y-7 sm:hover:scale-[1.05] sm:hover:rotate-0 sm:focus-within:z-50 sm:focus-within:-translate-y-7 sm:focus-within:scale-[1.05] sm:focus-within:rotate-0`}
+                    className={`shrink-0 snap-center sm:-ml-8 sm:first:ml-0 md:-ml-9 lg:-ml-8 ${slot.desktopPose} ${slot.mobilePose} transition-[transform,z-index] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:hover:z-50 sm:hover:-translate-y-7 sm:hover:scale-[1.05] sm:hover:rotate-0 sm:focus-within:z-50 sm:focus-within:-translate-y-7 sm:focus-within:scale-[1.05] sm:focus-within:rotate-0`}
                   >
                     <Link
                       href={`/demo?theme=${card.id}`}
                       data-fan-card=""
-                      className="group relative block w-[228px] rounded-[3px] border border-ink/15 bg-card p-2.5 pb-3.5 shadow-[0_18px_32px_-16px_rgba(48,24,16,0.42),0_4px_10px_-4px_rgba(48,24,16,0.16)] transition-shadow duration-300 hover:shadow-[0_28px_46px_-18px_rgba(48,24,16,0.55),0_8px_16px_-6px_rgba(48,24,16,0.2)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose sm:w-[144px] md:w-[168px] lg:w-[204px]"
+                      className="group relative block w-[228px] rounded-[3px] border border-ink/15 bg-card p-2.5 pb-3.5 shadow-[0_18px_32px_-16px_rgba(48,24,16,0.42),0_4px_10px_-4px_rgba(48,24,16,0.16)] transition-shadow duration-300 hover:shadow-[0_28px_46px_-18px_rgba(48,24,16,0.55),0_8px_16px_-6px_rgba(48,24,16,0.2)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose sm:w-[132px] md:w-[154px] lg:w-[186px]"
                     >
                       {slot.tape && <Tape className="-top-2.5 left-4 h-5 w-14 -rotate-[12deg]" />}
                       <span className="relative block aspect-[4/4.2] overflow-hidden border border-ink/10 bg-surface">

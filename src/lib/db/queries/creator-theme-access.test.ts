@@ -8,13 +8,14 @@ const { buildThemeAccess } = await import("./creator-theme-access");
 
 const loveNotes = { id: "love-notes", isActive: true, priceCents: 99 };
 const valentineKitten = { id: "valentine-kitten", isActive: true, priceCents: 99 };
+const lookbook = { id: "lookbook", isActive: true, priceCents: 99 };
 const envelope = { id: "envelope", isActive: true, priceCents: 99 };
 const binder = { id: "binder", isActive: true, priceCents: 99 };
 const kittenNight = { id: "kitten-night", isActive: false, priceCents: 99 };
 const christmasCat = { id: "christmas-cat", isActive: false, priceCents: 99 };
 
 describe("buildThemeAccess", () => {
-  test("a paid Valentine's Trio Bundle unlocks love-notes, valentine-kitten, and binder without unlocking envelope", () => {
+  test("a paid Valentine's Trio Bundle unlocks love-notes, valentine-kitten, and binder without unlocking envelope or lookbook", () => {
     const access = buildThemeAccess([{ themeId: null, bundleId: BundleId.ValentineTrio }], null);
 
     expect(access.tester).toBe(false);
@@ -22,13 +23,15 @@ describe("buildThemeAccess", () => {
     expect(isThemeUsable(valentineKitten, access)).toBe(true);
     expect(isThemeUsable(binder, access)).toBe(true);
     expect(isThemeUsable(envelope, access)).toBe(false);
+    expect(isThemeUsable(lookbook, access)).toBe(false);
   });
 
-  test("a paid All-Themes Pass Bundle unlocks all four published paid themes", () => {
+  test("a paid All-Themes Pass Bundle unlocks all five published paid themes", () => {
     const access = buildThemeAccess([{ themeId: null, bundleId: BundleId.AllThemes }], null);
 
     expect(isThemeUsable(loveNotes, access)).toBe(true);
     expect(isThemeUsable(valentineKitten, access)).toBe(true);
+    expect(isThemeUsable(lookbook, access)).toBe(true);
     expect(isThemeUsable(envelope, access)).toBe(true);
     expect(isThemeUsable(binder, access)).toBe(true);
   });

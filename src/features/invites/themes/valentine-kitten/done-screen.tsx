@@ -196,7 +196,7 @@ export function DoneScreen({ answer, plan, timezone }: DoneScreenProps) {
               animation: "vk-settle 0.45s 0.36s cubic-bezier(.2,.9,.3,1.2) both",
             }}
           >
-            cupid&apos;s job here is done ♥
+            see you then ♥
           </div>
         </div>
       </div>

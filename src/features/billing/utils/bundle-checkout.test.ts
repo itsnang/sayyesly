@@ -46,10 +46,14 @@ describe("evaluateBundleCheckout", () => {
   test("short-circuits as owned when the Creator already owns every Theme in the Bundle", () => {
     const trioOwned = owns("love-notes", "valentine-kitten", "binder");
     expect(evaluateBundleCheckout(BundleId.ValentineTrio, trioOwned, IN_WINDOW)).toEqual({ kind: "owned" });
-    // Still missing envelope, so All-Themes Pass is NOT fully owned yet
+    // Still missing lookbook and envelope, so All-Themes Pass is NOT fully owned yet
     expect(evaluateBundleCheckout(BundleId.AllThemes, trioOwned, IN_WINDOW).kind).toBe("ready");
 
-    const allOwned = owns("love-notes", "valentine-kitten", "envelope", "binder");
+    // Missing lookbook, so All-Themes Pass is still purchasable
+    const fourOwned = owns("love-notes", "valentine-kitten", "envelope", "binder");
+    expect(evaluateBundleCheckout(BundleId.AllThemes, fourOwned, OUT_OF_WINDOW).kind).toBe("ready");
+
+    const allOwned = owns("love-notes", "valentine-kitten", "lookbook", "envelope", "binder");
     expect(evaluateBundleCheckout(BundleId.AllThemes, allOwned, OUT_OF_WINDOW)).toEqual({ kind: "owned" });
   });
 

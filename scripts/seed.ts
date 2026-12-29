@@ -54,32 +54,39 @@ async function main() {
     });
   await db
     .insert(schema.themes)
-    .values({ id: "envelope", name: "Envelope", ...PAID, isActive: true, sortOrder: 3 })
+    .values({ id: "lookbook", name: "Lookbook", ...PAID, isActive: true, sortOrder: 3 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Envelope", ...PAID, isActive: true, sortOrder: 3 },
+      set: { name: "Lookbook", ...PAID, isActive: true, sortOrder: 3 },
     });
   await db
     .insert(schema.themes)
-    .values({ id: "binder", name: "Binder", ...PAID, isActive: true, sortOrder: 4 })
+    .values({ id: "envelope", name: "Envelope", ...PAID, isActive: true, sortOrder: 4 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Binder", ...PAID, isActive: true, sortOrder: 4 },
+      set: { name: "Envelope", ...PAID, isActive: true, sortOrder: 4 },
+    });
+  await db
+    .insert(schema.themes)
+    .values({ id: "binder", name: "Binder", ...PAID, isActive: true, sortOrder: 5 })
+    .onConflictDoUpdate({
+      target: schema.themes.id,
+      set: { name: "Binder", ...PAID, isActive: true, sortOrder: 5 },
     });
   // Hidden themes: kept in the table so existing Invites and Purchases stay intact.
   await db
     .insert(schema.themes)
-    .values({ id: "kitten-night", name: "Kitten Night", ...PAID, isActive: false, sortOrder: 5 })
+    .values({ id: "kitten-night", name: "Kitten Night", ...PAID, isActive: false, sortOrder: 6 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Kitten Night", ...PAID, isActive: false, sortOrder: 5 },
+      set: { name: "Kitten Night", ...PAID, isActive: false, sortOrder: 6 },
     });
   await db
     .insert(schema.themes)
-    .values({ id: "christmas-cat", name: "Christmas Cat", ...PAID, isActive: false, sortOrder: 6 })
+    .values({ id: "christmas-cat", name: "Christmas Cat", ...PAID, isActive: false, sortOrder: 7 })
     .onConflictDoUpdate({
       target: schema.themes.id,
-      set: { name: "Christmas Cat", ...PAID, isActive: false, sortOrder: 6 },
+      set: { name: "Christmas Cat", ...PAID, isActive: false, sortOrder: 7 },
     });
 
   const telegramId = BigInt(SEED_OWNER_TELEGRAM_ID!);

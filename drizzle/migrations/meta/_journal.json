@@ -92,6 +92,13 @@
       "when": 1798196000000,
       "tag": "0012_honest-pricing-and-bundles",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798200000000,
+      "tag": "0013_lookbook-theme",
+      "breakpoints": true
     }
   ]
 }

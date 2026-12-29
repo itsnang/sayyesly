@@ -80,37 +80,29 @@ export function WobbleFilter() {
   );
 }
 
-/** Hand-drawn crimson Cupid squiggle underline with a subtle feathered tip tucked under *emphasised* words. */
-export function CupidSquiggle({ bottom = -13, height = 14 }: { bottom?: number; height?: number }) {
+/** Hand-drawn crimson pen underline tucked under *emphasised* words. */
+export function CupidSquiggle({ bottom = -11, height = 12 }: { bottom?: number; height?: number }) {
   return (
     <svg
-      viewBox="0 0 128 18"
+      viewBox="0 0 128 16"
       preserveAspectRatio="none"
       aria-hidden="true"
       style={{
         position: "absolute",
-        left: "-4%",
+        left: "-2%",
         bottom,
-        width: "108%",
+        width: "104%",
         height,
         filter: "url(#vk-wobble)",
         pointerEvents: "none",
       }}
     >
       <path
-        d="M3 10 C32 16, 62 4, 94 10 C106 12, 114 10, 121 7"
+        d="M3 10 C34 14, 66 5, 96 10 C108 12, 117 9, 125 7"
         fill="none"
         stroke={COLORS.accent}
-        strokeWidth="3"
+        strokeWidth="2.8"
         strokeLinecap="round"
-      />
-      <path
-        d="M115 4 L123 7 L117 12"
-        fill="none"
-        stroke={COLORS.accent}
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
       />
     </svg>
   );

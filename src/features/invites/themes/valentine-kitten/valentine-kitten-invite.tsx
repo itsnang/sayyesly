@@ -10,7 +10,7 @@ import type { InviteThemeProps } from "../types";
 import { AskScreen } from "./ask-screen";
 import { DoneScreen, MaybeLaterScreen } from "./done-screen";
 import { handFont, markerFont, printFont } from "./fonts";
-import { FloatingHearts, useHeartConfetti, ValentineKeyframes } from "./ornaments";
+import { useHeartConfetti, ValentineKeyframes } from "./ornaments";
 import { COLORS, CSS_VARIABLES } from "./palette";
 import { PlanScreen } from "./plan-screen";
 
@@ -102,7 +102,6 @@ export function ValentineKittenInvite(props: InviteThemeProps) {
         WebkitFontSmoothing: "antialiased",
       }}
     >
-      <FloatingHearts />
       {layer}
       {screen}
       {song && <BackgroundSong song={song} playing={tapped} />}

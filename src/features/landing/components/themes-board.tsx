@@ -142,18 +142,20 @@ const STICKY_NOTE_ITEMS = [
 export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
   const loveNotesPrice = prices["love-notes"];
   const valentineKittenPrice = prices["valentine-kitten"];
+  const lookbookPrice = prices["lookbook"];
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
 
   const activeIds = [
     ...(loveNotesPrice !== undefined ? ["love-notes"] : []),
     ...(valentineKittenPrice !== undefined ? ["valentine-kitten"] : []),
+    ...(lookbookPrice !== undefined ? ["lookbook"] : []),
     ...(envelopePrice !== undefined ? ["envelope"] : []),
     ...(binderPrice !== undefined ? ["binder"] : []),
     "kitten-soft",
   ];
   const indexOf = (id: string) => String(activeIds.indexOf(id) + 1).padStart(2, "0");
-  const themeCount = activeIds.length;
+  const themeCount = String(activeIds.length).padStart(2, "0");
 
   return (
     <section id="themes" aria-labelledby="themes-title" className="mx-auto mt-28 max-w-6xl scroll-mt-24 px-5 sm:mt-36 sm:px-8">
@@ -170,7 +172,7 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
         {/* Physical studio pinning surface: warm kraft/linen board with drafting dots */}
         <div className="relative mt-12 rounded-[4px] border border-ink/12 bg-surface/75 bg-[radial-gradient(rgba(35,27,23,0.085)_1px,transparent_1px)] [background-size:20px_20px] px-4 pt-6 pb-14 shadow-[inset_0_1px_0_rgba(255,253,249,0.85)] sm:mt-14 sm:px-8 sm:pt-7 sm:pb-16">
           <div className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-ink/15 pb-3 font-mono text-[11px] tracking-[0.12em] text-muted uppercase">
-            <span>studio desk · 0{themeCount} valentine-ready themes</span>
+            <span>studio desk · {themeCount} curated themes</span>
             <Link
               href="/valentine"
               className="inline-flex items-center gap-1.5 text-rose-deep transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-rose"
@@ -201,16 +203,31 @@ export function ThemesBoard({ prices }: { prices: LandingThemePrices }) {
               <StudioPrint
                 index={indexOf("valentine-kitten")}
                 src="/themes/valentine-kitten.png"
-                alt="the Valentine Kitten Theme: a blush cupid kitten Valentine invite"
+                alt="the Valentine Kitten Theme: a blush rose kitten Valentine invite"
                 caption="valentine kitten"
                 price={valentineKittenPrice}
                 stampLabel="valentine"
                 stampTilt="rotate-[6deg]"
-                note="Playful cupid kitten on blush stationery with your question, a song and a keepsake card."
+                note="Sweet rose-paper kitten invite with a runaway No, a song and a keepsake card."
                 href="/demo?theme=valentine-kitten"
                 tapeLayout="skewed-right"
                 featured
                 className="rotate-[1.9deg] sm:mt-3"
+              />
+            )}
+            {lookbookPrice !== undefined && (
+              <StudioPrint
+                index={indexOf("lookbook")}
+                src="/themes/lookbook.png"
+                alt="the Lookbook Theme: butter-yellow and slate-blue patisserie stationery folders"
+                caption="lookbook"
+                price={lookbookPrice}
+                stampLabel="stops"
+                stampTilt="-rotate-[6deg]"
+                note="Manila folders, paperclipped typewriter cards and a hand-circled calendar for multi-stop dates."
+                href="/demo?theme=lookbook"
+                tapeLayout="skewed-left"
+                className="-rotate-[1.6deg] sm:mt-1"
               />
             )}
             {envelopePrice !== undefined && (

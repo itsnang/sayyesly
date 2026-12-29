@@ -1,3 +1,4 @@
+import { utcToZonedParts } from "@/lib/time";
 import type { InviteFormValues } from "../schemas";
 import type { ThemeDefinition } from "../themes/types";
 import { withExample } from "./example";
@@ -22,6 +23,20 @@ const DEMO_OVERRIDES = {
   ...DEMO_SONG,
 };
 
+const DAY_MS = 86_400_000;
+
+/**
+ * Upcoming offered Time slots for the Lookbook demo so the monthly hairline
+ * calendar immediately shows its hand-drawn ink circles and crimson captions.
+ */
+function lookbookDemoTimeSlots(timezone: string, now: number): InviteFormValues["timeSlots"] {
+  return [
+    { date: utcToZonedParts(new Date(now + 1 * DAY_MS), timezone).date, time: "10:30" },
+    { date: utcToZonedParts(new Date(now + 3 * DAY_MS), timezone).date, time: "13:30" },
+    { date: utcToZonedParts(new Date(now + 5 * DAY_MS), timezone).date, time: "16:00" },
+  ];
+}
+
 /**
  * Builds the live form values for `/demo` for `theme`, optionally applying a
  * visitor's `draft` (customized name, question, and/or Occasion Preset)
@@ -30,10 +45,21 @@ const DEMO_OVERRIDES = {
 export function buildDemoFormValues(
   theme: Pick<ThemeDefinition, "id" | "content">,
   draft: GuestDraft | null,
+  now = Date.now(),
 ): InviteFormValues {
   // A Theme with several Stops shows its own example Stops; a plain activity would stand in for them instead.
-  const overrides = theme.content.stops ? { recipientName: DEMO_OVERRIDES.recipientName, ...DEMO_SONG } : DEMO_OVERRIDES;
-  const baseForm = blankInviteForm(theme.id, overrides);
-  const draftForm = draft ? applyGuestDraftToForm(baseForm, { ...draft, themeId: theme.id }) : baseForm;
-  return withExample(draftForm, theme.content).values;
+  const baseOverrides = theme.content.stops
+    ? { recipientName: DEMO_OVERRIDES.recipientName, ...DEMO_SONG }
+    : DEMO_OVERRIDES;
+  const baseForm = blankInviteForm(theme.id, baseOverrides);
+  const lookbookOverrides =
+    theme.id === "lookbook"
+      ? {
+          allowCustomTime: false,
+          timeSlots: lookbookDemoTimeSlots(baseForm.timezone, now),
+        }
+      : {};
+  const seededForm: InviteFormValues = { ...baseForm, ...lookbookOverrides };
+  const draftForm = draft ? applyGuestDraftToForm(seededForm, { ...draft, themeId: theme.id }) : seededForm;
+  return withExample(draftForm, theme.content, now).values;
 }
