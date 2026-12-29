@@ -28,7 +28,7 @@ export function YesScreen({
       style={{
         minHeight: "100svh",
         width: "100%",
-        backgroundColor: COLORS.paper,
+        backgroundColor: COLORS.blushTable,
         backgroundImage: GRAIN,
         display: "flex",
         alignItems: "center",
@@ -36,21 +36,34 @@ export function YesScreen({
         padding: "40px 20px",
       }}
     >
-      <div className="ln-rise" style={{ width: "min(400px, 100%)", textAlign: "center" }}>
+      <div
+        className="ln-rise"
+        style={{
+          width: "min(408px, 100%)",
+          backgroundColor: "#fcf8f1",
+          backgroundImage: GRAIN,
+          border: "1px solid rgba(94, 21, 29, 0.14)",
+          borderRadius: 3,
+          padding: "34px 24px 32px",
+          boxShadow: "0 18px 40px rgba(67, 13, 19, 0.14)",
+          textAlign: "center",
+        }}
+      >
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
           <WaxSeal size={54} />
         </div>
 
         <div
           style={{
-            fontFamily: "var(--ln-marker)",
-            fontSize: 11.5,
-            letterSpacing: "0.14em",
+            fontFamily: "var(--ln-print)",
+            fontSize: 10.5,
+            fontWeight: 600,
+            letterSpacing: "0.18em",
             textTransform: "uppercase",
             color: COLORS.inkSoft,
           }}
         >
-          {justAnswered ? "sealed" : "it's a plan"}
+          {justAnswered ? "sealed · 02.14" : "it's a plan · 02.14"}
         </div>
 
         <h1
@@ -58,8 +71,8 @@ export function YesScreen({
             margin: "10px 0 0",
             fontFamily: "var(--ln-hand)",
             fontWeight: 700,
-            fontSize: "clamp(42px, 11vw, 54px)",
-            lineHeight: 0.98,
+            fontSize: "clamp(44px, 11vw, 56px)",
+            lineHeight: 0.96,
             letterSpacing: "-0.01em",
             color: COLORS.burgundyDeep,
           }}
@@ -68,8 +81,15 @@ export function YesScreen({
         </h1>
 
         {when && (
-          <div style={{ marginTop: 24, padding: "18px 16px", borderRadius: 4, background: "#fffdf9", border: `1px solid ${COLORS.border}` }}>
-            <div style={{ fontFamily: "var(--ln-hand)", fontWeight: 700, fontSize: 26, lineHeight: 1.1, color: COLORS.burgundyDeep }}>
+          <div
+            style={{
+              marginTop: 22,
+              padding: "16px 12px",
+              borderTop: "1px solid rgba(94, 21, 29, 0.14)",
+              borderBottom: "1px solid rgba(94, 21, 29, 0.14)",
+            }}
+          >
+            <div style={{ fontFamily: "var(--ln-hand)", fontWeight: 700, fontSize: 28, lineHeight: 1.1, color: COLORS.burgundyDeep }}>
               {when.weekday}, {when.date}
             </div>
             <div
@@ -78,14 +98,14 @@ export function YesScreen({
                 fontFamily: "var(--ln-print)",
                 fontSize: 15,
                 fontWeight: 600,
-                letterSpacing: "0.03em",
+                letterSpacing: "0.04em",
                 fontVariantNumeric: "tabular-nums",
                 color: COLORS.burgundyBright,
               }}
             >
               {when.time}
             </div>
-            <div style={{ marginTop: 4, fontFamily: "var(--ln-print)", fontSize: 11.5, letterSpacing: "0.04em", color: COLORS.inkSoft }}>
+            <div style={{ marginTop: 4, fontFamily: "var(--ln-print)", fontSize: 11, letterSpacing: "0.06em", color: COLORS.inkSoft }}>
               {tz}
             </div>
           </div>
@@ -93,9 +113,9 @@ export function YesScreen({
 
         {headline && (
           <div style={{ marginTop: 20 }}>
-            <div style={{ fontFamily: "var(--ln-hand)", fontWeight: 700, fontSize: 28, lineHeight: 1.1, color: COLORS.ink }}>{headline}</div>
+            <div style={{ fontFamily: "var(--ln-hand)", fontWeight: 700, fontSize: 29, lineHeight: 1.1, color: COLORS.ink }}>{headline}</div>
             {place && (
-              <div style={{ marginTop: 5, fontFamily: "var(--ln-marker)", fontSize: 15.5, letterSpacing: "0.02em", color: COLORS.inkSoft }}>
+              <div style={{ marginTop: 5, fontFamily: "var(--ln-print)", fontSize: 13.5, fontWeight: 500, color: COLORS.inkSoft }}>
                 {place}
               </div>
             )}
@@ -104,18 +124,26 @@ export function YesScreen({
                 href={plan.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="ln-focus-light"
                 style={{
-                  display: "inline-block",
-                  marginTop: 8,
-                  fontFamily: "var(--ln-marker)",
-                  fontSize: 14.5,
-                  letterSpacing: "0.03em",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                  marginTop: 12,
+                  padding: "6px 14px",
+                  borderRadius: 999,
+                  border: "1px solid rgba(163, 13, 23, 0.28)",
+                  fontFamily: "var(--ln-print)",
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  letterSpacing: "0.08em",
+                  textTransform: "uppercase",
                   color: COLORS.burgundyBright,
-                  textDecoration: "underline",
-                  textUnderlineOffset: 4,
+                  textDecoration: "none",
                 }}
               >
-                → open in maps
+                <span>open in maps</span>
+                <span aria-hidden="true">↗</span>
               </a>
             )}
           </div>
@@ -148,7 +176,7 @@ export function MaybeLaterScreen({ justAnswered }: { justAnswered: boolean }) {
       style={{
         minHeight: "100svh",
         width: "100%",
-        backgroundColor: COLORS.paper,
+        backgroundColor: COLORS.blushTable,
         backgroundImage: GRAIN,
         display: "flex",
         alignItems: "center",
@@ -156,15 +184,28 @@ export function MaybeLaterScreen({ justAnswered }: { justAnswered: boolean }) {
         padding: "40px 20px",
       }}
     >
-      <div className="ln-rise" style={{ width: "min(380px, 100%)", textAlign: "center" }}>
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: 14 }}>
-          <Rosebud width={78} />
+      <div
+        className="ln-rise"
+        style={{
+          width: "min(392px, 100%)",
+          backgroundColor: "#fcf8f1",
+          backgroundImage: GRAIN,
+          border: "1px solid rgba(94, 21, 29, 0.14)",
+          borderRadius: 3,
+          padding: "36px 24px 34px",
+          boxShadow: "0 18px 40px rgba(67, 13, 19, 0.14)",
+          textAlign: "center",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 16 }}>
+          <Rosebud width={84} />
         </div>
         <div
           style={{
-            fontFamily: "var(--ln-marker)",
-            fontSize: 11.5,
-            letterSpacing: "0.14em",
+            fontFamily: "var(--ln-print)",
+            fontSize: 10.5,
+            fontWeight: 600,
+            letterSpacing: "0.18em",
             textTransform: "uppercase",
             color: COLORS.inkSoft,
           }}
@@ -184,7 +225,7 @@ export function MaybeLaterScreen({ justAnswered }: { justAnswered: boolean }) {
         >
           maybe another time
         </h1>
-        <p style={{ margin: "12px 0 0", fontFamily: "var(--ln-marker)", fontSize: 15.5, lineHeight: 1.5, color: COLORS.inkSoft }}>
+        <p style={{ margin: "12px 0 0", fontFamily: "var(--ln-print)", fontSize: 13.5, lineHeight: 1.6, color: COLORS.inkSoft }}>
           thanks for letting me know.
         </p>
       </div>
