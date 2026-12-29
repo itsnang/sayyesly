@@ -70,6 +70,7 @@ export function LandingPage({ prices }: { prices: LandingThemePrices }) {
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 text-[14px] text-muted sm:ml-auto">
             <Link href="/valentine" className="py-2 hover:text-ink">Valentine&apos;s</Link>
             <Link href="/demo" className="py-2 hover:text-ink">Demo</Link>
+            <Link href="/booth" className="py-2 hover:text-ink">Photobooth</Link>
             <Link href="/login" className="py-2 hover:text-ink">Log in</Link>
             <Link href="/dashboard" className="py-2 hover:text-ink">Dashboard</Link>
             <a href="#faq" className="py-2 hover:text-ink">FAQ</a>
