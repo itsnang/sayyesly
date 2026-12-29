@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isDevAuthBypassEnabled } from "@/lib/auth/dev-bypass";
 import { SESSION_COOKIE } from "@/lib/auth/session-cookie";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -37,7 +38,7 @@ const needsLogin = (path: string) => path.startsWith("/dashboard") || path.start
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  if (needsLogin(pathname) && !request.cookies.has(SESSION_COOKIE)) {
+  if (!isDevAuthBypassEnabled() && needsLogin(pathname) && !request.cookies.has(SESSION_COOKIE)) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", pathname + search);
     return NextResponse.redirect(login);
