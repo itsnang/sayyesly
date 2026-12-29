@@ -5,6 +5,7 @@ export const OccasionPresetId = {
   Valentine: "valentine",
   ValentineKitten: "valentine-kitten",
   ValentineChapters: "valentine-chapters",
+  PatisserieDate: "patisserie-date",
   Christmas: "christmas",
   Coffee: "coffee",
   Dinner: "dinner",
@@ -98,6 +99,71 @@ export const OCCASION_PRESETS: readonly OccasionPreset[] = [
         place: "a cozy dinner spot",
         mapUrl: "",
         photos: [],
+      },
+    ],
+  },
+  {
+    id: OccasionPresetId.PatisserieDate,
+    label: "Patisserie / Café Date",
+    themeId: "sweet-file",
+    question: "spend a slow *patisserie* afternoon with me?",
+    message: "three cozy bakery & café stops, zero rush",
+    timeOfDay: TimeOfDay.Afternoon,
+    planPlace: "a quiet corner patisserie",
+    planActivity: "pastries, warm madeleines & iced matcha",
+    planDressCode: "soft & comfy",
+    planNotes: "pastries, tea & everything sweet are on me",
+    planTitle: "Patisserie Date",
+    planStops: [
+      {
+        title: "Pastries & Matcha",
+        line: "warm croissants, cold iced matcha",
+        time: "1:30 PM",
+        description: "Starting slow with flaky croissants, chewy cookies, and iced matcha by the window.",
+        place: "a sunlit corner bakery",
+        mapUrl: "",
+        photos: [
+          {
+            url: "/themes/sweet-file/pastry-box.png",
+            alt: "Hand-drawn pastry box and iced matcha",
+            caption: "first stop",
+          },
+        ],
+      },
+      {
+        title: "Madeleines & Cake",
+        line: "straight off the parchment tray",
+        time: "3:00 PM",
+        description: "Sharing warm golden madeleines and a slice of buttercream cake with nowhere to rush off to.",
+        place: "the little patisserie",
+        mapUrl: "",
+        photos: [
+          {
+            url: "/themes/sweet-file/madeleines-tray.png",
+            alt: "Hand-drawn golden madeleines on a baking tray",
+            caption: "fresh tray",
+          },
+          {
+            url: "/themes/sweet-file/cover-cake.png",
+            alt: "Hand-drawn buttercream cake on a stand",
+            caption: "sweet slice",
+          },
+        ],
+      },
+      {
+        title: "Postcards & Tea",
+        line: "wax seals and slow afternoon notes",
+        time: "4:30 PM",
+        description: "Browsing paper stationery, writing a note for later, and ending the afternoon over hot tea.",
+        place: "the stationery café",
+        mapUrl: "",
+        photos: [
+          {
+            url: "/themes/sweet-file/wax-stamp-letter.png",
+            alt: "Hand-drawn folded letters and burgundy wax seals",
+            caption: "keepsakes",
+          },
+        ],
       },
     ],
   },
@@ -240,7 +306,10 @@ export function occasionPresetPatch(
     planDressCode: preset.planDressCode,
     planNotes: preset.planNotes,
     planTitle: preset.planTitle,
-    planStops: preset.planStops.map((stop) => ({ ...stop, photos: [...stop.photos] })),
+    planStops: preset.planStops.map((stop) => ({
+      ...stop,
+      photos: stop.photos.map((photo) => ({ ...photo })),
+    })),
   };
   if (preset.themeId && availableThemeIds.includes(preset.themeId)) {
     patch.themeId = preset.themeId;

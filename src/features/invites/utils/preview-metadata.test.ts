@@ -182,8 +182,35 @@ describe("buildInviteMetadata", () => {
     });
   });
 
+  test("sweet-file shows the plain question title with siteName and noindex", () => {
+    const meta = buildInviteMetadata({
+      invite: {
+        themeId: "sweet-file",
+        question: parseQuestion("spend a slow *saturday* with me?"),
+      },
+      path: "/invite/sf1",
+      siteName: "sayyesly",
+    });
+
+    expect(meta.title).toEqual({ absolute: "spend a slow saturday with me?" });
+    expect(meta.description).toBe("someone has a question for you 💌");
+    expect(meta.robots).toEqual({ index: false, follow: false });
+    expect(meta.openGraph).toEqual({
+      type: "website",
+      siteName: "sayyesly",
+      url: "/invite/sf1",
+      title: "spend a slow saturday with me?",
+      description: "someone has a question for you 💌",
+    });
+    expect(meta.twitter).toEqual({
+      card: "summary_large_image",
+      title: "spend a slow saturday with me?",
+      description: "someone has a question for you 💌",
+    });
+  });
+
   test("never leaks recipientName across any Theme even when a full Invite object is passed", () => {
-    for (const themeId of ["kitten-soft", "kitten-night", "envelope", "binder", "christmas-cat", "love-notes", "valentine-kitten"]) {
+    for (const themeId of ["kitten-soft", "kitten-night", "envelope", "binder", "christmas-cat", "love-notes", "valentine-kitten", "sweet-file"]) {
       const inviteWithName = {
         themeId,
         recipientName: "Sreyneang",

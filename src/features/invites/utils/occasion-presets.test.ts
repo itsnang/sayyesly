@@ -9,11 +9,12 @@ const byId = (id: OccasionPresetId) => {
 };
 
 describe("occasionPresetPatch", () => {
-  test("includes all nine expected occasion preset chips with Valentine presets first", () => {
+  test("includes all ten expected occasion preset chips with Valentine presets first", () => {
     expect(OCCASION_PRESETS.map((p) => p.label)).toEqual([
       "Be My Valentine 💌",
       "Cupid Kitten 💘",
       "Valentine's Chapters",
+      "Patisserie / Café Date",
       "Christmas 🎄",
       "Coffee / Matcha",
       "Dinner Date",
@@ -78,12 +79,37 @@ describe("occasionPresetPatch", () => {
     expect(patch.planPlace.length).toBeGreaterThan(0);
   });
 
-  test("clones planStops so mutating a returned patch never mutates future patches", () => {
+  test("Patisserie / Café Date preset switches to sweet-file when offered and fills three hand-drawn stops", () => {
+    const preset = byId(OccasionPresetId.PatisserieDate);
+    const patch = occasionPresetPatch(preset, ["kitten-soft", "sweet-file"]);
+    expect(patch.themeId).toBe("sweet-file");
+    expect(patch.timeOfDay).toBe(TimeOfDay.Afternoon);
+    expect(patch.planTitle).toBe("Patisserie Date");
+    expect(patch.planStops).toHaveLength(3);
+    for (const stop of patch.planStops) {
+      expect(stop.photos.length).toBeGreaterThan(0);
+      for (const photo of stop.photos) {
+        expect(photo.url.startsWith("/themes/sweet-file/")).toBe(true);
+      }
+      expect(stop.place.toLowerCase()).not.toContain("lolakura");
+      expect(stop.place.toLowerCase()).not.toContain("lola lab");
+    }
+    expect(occasionPresetPatch(preset, ["kitten-soft"]).themeId).toBeUndefined();
+  });
+
+  test("clones planStops and their photos so mutating a returned patch never mutates future patches", () => {
     const chapters = byId(OccasionPresetId.ValentineChapters);
     const patch = occasionPresetPatch(chapters, ["kitten-soft", "binder"]);
     patch.planStops[0]!.title = "MUTATED";
 
     const freshPatch = occasionPresetPatch(chapters, ["kitten-soft", "binder"]);
     expect(freshPatch.planStops[0]!.title).not.toBe("MUTATED");
+
+    const patisserie = byId(OccasionPresetId.PatisserieDate);
+    const patisseriePatch = occasionPresetPatch(patisserie, ["sweet-file"]);
+    patisseriePatch.planStops[0]!.photos[0]!.caption = "MUTATED";
+
+    const freshPatisserie = occasionPresetPatch(patisserie, ["sweet-file"]);
+    expect(freshPatisserie.planStops[0]!.photos[0]!.caption).not.toBe("MUTATED");
   });
 });

@@ -10,11 +10,19 @@ import { currentThemeId, formerThemeIds } from "@/lib/theme-ids";
  * type union for backwards compatibility with callers that check it optionally,
  * while only Published storefront Themes are queried below.
  */
-export const LANDING_THEME_IDS = ["love-notes", "valentine-kitten", "christmas-cat", "kitten-soft", "envelope", "binder"] as const;
+export const LANDING_THEME_IDS = [
+  "love-notes",
+  "valentine-kitten",
+  "sweet-file",
+  "christmas-cat",
+  "kitten-soft",
+  "envelope",
+  "binder",
+] as const;
 export type LandingThemeId = (typeof LANDING_THEME_IDS)[number];
 export type LandingThemePrices = Partial<Record<LandingThemeId, ThemePrice>>;
 
-const STOREFRONT_THEME_IDS = ["love-notes", "valentine-kitten", "kitten-soft", "envelope", "binder"] as const;
+const STOREFRONT_THEME_IDS = ["love-notes", "valentine-kitten", "sweet-file", "kitten-soft", "envelope", "binder"] as const;
 
 /**
  * Current honest price of each Published storefront Theme, in cents (0 is free).

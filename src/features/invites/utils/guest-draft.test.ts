@@ -48,6 +48,19 @@ describe("encodeGuestDraft and decodeGuestDraft", () => {
     expect(decodeGuestDraft(encoded)).toEqual(draft);
   });
 
+  test("round-trips a sweet-file draft with the Patisserie / Café Date preset", () => {
+    const draft: GuestDraft = {
+      themeId: "sweet-file",
+      recipientName: "Maly",
+      question: "spend a slow *patisserie* afternoon with me?",
+      presetId: OccasionPresetId.PatisserieDate,
+    };
+    const encoded = encodeGuestDraft(draft);
+    expect(encoded).not.toBeNull();
+    expect(encoded!.length).toBeLessThanOrEqual(GUEST_DRAFT_MAX_ENCODED_LENGTH);
+    expect(decodeGuestDraft(encoded)).toEqual(draft);
+  });
+
   test("round-trips Khmer Unicode text and emojis without corruption", () => {
     const draft: GuestDraft = {
       themeId: "love-notes",
@@ -183,5 +196,24 @@ describe("applyGuestDraftToForm", () => {
     expect(hydrated.question).toBe("spend *valentine's* day with me?");
     expect(hydrated.planTitle).toBe("Our Valentine's Day");
     expect(hydrated.planStops).toHaveLength(3);
+  });
+
+  test("hydrates the Patisserie / Café Date multi-stop preset targeting sweet-file", () => {
+    const base = blankInviteForm("kitten-soft");
+    const hydrated = applyGuestDraftToForm(
+      base,
+      {
+        themeId: "sweet-file",
+        recipientName: "Sora",
+        presetId: OccasionPresetId.PatisserieDate,
+      },
+      ["kitten-soft", "sweet-file"],
+    );
+
+    expect(hydrated.themeId).toBe("sweet-file");
+    expect(hydrated.recipientName).toBe("Sora");
+    expect(hydrated.planTitle).toBe("Patisserie Date");
+    expect(hydrated.planStops).toHaveLength(3);
+    expect(hydrated.planStops[0]!.photos[0]!.url).toBe("/themes/sweet-file/pastry-box.png");
   });
 });

@@ -33,6 +33,7 @@ import { PREVIEW_MESSAGE, PREVIEW_READY } from "./theme-preview-protocol";
 const DEMO_THEMES = [
   { id: "love-notes", label: "Love Notes" },
   { id: "valentine-kitten", label: "Valentine Kitten" },
+  { id: "sweet-file", label: "Sweet File" },
   { id: "envelope", label: "Envelope" },
   { id: "binder", label: "Binder" },
   { id: "kitten-soft", label: "Kitten Soft" },

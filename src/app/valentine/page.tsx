@@ -77,7 +77,7 @@ function buildValentineFaq(loveNotesPrice: ThemePrice) {
     },
     {
       q: "Can I plan a full Valentine's Day with multiple stops?",
-      a: "Yes. Pick the Valentine's Chapters preset with the Binder Theme to lay out coffee, a sunset walk, and dinner as tabbed chapters, or keep it simple with one candlelit spot in Love Notes.",
+      a: "Yes. Pick the Valentine's Chapters preset with Binder or the Patisserie / Café Date preset with Sweet File to lay out a multi-stop day, or keep it simple with one candlelit spot in Love Notes.",
     },
     {
       q: "What if something glitches or I change my mind?",
@@ -157,6 +157,7 @@ export default async function ValentinePage() {
 
   const loveNotesPrice = prices["love-notes"] ?? HONEST_SINGLE_FALLBACK;
   const valentineKittenPrice = prices["valentine-kitten"] ?? HONEST_SINGLE_FALLBACK;
+  const sweetFilePrice = prices["sweet-file"];
   const envelopePrice = prices.envelope;
   const binderPrice = prices.binder;
   const faq = buildValentineFaq(loveNotesPrice);
@@ -175,6 +176,9 @@ export default async function ValentinePage() {
           { "@type": "Offer", price: "0.00", priceCurrency: "USD", name: "Kitten Soft Theme (Free)" },
           { "@type": "Offer", price: (loveNotesPrice.priceCents / 100).toFixed(2), priceCurrency: "USD", name: "Love Notes Valentine Theme (one-time unlock)" },
           { "@type": "Offer", price: (valentineKittenPrice.priceCents / 100).toFixed(2), priceCurrency: "USD", name: "Valentine Kitten Theme (one-time unlock)" },
+          ...(sweetFilePrice !== undefined
+            ? [{ "@type": "Offer", price: (sweetFilePrice.priceCents / 100).toFixed(2), priceCurrency: "USD", name: "Sweet File Theme (one-time unlock)" }]
+            : []),
           ...activeBundles.map((bundle) => ({
             "@type": "Offer",
             price: (bundle.priceCents / 100).toFixed(2),
@@ -323,11 +327,11 @@ export default async function ValentinePage() {
               <div>
                 <p className={EYEBROW_CLASS}>01 / THEMES</p>
                 <h2 id="valentine-themes-title" className="mt-2 font-display text-[clamp(30px,4.6vw,46px)] leading-[1.06] text-[#231b17]">
-                  Five ways to ask
+                  Six ways to ask
                 </h2>
               </div>
               <p className="max-w-[36ch] text-[14.5px] leading-relaxed text-[#6b5d56]">
-                Two Valentine drops up top and three studio classics below. Open any print to try it live.
+                Two Valentine drops up top and four studio classics below. Open any print to try it live.
               </p>
             </div>
 
@@ -388,35 +392,47 @@ export default async function ValentinePage() {
               </article>
             </div>
 
-            {/* Three studio companion prints */}
-            <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
+            {/* Four studio companion prints */}
+            <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
+              <CompanionPrint
+                id="sweet-file"
+                plate="plate 03 · stops"
+                name="Sweet File"
+                src="/themes/sweet-file.png"
+                alt="the Sweet File Theme: butter-yellow and slate-blue patisserie stationery folders"
+                imagePosition="object-[50%_24%]"
+                priceNode={sweetFilePrice ? priceLabel(sweetFilePrice.priceCents) : "$0.99"}
+                note="Manila folders, paperclipped typewriter cards and a hand-circled calendar."
+                className="sm:-rotate-[0.8deg]"
+                tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 -rotate-[2deg]"
+              />
               <CompanionPrint
                 id="envelope"
-                plate="plate 03"
+                plate="plate 04"
                 name="Envelope"
                 src="/landing/envelope-card.png"
                 alt="the Envelope Theme: a sealed envelope that opens into a letter"
                 imagePosition="object-[50%_26%]"
                 priceNode={envelopePrice ? priceLabel(envelopePrice.priceCents) : "$0.99"}
                 note="A sealed envelope that opens into a handwritten letter with your plan."
-                className="sm:rotate-[0.9deg]"
+                className="sm:rotate-[0.9deg] lg:mt-4"
                 tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 rotate-[2deg]"
               />
               <CompanionPrint
                 id="binder"
-                plate="plate 04 · chapters"
+                plate="plate 05 · chapters"
                 name="Binder"
                 src="/landing/binder-card.png"
                 alt="the Binder Theme: a tabbed notebook for a multi-stop day"
                 imagePosition="object-[50%_20%]"
                 priceNode={binderPrice ? priceLabel(binderPrice.priceCents) : "$0.99"}
                 note="A tabbed notebook that walks through your day, chapter by chapter."
-                className="sm:-rotate-[0.9deg] lg:mt-6"
+                className="sm:-rotate-[0.9deg]"
                 tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 -rotate-[3deg]"
               />
               <CompanionPrint
                 id="kitten-soft"
-                plate="plate 05"
+                plate="plate 06"
                 name="Kitten Soft"
                 src="/landing/step-ask.png"
                 alt="the Kitten Soft Theme"
@@ -427,7 +443,7 @@ export default async function ValentinePage() {
                   </span>
                 }
                 note="Pink grid paper, a kitten with flowers and your words in marker."
-                className="sm:rotate-[0.8deg]"
+                className="sm:rotate-[0.8deg] lg:mt-4"
                 tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 rotate-[2deg]"
               />
             </div>
@@ -451,10 +467,10 @@ export default async function ValentinePage() {
                   {activeBundles.map((bundle) => {
                     const isTrio = bundle.id === BundleId.ValentineTrio;
                     const name = isTrio ? "Valentine's Trio" : "All-Themes Pass";
-                    const badge = isTrio ? "Feb 1–14 · Save $1.48" : "Best value · Save $1.47";
+                    const badge = isTrio ? "Feb 1–14 · Save $1.48" : "Best value · Save $2.46";
                     const desc = isTrio
                       ? "Love Notes, Valentine Kitten & Binder unlocked permanently in one KHQR scan."
-                      : "All 4 curated Paid themes unlocked permanently for every date all year.";
+                      : "All 5 curated Paid themes unlocked permanently for every date all year.";
                     const approxKhr = isTrio ? "~6,000 KHR" : "~10,000 KHR";
 
                     return (
