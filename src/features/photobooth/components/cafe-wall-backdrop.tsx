@@ -81,7 +81,7 @@ export function CafeWallBackdrop() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_18%,rgba(255,252,240,0.85)_0%,rgba(243,239,224,0)_72%)]" />
 
       {/* Top row of curled thermal photo receipts taped across the wall */}
-      <div className="mx-auto flex max-w-[1160px] items-start justify-center gap-3 px-2 pt-3 opacity-85 sm:gap-5 sm:pt-4">
+      <div className="mx-auto flex max-w-[1160px] items-start justify-center gap-3 px-2 pt-3 opacity-55 sm:gap-5 sm:pt-4">
         {TOP_WALL_RECEIPTS.map((receipt) => (
           <CurledThermalReceipt
             key={receipt.id}
@@ -93,12 +93,12 @@ export function CafeWallBackdrop() {
 
       {/* Left & right wall receipts peeking around the oak cabinet on wide screens */}
       {SIDE_RECEIPTS_LEFT.map((receipt) => (
-        <div key={receipt.id} className={cx("absolute left-[2.5%] hidden xl:block", receipt.top)}>
+        <div key={receipt.id} className={cx("absolute left-[2.5%] hidden opacity-55 xl:block", receipt.top)}>
           <CurledThermalReceipt src={receipt.src} className={receipt.rotate} />
         </div>
       ))}
       {SIDE_RECEIPTS_RIGHT.map((receipt) => (
-        <div key={receipt.id} className={cx("absolute right-[2.5%] hidden xl:block", receipt.top)}>
+        <div key={receipt.id} className={cx("absolute right-[2.5%] hidden opacity-55 xl:block", receipt.top)}>
           <CurledThermalReceipt src={receipt.src} className={receipt.rotate} />
         </div>
       ))}

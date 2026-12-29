@@ -156,7 +156,7 @@ export async function shareStripPng(source: string | Blob, filename: string): Pr
       if (navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
-          title: "Cozy Photobooth Strip · sayyesly",
+          title: "Photobooth Strip · sayyesly",
         });
         return StripSaveOutcome.Shared;
       }
