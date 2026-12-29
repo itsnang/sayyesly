@@ -65,7 +65,7 @@ export async function renderSweetFileOgImage() {
               fontSize: 16,
               letterSpacing: 3.2,
               textTransform: "uppercase",
-              color: "rgba(231, 217, 139, 0.72)",
+              color: "rgba(223, 171, 181, 0.78)",
             }}
           >
             SWEET FILE · NO. 01
@@ -100,7 +100,7 @@ export async function renderSweetFileOgImage() {
               fontSize: 16,
               letterSpacing: 2.6,
               textTransform: "uppercase",
-              color: COLORS.ink,
+              color: COLORS.folderInk,
             }}
           >
             OPEN INSIDE

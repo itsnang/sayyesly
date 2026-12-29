@@ -1,22 +1,24 @@
 export const COLORS = {
-  // Cover: matte charcoal backdrop + butter-yellow manila folder + sage tape
+  // Cover: matte charcoal backdrop + dusty blush-rose manila folder + butter-yellow tape
   charcoal: "#202022",
   charcoalSoft: "#2C2C30",
-  butter: "#E7D98B",
-  butterDeep: "#D8C773",
-  sageTape: "#9AA86E",
+  butter: "#DFABB5",
+  butterDeep: "#CE93A0",
+  sageTape: "#E6E29F",
 
-  // Stop folders: warm cream paper desk + dusty slate-blue tabbed folders + crisp white card stack
-  creamDesk: "#EAE2B7",
-  slateBlue: "#7292A8",
-  slateBlueDeep: "#5D7D94",
+  // Stop folders: dusty rose paper desk + rich espresso-brown tabbed folders + crisp white card stack
+  creamDesk: "#DCC0C7",
+  slateBlue: "#5B4331",
+  slateBlueDeep: "#4A3526",
+  folderInk: "#F4EDE8",
+  folderInkSoft: "rgba(244, 237, 232, 0.78)",
   cardWhite: "#F7F7F5",
   cardSheetBack: "#ECEBE6",
   cardEdge: "rgba(31, 29, 27, 0.12)",
 
-  // Calendar spread: warm linen-cream sheet + crimson brush ink + charcoal pen ovals
-  linen: "#EAE3D2",
-  linenDeep: "#DFD5BF",
+  // Calendar spread: warm linen-parchment sheet + crimson brush ink + charcoal pen ovals
+  linen: "#E8E4DA",
+  linenDeep: "#DCD6C8",
   crimson: "#8C1B24",
   crimsonSoft: "rgba(140, 27, 36, 0.1)",
 

@@ -106,10 +106,10 @@ const PALETTES: Record<string, CardPalette> = {
     pattern: CardPattern.Grid,
   },
   "sweet-file": {
-    bgTop: "#eae3d2",
-    bgBottom: "#eae2b7",
+    bgTop: "#e8e4da",
+    bgBottom: "#dcc0c7",
     cardBg: "#f7f7f5",
-    cardBorder: "#7292a8",
+    cardBorder: "#5b4331",
     accent: "#8c1b24",
     accentSoft: "rgba(140, 27, 36, 0.09)",
     ink: "#1f1d1b",

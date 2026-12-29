@@ -87,8 +87,8 @@ export function StopFolder({
               fontSize: 11,
               fontWeight: 700,
               letterSpacing: "0.1em",
-              color: COLORS.ink,
-              opacity: 0.78,
+              color: COLORS.folderInk,
+              opacity: 0.9,
               fontVariantNumeric: "tabular-nums",
             }}
           >
@@ -127,7 +127,7 @@ export function StopFolder({
                 fontWeight: 700,
                 letterSpacing: "0.08em",
                 textTransform: "uppercase",
-                color: COLORS.ink,
+                color: COLORS.folderInk,
                 overflowWrap: "anywhere",
               }}
             >
@@ -140,7 +140,7 @@ export function StopFolder({
                   fontSize: 11.5,
                   letterSpacing: "0.06em",
                   textTransform: "uppercase",
-                  color: "rgba(31, 29, 27, 0.76)",
+                  color: COLORS.folderInkSoft,
                   marginTop: 2,
                 }}
               >
@@ -155,7 +155,7 @@ export function StopFolder({
               fontSize: 11,
               letterSpacing: "0.08em",
               textTransform: "uppercase",
-              color: "rgba(31, 29, 27, 0.72)",
+              color: COLORS.folderInkSoft,
               textAlign: "right",
               flexShrink: 0,
             }}

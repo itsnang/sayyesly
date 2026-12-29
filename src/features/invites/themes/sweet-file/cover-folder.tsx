@@ -166,7 +166,7 @@ export function CoverFolder({
               fontFamily: FONT.typewriter,
               fontSize: 11,
               letterSpacing: "0.1em",
-              color: "rgba(231, 217, 139, 0.72)",
+              color: "rgba(223, 171, 181, 0.78)",
               fontVariantNumeric: "tabular-nums",
               flexShrink: 0,
             }}

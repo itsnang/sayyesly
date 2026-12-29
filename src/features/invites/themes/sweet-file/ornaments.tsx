@@ -226,7 +226,7 @@ export function SageMaskingTape({
         minWidth: text ? 148 : 112,
         minHeight: 32,
         padding: text ? "7px 18px" : "7px 14px",
-        background: `linear-gradient(125deg, rgba(162, 176, 118, 0.94) 0%, ${COLORS.sageTape} 58%, rgba(142, 157, 98, 0.92) 100%)`,
+        background: `linear-gradient(125deg, rgba(235, 231, 168, 0.96) 0%, ${COLORS.sageTape} 58%, rgba(220, 215, 146, 0.94) 100%)`,
         boxShadow: "0 3px 8px rgba(31, 29, 27, 0.16)",
         clipPath:
           "polygon(2% 0%, 98% 2%, 100% 22%, 98% 48%, 100% 76%, 98% 100%, 2% 98%, 0% 75%, 2% 48%, 0% 20%)",
