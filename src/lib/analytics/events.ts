@@ -18,6 +18,10 @@ export type CalendarProvider = EnumValue<typeof CalendarProvider>;
 export const ShareChannel = { Telegram: "telegram", Native: "native", Copy: "copy" } as const;
 export type ShareChannel = EnumValue<typeof ShareChannel>;
 
+/** How a visitor saved or shared a printed photostrip from the photobooth. */
+export const BoothSaveChannel = { Download: "download", Share: "share" } as const;
+export type BoothSaveChannel = EnumValue<typeof BoothSaveChannel>;
+
 export type AnalyticsEvents = {
   make_invite_clicked: { location: CtaLocation };
   make_your_own_clicked: { theme: string };
@@ -26,6 +30,10 @@ export type AnalyticsEvents = {
   demo_opened: { theme: string };
   demo_answered: { theme: string; kind: AnswerKind };
   demo_cta_clicked: { theme: string };
+  booth_opened: NoProps;
+  booth_strip_printed: { frame: string; look: string };
+  booth_strip_saved: { frame: string; channel: BoothSaveChannel };
+  booth_to_invite_clicked: { frame: string };
   login_started: NoProps;
   creator_signed_up: { canDm: boolean };
   login_completed: { canDm: boolean };

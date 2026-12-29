@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 import { Field, Textarea } from "@/components/shared/ui";
 import { StudioSection } from "../../../enums";
@@ -37,6 +38,12 @@ export function ExtrasSection({ content, uploadsEnabled }: { content: ThemeConte
               name="imageUrl"
               render={({ field }) => <ImageField value={field.value} onChange={field.onChange} uploadsEnabled={uploadsEnabled} />}
             />
+            <Link
+              href="/booth"
+              className="mt-1.5 inline-block text-[13px] text-muted transition hover:text-ink hover:underline hover:underline-offset-4"
+            >
+              or snap a photostrip in the booth ↗
+            </Link>
           </Field>
         )}
         {content.song &&
