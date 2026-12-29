@@ -3,42 +3,18 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { COLORS } from "./palette";
 
-/** Glossy deep-red poured wax seal (Ref #1) with tactile spring-split halves & wax-stamp press. */
+/** Glossy deep-red poured wax seal (intact whole heart — never splits or breaks). */
 export function WaxSeal({
   size = 62,
-  cracked = false,
   pressed = false,
   style,
 }: {
   size?: number;
-  cracked?: boolean;
   pressed?: boolean;
   style?: CSSProperties;
 }) {
   const uid = useId().replace(/:/g, "");
   const gradId = `ln-wax-${uid}`;
-  const leftClipId = `ln-wax-l-${uid}`;
-  const rightClipId = `ln-wax-r-${uid}`;
-
-  const sealBody = (
-    <>
-      <path
-        d="M41 5 C55 3, 70 10, 76 23 C81 36, 79 53, 69 66 C59 77, 42 81, 27 76 C13 71, 5 58, 5 43 C5 27, 13 13, 25 8 C31 5, 36 5, 41 5 Z"
-        fill={`url(#${gradId})`}
-      />
-      <circle cx="42" cy="42" r="24" fill="none" stroke="rgba(255,214,218,0.34)" strokeWidth="2.6" />
-      <circle cx="42" cy="42" r="20.5" fill="none" stroke="rgba(55,4,10,0.45)" strokeWidth="1.2" />
-      <path d="M23 24 C29 15, 42 12, 52 15" fill="none" stroke="rgba(255,236,238,0.42)" strokeWidth="2.5" strokeLinecap="round" />
-      <path
-        d="M42 52.5 C39.5 50, 29 42.5, 29 35.5 C29 30.8, 32.8 28, 36.8 29 C39.4 29.6, 41 31.4, 42 33.4 C43 31.4, 44.6 29.6, 47.2 29 C51.2 28, 55 30.8, 55 35.5 C55 42.5, 44.5 50, 42 52.5 Z"
-        fill="none"
-        stroke="rgba(255,222,226,0.72)"
-        strokeWidth="2.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </>
-  );
 
   return (
     <svg
@@ -52,7 +28,7 @@ export function WaxSeal({
         filter: pressed
           ? "drop-shadow(0 1px 2px rgba(64, 6, 12, 0.52))"
           : "drop-shadow(0 5px 9px rgba(64, 6, 12, 0.42))",
-        transform: pressed ? "scale(0.84) translateY(1px)" : "scale(1)",
+        transform: pressed ? "scale(0.88) translateY(1px)" : "scale(1)",
         transition: "transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.16s ease",
         ...style,
       }}
@@ -63,64 +39,55 @@ export function WaxSeal({
           <stop offset="48%" stopColor={COLORS.wax} />
           <stop offset="100%" stopColor={COLORS.waxDark} />
         </radialGradient>
-        <clipPath id={leftClipId}>
-          <path d="M0 0 L41 0 L37 22 L44 41 L36 60 L43 84 L0 84 Z" />
-        </clipPath>
-        <clipPath id={rightClipId}>
-          <path d="M41 0 L84 0 L84 84 L43 84 L36 60 L44 41 L37 22 Z" />
-        </clipPath>
       </defs>
-
-      {!cracked ? (
-        sealBody
-      ) : (
-        <>
-          {/* Left snapped half springing apart */}
-          <g className="ln-wax-half-left" style={{ transformOrigin: "32px 42px" }}>
-            <g clipPath={`url(#${leftClipId})`}>{sealBody}</g>
-            <path
-              d="M40 6 L37 22 L44 41 L36 60 L42 78"
-              fill="none"
-              stroke="rgba(42, 3, 8, 0.72)"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
-          {/* Right snapped half springing apart */}
-          <g className="ln-wax-half-right" style={{ transformOrigin: "52px 42px" }}>
-            <g clipPath={`url(#${rightClipId})`}>{sealBody}</g>
-            <path
-              d="M41 6 L38 22 L45 41 L37 60 L43 78"
-              fill="none"
-              stroke="rgba(255, 206, 212, 0.35)"
-              strokeWidth="1.3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </g>
-          {/* Tiny wax crumbs popping out of the seam */}
-          <circle cx="38" cy="18" r="2.2" fill={COLORS.waxBright} className="ln-wax-fleck-a" style={{ opacity: 0 }} />
-          <circle cx="46" cy="52" r="1.9" fill={COLORS.wax} className="ln-wax-fleck-b" style={{ opacity: 0 }} />
-          <circle cx="39" cy="68" r="1.6" fill={COLORS.waxBright} className="ln-wax-fleck-c" style={{ opacity: 0 }} />
-        </>
-      )}
+      <path
+        d="M41 5 C55 3, 70 10, 76 23 C81 36, 79 53, 69 66 C59 77, 42 81, 27 76 C13 71, 5 58, 5 43 C5 27, 13 13, 25 8 C31 5, 36 5, 41 5 Z"
+        fill={`url(#${gradId})`}
+      />
+      <circle cx="42" cy="42" r="24" fill="none" stroke="rgba(255,214,218,0.34)" strokeWidth="2.6" />
+      <circle cx="42" cy="42" r="20.5" fill="none" stroke="rgba(55,4,10,0.45)" strokeWidth="1.2" />
+      <path d="M23 24 C29 15, 42 12, 52 15" fill="none" stroke="rgba(255,236,238,0.42)" strokeWidth="2.5" strokeLinecap="round" />
+      <path
+        d="M42 52.5 C39.5 50, 29 42.5, 29 35.5 C29 30.8, 32.8 28, 36.8 29 C39.4 29.6, 41 31.4, 42 33.4 C43 31.4, 44.6 29.6, 47.2 29 C51.2 28, 55 30.8, 55 35.5 C55 42.5, 44.5 50, 42 52.5 Z"
+        fill="none"
+        stroke="rgba(255,222,226,0.78)"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
-/** Delicate single-stem line-art rosebud sitting above the poem on Ref #1's card. */
-export function Rosebud({ width = 46, color = "#6d2128", style }: { width?: number; color?: string; style?: CSSProperties }) {
+/** Delicate single-stem hand-drawn burgundy ink rosebud etching (Ref #1 card & MaybeLater). */
+export function Rosebud({ width = 62, color = "#6d2128", style }: { width?: number; color?: string; style?: CSSProperties }) {
+  if (color === "currentColor") {
+    return (
+      <svg width={width} height={Math.round(width * 0.42)} viewBox="0 0 76 32" aria-hidden="true" style={{ display: "block", ...style }}>
+        <g fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M8 20 C22 18, 36 15, 50 15" />
+          <path d="M22 18 C25 11, 33 10, 36 14 C32 16, 27 18, 22 18 Z" />
+          <path d="M31 17 C35 23, 42 25, 46 21 C41 20, 36 18, 31 17 Z" />
+          <path d="M50 15 C53 9, 63 8, 68 14 C64 21, 55 22, 50 15 Z" />
+          <path d="M55 13 C58 11, 63 12, 65 15" />
+        </g>
+      </svg>
+    );
+  }
   return (
-    <svg width={width} height={Math.round(width * 0.42)} viewBox="0 0 76 32" aria-hidden="true" style={{ display: "block", ...style }}>
-      <g fill="none" stroke={color} strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M8 20 C22 18, 36 15, 50 15" />
-        <path d="M22 18 C25 11, 33 10, 36 14 C32 16, 27 18, 22 18 Z" />
-        <path d="M31 17 C35 23, 42 25, 46 21 C41 20, 36 18, 31 17 Z" />
-        <path d="M50 15 C53 9, 63 8, 68 14 C64 21, 55 22, 50 15 Z" />
-        <path d="M55 13 C58 11, 63 12, 65 15" />
-      </g>
-    </svg>
+    <img
+      src="/themes/love-notes/rose-sprig.png"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      style={{
+        width,
+        height: "auto",
+        display: "block",
+        pointerEvents: "none",
+        ...style,
+      }}
+    />
   );
 }
 
@@ -139,8 +106,8 @@ export function RibbonBow({ size = 34, color = "#9c1420", style }: { size?: numb
   );
 }
 
-/** Perforated monochrome floral postage stamp sticking off Ref #1's right edge. */
-export function FloralStamp({ width = 58, style }: { width?: number; style?: CSSProperties }) {
+/** Perforated hand-drawn monochrome floral postage stamp sticking off Ref #1's right edge. */
+export function FloralStamp({ width = 64, style }: { width?: number; style?: CSSProperties }) {
   return (
     <div
       aria-hidden="true"
@@ -149,40 +116,24 @@ export function FloralStamp({ width = 58, style }: { width?: number; style?: CSS
         height: Math.round(width * 1.15),
         background: "#faf7f2",
         padding: 4,
-        boxShadow: "0 5px 14px rgba(64, 14, 20, 0.2)",
+        boxShadow: "0 5px 14px rgba(64, 14, 20, 0.22)",
         backgroundImage:
           "radial-gradient(circle at 4px 0, transparent 2px, #faf7f2 2.2px), radial-gradient(circle at 4px 100%, transparent 2px, #faf7f2 2.2px)",
-        border: "1.5px dotted rgba(80, 60, 60, 0.35)",
+        border: "1.5px dotted rgba(80, 60, 60, 0.38)",
         ...style,
       }}
     >
-      <svg viewBox="0 0 56 64" width="100%" height="100%">
-        <rect width="56" height="64" fill="#1e1b1c" />
-        {/* Vintage B&W hydrangea / rose cluster look */}
-        <g fill="#ece8e2" opacity="0.92">
-          <circle cx="20" cy="18" r="5" />
-          <circle cx="27" cy="14" r="5.5" />
-          <circle cx="34" cy="19" r="5" />
-          <circle cx="27" cy="23" r="5" />
-          <circle cx="17" cy="28" r="4.5" fill="#d5cfc8" />
-          <circle cx="39" cy="28" r="5.5" />
-          <circle cx="31" cy="34" r="5.5" />
-          <circle cx="22" cy="39" r="5" fill="#dfd9d2" />
-          <circle cx="38" cy="43" r="5" />
-          <circle cx="28" cy="48" r="5" fill="#cfc9c2" />
-          <circle cx="16" cy="50" r="4" fill="#beb8b1" />
-        </g>
-        <g fill="#2d2728" opacity="0.7">
-          <circle cx="20" cy="18" r="1.4" />
-          <circle cx="27" cy="14" r="1.5" />
-          <circle cx="34" cy="19" r="1.4" />
-          <circle cx="27" cy="23" r="1.5" />
-          <circle cx="39" cy="28" r="1.5" />
-          <circle cx="31" cy="34" r="1.6" />
-          <circle cx="22" cy="39" r="1.4" />
-          <circle cx="38" cy="43" r="1.4" />
-        </g>
-      </svg>
+      <img
+        src="/themes/love-notes/stamp-roses.png"
+        alt=""
+        draggable={false}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          display: "block",
+        }}
+      />
     </div>
   );
 }
@@ -249,28 +200,23 @@ export function MaskingTape({ width = 112, height = 28, style }: { width?: numbe
   );
 }
 
-/** Cute dark-chocolate cat silhouette peeking at the bottom-right of Ref #3's stamp frame! */
-export function PeekingCat({ width = 62, style }: { width?: number; style?: CSSProperties }) {
+/** Hand-drawn espresso ink cat peeking over the bottom-right corner of Ref #3's stamp frame. */
+export function PeekingCat({ width = 76, style }: { width?: number; style?: CSSProperties }) {
   return (
-    <svg width={width} height={Math.round(width * 0.65)} viewBox="0 0 96 62" aria-hidden="true" style={{ display: "block", ...style }}>
-      {/* Lying cat body & curled tail */}
-      <path
-        d="M12 52 C10 38, 22 30, 38 30 L56 30 C64 20, 74 18, 82 26 C88 32, 89 44, 86 52 Z"
-        fill="#4f1d20"
-      />
-      {/* Left & right pointy ears */}
-      <path d="M52 28 L55 12 L65 22 Z" fill="#4f1d20" />
-      <path d="M72 22 L81 11 L83 27 Z" fill="#4f1d20" />
-      {/* Tail curving left */}
-      <path d="M14 48 C4 48, 3 34, 14 34" fill="none" stroke="#4f1d20" strokeWidth="6" strokeLinecap="round" />
-      {/* Big round cream eyes */}
-      <circle cx="64" cy="31" r="4.3" fill="#faf5ee" />
-      <circle cx="76" cy="31" r="4.3" fill="#faf5ee" />
-      <circle cx="64.8" cy="31.3" r="2.2" fill="#260c0e" />
-      <circle cx="76.8" cy="31.3" r="2.2" fill="#260c0e" />
-      {/* Tiny nose */}
-      <polygon points="69,36 72,36 70.5,38" fill="#f0b6bc" />
-    </svg>
+    <img
+      src="/themes/love-notes/peeking-cat.png"
+      alt=""
+      aria-hidden="true"
+      draggable={false}
+      style={{
+        width,
+        height: "auto",
+        display: "block",
+        pointerEvents: "none",
+        filter: "drop-shadow(0 3px 6px rgba(20, 3, 6, 0.28))",
+        ...style,
+      }}
+    />
   );
 }
 
@@ -319,7 +265,7 @@ export function ScallopedStampFrame({
           {caption}
         </p>
       )}
-      {withCat && <PeekingCat width={64} style={{ position: "absolute", right: -10, bottom: -12, zIndex: 4 }} />}
+      {withCat && <PeekingCat width={76} style={{ position: "absolute", right: -12, bottom: -10, zIndex: 4 }} />}
     </>
   );
 
@@ -561,6 +507,111 @@ export function KissMark({ size = 40, color = COLORS.goldCream, style }: { size?
         opacity="0.88"
       />
       <path d="M10 24.5 C20 23.8, 44 23.8, 54 24.5 C48 33.5, 40 38, 32 38 C24 38, 16 33.5, 10 24.5 Z" fill={color} opacity="0.8" />
+    </svg>
+  );
+}
+
+/** Organic hand-drawn fountain-pen horizontal sketchbook rule (non-uniform ink weight). */
+export function HandDrawnRule({
+  color = "rgba(124, 17, 24, 0.24)",
+  variant = 0,
+  dashed = false,
+  style,
+}: {
+  color?: string;
+  variant?: number;
+  dashed?: boolean;
+  style?: CSSProperties;
+}) {
+  const paths = [
+    "M2 4.2 Q96 2.6 198 4.4 T398 3.6",
+    "M2 3.8 Q112 5.2 214 3.4 T398 4.3",
+    "M2 4.4 Q84 3.1 206 4.7 T398 3.5",
+  ];
+  const d = paths[Math.abs(variant) % paths.length]!;
+  return (
+    <svg
+      viewBox="0 0 400 8"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      style={{ width: "100%", height: 7, display: "block", pointerEvents: "none", ...style }}
+    >
+      <path
+        d={d}
+        fill="none"
+        stroke={color}
+        strokeWidth="1.45"
+        strokeLinecap="round"
+        strokeDasharray={dashed ? "5 6" : undefined}
+      />
+    </svg>
+  );
+}
+
+/** Hand-drawn imperfect sketchbook ink frame overlaying a cotton paper card. */
+export function HandDrawnCardFrame({
+  color = "rgba(124, 17, 24, 0.26)",
+}: {
+  color?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 360 480"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        inset: 5,
+        width: "calc(100% - 10px)",
+        height: "calc(100% - 10px)",
+        pointerEvents: "none",
+      }}
+    >
+      <path
+        d="M8 6 Q182 3 352 7 Q355 242 353 473 Q178 476 7 472 Q4 238 8 6 Z"
+        fill="none"
+        stroke={color}
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
+/** Hand-sketched wobbly fountain-pen oval frame for time chips & RSVP CTA. */
+export function HandDrawnChipOutline({
+  color = "rgba(124, 17, 24, 0.42)",
+  filled = false,
+  fillColor = COLORS.crimson,
+}: {
+  color?: string;
+  filled?: boolean;
+  fillColor?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 120 44"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        pointerEvents: "none",
+      }}
+    >
+      <path
+        d="M14 5 C42 2.5, 82 3.2, 107 5.5 C116 7.5, 118 16, 117 23 C116 32, 112 39.5, 104 40 C76 42, 38 41.2, 15 39.5 C5 38.5, 2.5 31, 3 22 C3.5 13, 6 6.5, 14 5 Z"
+        fill={filled ? fillColor : "rgba(255, 253, 249, 0.72)"}
+        stroke={color}
+        strokeWidth="1.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 }

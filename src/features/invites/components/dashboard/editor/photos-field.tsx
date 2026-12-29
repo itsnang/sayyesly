@@ -130,42 +130,7 @@ function RemoveButton({ onClick, disabled }: { onClick: () => void; disabled?: b
  * and are the only way when uploads aren't set up.
  */
 export function PhotosField(props: PhotosFieldProps) {
-  const studioPerks = useStudioPerks();
-
-  if (studioPerks && !studioPerks.access.planPhotos) {
-    const filledCount = props.photos.filter((p) => p.url.trim() !== "").length;
-    return (
-      <PaidPerkCard
-        perkLabel="3-photo gallery"
-        description="Add up to 3 photos to your Plan on any $0.99 Paid theme or Bundle."
-        perks={studioPerks}
-        staleNotice={
-          filledCount > 0
-            ? `${filledCount} ${filledCount === 1 ? "photo" : "photos"} attached from another theme won't save on free Kitten Soft.`
-            : undefined
-        }
-        staleActionLabel={props.photos.length > 0 ? "Remove photos" : undefined}
-        onClearStale={
-          props.photos.length > 0
-            ? () => {
-                for (let i = props.photos.length - 1; i >= 0; i--) props.onRemove(i);
-              }
-            : undefined
-        }
-      />
-    );
-  }
-
-  return (
-    <>
-      <PhotosFieldControls {...props} />
-      {studioPerks?.access.grandfatheredPlanPhotos && (
-        <p className="mt-2 text-[12.5px] leading-snug text-muted">
-          Kept from your earlier Kitten Soft invite. New free invites need a Paid theme for photos.
-        </p>
-      )}
-    </>
-  );
+  return <PhotosFieldControls {...props} />;
 }
 
 function PhotosFieldControls({ photos, max, uploadsEnabled, disabled, onAdd, onRemove, onUrlChange, caption, error }: PhotosFieldProps) {

@@ -42,8 +42,9 @@ export type PerkSaveCheck =
     };
 
 /**
- * Whether a Theme grants Paid perks (3-photo gallery, looping Song, clean keepsake
- * Story Card): any Theme priced above $0, or any Theme other than free Kitten Soft.
+ * Whether a Theme grants Paid perks (looping Song, clean keepsake Story Card):
+ * any Theme priced above $0, or any Theme other than free Kitten Soft.
+ * Plan photos (up to 3) are free on every Theme that supports them.
  */
 export function hasPaidPerks(theme: ThemePerkSubject): boolean {
   if (typeof theme !== "string" && (theme.priceCents ?? 0) > 0) return true;
@@ -52,11 +53,11 @@ export function hasPaidPerks(theme: ThemePerkSubject): boolean {
   return id !== "" && id !== FREE_STARTER_THEME_ID;
 }
 
-/** Paid perks granted directly by a Theme, ignoring any grandfathering. */
+/** Perks granted directly by a Theme, ignoring any grandfathering. */
 export function themePerks(theme: ThemePerkSubject): ThemePerks {
   const paid = hasPaidPerks(theme);
   return {
-    planPhotos: paid,
+    planPhotos: true,
     song: paid,
     cleanStoryCard: paid,
   };
@@ -69,27 +70,26 @@ export function showsStoryCardWatermark(theme: ThemePerkSubject): boolean {
 
 /**
  * Effective perk access for an Invite being created (`existing === null`) or edited.
- * An existing free Kitten Soft Invite that already saved Plan photos or a Song keeps
- * access to those already-saved fields (grandfathering); switching a Paid Invite down
- * to Kitten Soft does not grandfather them.
+ * Plan photos (up to 3) are always free; an existing free Kitten Soft Invite that
+ * already saved a Song keeps access to it (grandfathering), while switching a Paid
+ * Invite down to Kitten Soft does not grandfather the Song.
  */
 export function invitePerkAccess(theme: ThemePerkSubject, existing: ExistingInvitePerks | null): InvitePerkAccess {
   const paid = hasPaidPerks(theme);
   const existingIsFree = existing !== null && !hasPaidPerks(existing.themeId);
-  const grandfatheredPlanPhotos = !paid && existingIsFree && existing.hasPlanPhotos;
   const grandfatheredSong = !paid && existingIsFree && existing.hasSong;
 
   return {
-    planPhotos: paid || grandfatheredPlanPhotos,
+    planPhotos: true,
     song: paid || grandfatheredSong,
-    grandfatheredPlanPhotos,
+    grandfatheredPlanPhotos: false,
     grandfatheredSong,
     cleanStoryCard: paid,
   };
 }
 
 /**
- * Server and studio gate for saving an Invite with Plan photos or a looping Song.
+ * Server and studio gate for saving an Invite with Paid-only perks (looping Song).
  */
 export function evaluateThemePerksSave(input: {
   theme: ThemePerkSubject;
@@ -98,25 +98,10 @@ export function evaluateThemePerksSave(input: {
   existing: ExistingInvitePerks | null;
 }): PerkSaveCheck {
   const access = invitePerkAccess(input.theme, input.existing);
-  const blockedPlanPhotos = input.hasPlanPhotos && !access.planPhotos;
   const blockedSong = input.hasSong && !access.song;
 
-  if (!blockedPlanPhotos && !blockedSong) return { ok: true };
+  if (!blockedSong) return { ok: true };
 
-  if (blockedPlanPhotos && blockedSong) {
-    return {
-      ok: false,
-      blocked: { planPhotos: true, song: true },
-      error: "Photos and a Song come with any $0.99 Paid theme. Switch themes to keep them, or remove them to stay on free Kitten Soft.",
-    };
-  }
-  if (blockedPlanPhotos) {
-    return {
-      ok: false,
-      blocked: { planPhotos: true, song: false },
-      error: "Plan photos come with any $0.99 Paid theme. Switch themes to keep them, or remove them to stay on free Kitten Soft.",
-    };
-  }
   return {
     ok: false,
     blocked: { planPhotos: false, song: true },
@@ -125,9 +110,9 @@ export function evaluateThemePerksSave(input: {
 }
 
 /**
- * Strips Paid-only fields (Plan photos and looping Song) when creating a fresh
- * Invite on a free Theme, e.g. duplicating an Invite whose target Theme is free
- * Kitten Soft so duplication never bypasses `saveInvite`'s Paid-perk gate.
+ * Strips Paid-only fields (looping Song) when creating a fresh Invite on a free
+ * Theme, e.g. duplicating an Invite whose target Theme is free Kitten Soft so
+ * duplication never bypasses `saveInvite`'s Paid-perk gate. Plan photos stay intact.
  */
 export function stripPaidPerksIfFree<
   T extends { planPhotos: unknown[]; songUrl: string | null; songStart: number; songLength: number },
@@ -135,7 +120,6 @@ export function stripPaidPerksIfFree<
   if (hasPaidPerks(theme)) return content;
   return {
     ...content,
-    planPhotos: [],
     songUrl: null,
     songStart: 0,
     songLength: defaultSongLength,
