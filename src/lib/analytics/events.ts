@@ -2,6 +2,7 @@
 // Answer kind or which button. Never free text (names, questions, notes).
 // Adding an event here is the whole change; a typo elsewhere fails typecheck.
 
+import type { BoothFilmLookId, BoothFrameId } from "@/lib/booth-enums";
 import type { AnswerKind, EnumValue } from "@/lib/enums";
 
 type NoProps = Record<string, never>;
@@ -31,9 +32,9 @@ export type AnalyticsEvents = {
   demo_answered: { theme: string; kind: AnswerKind };
   demo_cta_clicked: { theme: string };
   booth_opened: NoProps;
-  booth_strip_printed: { frame: string; look: string };
-  booth_strip_saved: { frame: string; channel: BoothSaveChannel };
-  booth_to_invite_clicked: { frame: string };
+  booth_strip_printed: { frame: BoothFrameId; look: BoothFilmLookId };
+  booth_strip_saved: { frame: BoothFrameId; channel: BoothSaveChannel };
+  booth_to_invite_clicked: { frame: BoothFrameId };
   login_started: NoProps;
   creator_signed_up: { canDm: boolean };
   login_completed: { canDm: boolean };

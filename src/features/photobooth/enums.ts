@@ -1,23 +1,13 @@
+import { BoothFilmLookId, BoothFrameId } from "@/lib/booth-enums";
 import type { EnumValue } from "@/lib/enums";
 
 /** The 5 curated photostrip frames supported by the photobooth. */
-export const FrameId = {
-  ThermalReceipt: "thermal-receipt",
-  TheaterTicket: "theater-ticket",
-  NowPlaying: "now-playing",
-  ScallopedBow: "scalloped-bow",
-  ClassicGrid: "classic-grid",
-} as const;
-export type FrameId = EnumValue<typeof FrameId>;
+export const FrameId = BoothFrameId;
+export type FrameId = BoothFrameId;
 
 /** The 4 analog / thermal film looks applied in viewfinder preview and export. */
-export const FilmLookId = {
-  WarmNatural: "warm-natural",
-  VintageBw: "vintage-bw",
-  ThermalReceipt: "thermal-receipt",
-  SoftKodachrome: "soft-kodachrome",
-} as const;
-export type FilmLookId = EnumValue<typeof FilmLookId>;
+export const FilmLookId = BoothFilmLookId;
+export type FilmLookId = BoothFilmLookId;
 
 /** Lifecycle stage of one photobooth session. */
 export const BoothPhase = {

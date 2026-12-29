@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { BoothFilmLookId, BoothFrameId } from "@/lib/booth-enums";
 import { BoothSaveChannel, type AnalyticsEvents } from "./events";
 import { sanitizeEvent } from "./sanitize";
 
@@ -144,19 +145,19 @@ describe("sanitizeEvent", () => {
     const customEvent = (event: string, properties: Props) => ({ event, properties });
     const openedProps: AnalyticsEvents["booth_opened"] = {};
     const printedProps: AnalyticsEvents["booth_strip_printed"] = {
-      frame: "thermal-receipt",
-      look: "thermal-receipt",
+      frame: BoothFrameId.ThermalReceipt,
+      look: BoothFilmLookId.ThermalReceipt,
     };
     const savedProps: AnalyticsEvents["booth_strip_saved"] = {
-      frame: "thermal-receipt",
+      frame: BoothFrameId.ThermalReceipt,
       channel: BoothSaveChannel.Download,
     };
     const shareProps: AnalyticsEvents["booth_strip_saved"] = {
-      frame: "now-playing",
+      frame: BoothFrameId.NowPlaying,
       channel: BoothSaveChannel.Share,
     };
     const toInviteProps: AnalyticsEvents["booth_to_invite_clicked"] = {
-      frame: "crimson-ticket",
+      frame: BoothFrameId.TheaterTicket,
     };
 
     expect(sanitizeEvent(customEvent("booth_opened", { ...openedProps, note: "coffee date" }))?.properties).toEqual({});

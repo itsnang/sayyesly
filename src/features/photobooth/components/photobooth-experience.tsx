@@ -1,6 +1,14 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from "react";
+import { BoothSaveChannel } from "@/lib/analytics/events";
+import { track } from "@/lib/analytics/track";
+import {
+  BOOTH_HANDOFF_QUERY_PARAM,
+  BOOTH_HANDOFF_QUERY_VALUE,
+  savePendingBoothStrip,
+} from "@/lib/booth-handoff";
 import {
   BoothPhase,
   CameraFacing,
@@ -22,6 +30,7 @@ import {
 import { captureVideoFrame, readImageFileAsShot } from "../utils/image-capture";
 import {
   downloadStripPng,
+  renderStripForHandoff,
   renderStripToDataUrl,
   shareStripPng,
   stripFilename,
@@ -29,6 +38,7 @@ import {
 import { getFrameSpec, sanitizeStripMeta } from "../utils/strip-layout";
 import { BoothCameraStage, type CameraStatus } from "./booth-camera-stage";
 import { BoothHeader } from "./booth-header";
+import { CafeWallBackdrop } from "./cafe-wall-backdrop";
 import { ShotTray } from "./shot-tray";
 import { StripCustomizer } from "./strip-customizer";
 import { StripDispenser } from "./strip-dispenser";
@@ -46,6 +56,7 @@ const getCameraSupportedSnapshot = () =>
 const getServerCameraSupportedSnapshot = () => true;
 
 export function PhotoboothExperience() {
+  const router = useRouter();
   const [state, dispatch] = useReducer(boothSessionReducer, undefined, () => createInitialBoothSession());
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -66,6 +77,7 @@ export function PhotoboothExperience() {
   const [stripRevealed, setStripRevealed] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+  const [handingOff, setHandingOff] = useState(false);
   const [stampNow, setStampNow] = useState(() => new Date());
   /** Signature (frame + look + text) of the strip currently shown in the dispenser. */
   const [renderedSignature, setRenderedSignature] = useState<string | null>(null);
@@ -317,6 +329,7 @@ export function PhotoboothExperience() {
       });
       setRenderedSignature(printSignature);
       dispatch({ type: BoothActionType.FinishPrinting, dataUrl });
+      track("booth_strip_printed", { frame: state.frameId, look: state.filmLookId });
     } catch {
       setNotice("Something went wrong printing your strip. Please try again.");
       dispatch({ type: BoothActionType.FailPrinting });
@@ -327,6 +340,7 @@ export function PhotoboothExperience() {
     if (!state.printedDataUrl) return;
     const filename = stripFilename(state.frameId);
     downloadStripPng(state.printedDataUrl, filename);
+    track("booth_strip_saved", { frame: state.frameId, channel: BoothSaveChannel.Download });
     setSaveFeedback("Saved crisp PNG to your device");
   };
 
@@ -335,15 +349,49 @@ export function PhotoboothExperience() {
     const filename = stripFilename(state.frameId);
     const outcome = await shareStripPng(state.printedDataUrl, filename);
     if (outcome === StripSaveOutcome.Shared) {
+      track("booth_strip_saved", { frame: state.frameId, channel: BoothSaveChannel.Share });
       setSaveFeedback("Shared your strip!");
     } else if (outcome === StripSaveOutcome.Downloaded) {
+      track("booth_strip_saved", { frame: state.frameId, channel: BoothSaveChannel.Download });
       setSaveFeedback("Saved PNG (share sheet unavailable here)");
     }
   };
 
+  const handleUseInInvite = async () => {
+    if (!state.printedDataUrl || handingOff) return;
+    setHandingOff(true);
+    setNotice(null);
+    try {
+      const compactDataUrl = await renderStripForHandoff({
+        frameId: state.frameId,
+        filmLookId: state.filmLookId,
+        shots: state.shots,
+        meta: state.meta,
+        now: stampNow,
+      });
+      const saved = await savePendingBoothStrip({
+        dataUrl: compactDataUrl,
+        frameId: state.frameId,
+        createdAt: Date.now(),
+      });
+      if (!saved) {
+        setNotice("Your browser blocked temporary handoff storage. Save PNG above and upload it in the studio.");
+        setHandingOff(false);
+        return;
+      }
+      track("booth_to_invite_clicked", { frame: state.frameId });
+      router.push(`/dashboard/invites/new?${BOOTH_HANDOFF_QUERY_PARAM}=${BOOTH_HANDOFF_QUERY_VALUE}`);
+    } catch {
+      setNotice("Could not prepare your strip for the invite studio. Save PNG above and upload it directly.");
+      setHandingOff(false);
+    }
+  };
+
   return (
-    <div className="studio flex min-h-screen flex-col overflow-x-hidden bg-[#f5ede0]">
-      <BoothHeader />
+    <div className="studio relative flex min-h-screen flex-col overflow-x-hidden bg-[#f5ede0]">
+      <CafeWallBackdrop />
+      <div className="relative z-10 flex min-h-screen flex-col">
+        <BoothHeader />
 
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-3.5 pt-5 pb-14 sm:px-6 sm:pt-8">
         {/* Cozy editorial intro */}
@@ -442,9 +490,11 @@ export function PhotoboothExperience() {
                   stripRevealed={stripRevealed}
                   printCount={state.printCount}
                   saveFeedback={saveFeedback}
+                  handingOff={handingOff}
                   onPrint={() => void handlePrint()}
                   onDownload={handleDownload}
                   onShare={() => void handleShare()}
+                  onUseInInvite={() => void handleUseInInvite()}
                   onReset={() => {
                     setSaveFeedback(null);
                     setNotice(null);
@@ -457,6 +507,7 @@ export function PhotoboothExperience() {
           </div>
         </section>
       </main>
+      </div>
     </div>
   );
 }

@@ -18,9 +18,11 @@ type StripDispenserProps = {
   stripRevealed: boolean;
   printCount: number;
   saveFeedback: string | null;
+  handingOff: boolean;
   onPrint: () => void;
   onDownload: () => void;
   onShare: () => void;
+  onUseInInvite: () => void;
   onReset: () => void;
 };
 
@@ -57,9 +59,11 @@ export function StripDispenser({
   stripRevealed,
   printCount,
   saveFeedback,
+  handingOff,
   onPrint,
   onDownload,
   onShare,
+  onUseInInvite,
   onReset,
 }: StripDispenserProps) {
   const isPrinting = phase === BoothPhase.Printing;
@@ -172,6 +176,16 @@ export function StripDispenser({
                 {saveFeedback}
               </p>
             )}
+
+            {/* Primary viral bridge: carry this freshly printed strip straight into a new Invite */}
+            <button
+              type="button"
+              disabled={handingOff || refreshing}
+              onClick={onUseInInvite}
+              className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[10px] border-[1.5px] border-[#5e1119] bg-[#781721] px-3.5 py-2.5 text-[13.5px] font-semibold text-[#fdf7ec] shadow-[0_6px_16px_-8px_rgba(94,17,25,0.65)] transition hover:bg-[#8d1c28] active:translate-y-px disabled:cursor-not-allowed disabled:opacity-65"
+            >
+              <span>{handingOff ? "Preparing your strip…" : "Use this strip in a date invite →"}</span>
+            </button>
 
             <button
               type="button"

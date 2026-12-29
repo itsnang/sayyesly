@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { PhotoboothExperience } from "@/features/photobooth/components/photobooth-experience";
+import { TrackOnMount } from "@/lib/analytics/track-on-mount";
 import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_TITLE } from "@/lib/site";
 
 const BOOTH_TITLE = "Cozy Café Photobooth";
@@ -27,5 +28,10 @@ export const metadata: Metadata = {
 export default async function BoothPage() {
   // Match RootLayout's per-request rendering so CSP nonces attach cleanly.
   await connection();
-  return <PhotoboothExperience />;
+  return (
+    <>
+      <PhotoboothExperience />
+      <TrackOnMount event="booth_opened" />
+    </>
+  );
 }
