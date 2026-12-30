@@ -10,11 +10,11 @@ export const lookbookContent: ThemeContent = {
   song: true,
   example: {
     question: "spend a slow *saturday* with me?",
-    note: "Three little stops tucked into a folder for us.",
+    note: "Three stops I put together for us.",
     picture: "/themes/lookbook/cover-cake.png",
     planPhotos: [],
     planTitle: "Lookbook",
-    // Bespoke hand-drawn patisserie & stationery illustrations — never promotes a real venue.
+    // Hand-drawn patisserie & stationery illustrations; never promotes a real venue.
     stops: [
       {
         title: "Morning Pastries & Matcha",
@@ -28,23 +28,23 @@ export const lookbookContent: ThemeContent = {
       },
       {
         title: "Warm Madeleines & Cake",
-        line: "straight off the parchment tray",
+        line: "warm out of the oven",
         time: "1:30 PM",
-        description: "Sharing warm golden madeleines and a slice of buttercream cake with nowhere else to rush off to.",
-        place: "the little patisserie",
+        description: "Warm madeleines, a slice of cake, and nowhere else to be.",
+        place: "a neighborhood patisserie",
         photos: [
-          { url: "/themes/lookbook/madeleines-tray.png", alt: "Hand-drawn golden madeleines on a baking tray", caption: "fresh tray" },
-          { url: "/themes/lookbook/cover-cake.png", alt: "Hand-drawn buttercream cake on a stand", caption: "sweet slice" },
+          { url: "/themes/lookbook/madeleines-tray.png", alt: "Hand-drawn golden madeleines on a baking tray", caption: "fresh batch" },
+          { url: "/themes/lookbook/cover-cake.png", alt: "Hand-drawn buttercream cake on a stand", caption: "for dessert" },
         ],
       },
       {
         title: "Postcards & Tea",
-        line: "wax seals and slow afternoon notes",
+        line: "postcards and hot tea",
         time: "4:00 PM",
-        description: "Browsing paper stationery, writing a postcard for later, and ending the afternoon over hot tea.",
+        description: "Browsing the stationery shelves, writing a postcard, and winding down over hot tea.",
         place: "the stationery café",
         photos: [
-          { url: "/themes/lookbook/wax-stamp-letter.png", alt: "Hand-drawn folded letters and burgundy wax seals", caption: "keepsakes" },
+          { url: "/themes/lookbook/wax-stamp-letter.png", alt: "Hand-drawn folded letters and burgundy wax seals", caption: "postcards" },
         ],
       },
     ],

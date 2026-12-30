@@ -128,7 +128,7 @@ export async function renderChristmasCatOgImage({ question }: OgImageInput) {
                 marginTop: 42,
               }}
             >
-              {`${SITE_TITLE} · two buttons. one slips on ice.`}
+              {`${SITE_TITLE} · two buttons · one slips on ice`}
             </div>
           </div>
         </div>

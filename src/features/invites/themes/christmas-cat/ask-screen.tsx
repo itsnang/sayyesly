@@ -14,14 +14,14 @@ type Paw = { id: number; left: number; top: number; rotate: number };
 let pawId = 0;
 
 const NO_LINES = [
-  "wait — the mittens aren't even on yet",
-  "that button slipped on black ice",
-  "the kitten is looking right at you…",
+  "nice try",
+  "it slipped on ice",
   "not on christmas, come on",
-  "oops, it slid into a snowbank",
-  "try the cozy red one instead",
-  "the no button is shy today",
-  "one more try → tap yes",
+  "oops, straight into a snowbank",
+  "too slow",
+  "wrong button",
+  "try the red one",
+  "pretty please?",
 ];
 
 type AskScreenProps = {
@@ -45,7 +45,7 @@ export function AskScreen({
   onDodge,
   onMaybeLater,
 }: AskScreenProps) {
-  const [promptText, setPromptText] = useState("awaiting your answer…");
+  const [promptText, setPromptText] = useState("take your pick");
   const lineIdx = useRef(0);
   const nextLine = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -265,8 +265,8 @@ export function AskScreen({
               fontFamily: "var(--marker)",
             }}
           >
-            <span className="xcat-hint-hover">hover &ldquo;no&rdquo; to see what happens ✦</span>
-            <span className="xcat-hint-touch">try tapping &ldquo;no&rdquo; ✦</span>
+            <span className="xcat-hint-hover">try hovering &ldquo;no&rdquo;</span>
+            <span className="xcat-hint-touch">try tapping &ldquo;no&rdquo;</span>
           </div>
 
           {dodges >= MAYBE_LATER_AFTER_DODGES && (
@@ -334,9 +334,9 @@ export function AskScreen({
             transform: "rotate(-2deg)",
           }}
         >
-          pick &ldquo;yes&rdquo; for
+          go on,
           <br />
-          warm cocoa vibes ✦
+          say yes
         </div>
       </div>
 

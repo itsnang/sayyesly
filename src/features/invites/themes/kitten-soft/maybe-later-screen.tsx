@@ -36,12 +36,12 @@ export function MaybeLaterScreen() {
               marginTop: 16,
             }}
           >
-            that&apos;s okay 🌷
+            that&apos;s okay
           </h1>
           <p style={{ marginTop: 16, fontFamily: "var(--hand)", fontSize: 20, lineHeight: 1.4, color: "var(--ink-soft)" }}>
-            thanks for being honest. the offer stays warm whenever you&apos;re ready.
+            thanks for letting me know. maybe another time.
           </p>
-          <p style={{ marginTop: 22, fontSize: 13, color: "var(--ink-faint)" }}>{"// answer sent. no hard feelings ✦"}</p>
+          <p style={{ marginTop: 22, fontSize: 13, color: "var(--ink-faint)" }}>reply sent · no hard feelings</p>
         </div>
       </div>
       <KittenKeyframes />

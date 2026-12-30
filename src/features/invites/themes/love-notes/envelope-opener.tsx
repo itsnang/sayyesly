@@ -65,7 +65,7 @@ export function EnvelopeOpener({ invite, onOpenEnvelope }: EnvelopeOpenerProps) 
         }}
       >
         <span>{recipient ? `for ${recipient}` : "love mail"}</span>
-        <span style={{ fontVariantNumeric: "tabular-nums" }}>vol. i · 02.14</span>
+        <span style={{ fontVariantNumeric: "tabular-nums" }}>vol. i · no. 01</span>
       </div>
 
       {/* Whole sealed envelope is clickable so one tap opens the scrapbook directly */}
@@ -214,7 +214,7 @@ export function EnvelopeOpener({ invite, onOpenEnvelope }: EnvelopeOpenerProps) 
             />
           </svg>
 
-          {/* Staggered "Secret / Admirer / Society" postal mark below wax seal */}
+          {/* Staggered postal mark below wax seal */}
           <div
             aria-hidden="true"
             style={{
@@ -234,9 +234,9 @@ export function EnvelopeOpener({ invite, onOpenEnvelope }: EnvelopeOpenerProps) 
               color: "#94111d",
             }}
           >
-            <span style={{ display: "block", transform: "translateX(-14px)" }}>Secret</span>
-            <span style={{ display: "block" }}>Admirer</span>
-            <span style={{ display: "block", transform: "translateX(14px)" }}>Society</span>
+            <span style={{ display: "block", transform: "translateX(-14px)" }}>Special</span>
+            <span style={{ display: "block" }}>Delivery</span>
+            <span style={{ display: "block", transform: "translateX(14px)" }}>For You</span>
           </div>
 
           <RibbonBow size={32} style={{ position: "absolute", right: 26, top: "48%", zIndex: 5, pointerEvents: "none" }} />
@@ -280,7 +280,7 @@ export function EnvelopeOpener({ invite, onOpenEnvelope }: EnvelopeOpenerProps) 
             WebkitTapHighlightColor: "transparent",
           }}
         >
-          tap to open envelope
+          tap to open
         </button>
       </div>
     </section>

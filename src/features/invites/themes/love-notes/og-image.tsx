@@ -63,7 +63,7 @@ export async function renderLoveNotesOgImage() {
           }}
         >
           <span>{SITE_TITLE}</span>
-          <span>VOL. I · 02.14</span>
+          <span>LOVE NOTES · NO. 01</span>
         </div>
 
         {/* Floating sketchy burgundy hearts */}
@@ -179,7 +179,7 @@ export async function renderLoveNotesOgImage() {
               marginTop: 6,
             }}
           >
-            a sealed love note for you
+            a sealed note for you
           </div>
 
           <div
@@ -192,7 +192,7 @@ export async function renderLoveNotesOgImage() {
               marginTop: 10,
             }}
           >
-            tap to break the wax seal
+            tap to open
           </div>
         </div>
 
@@ -209,7 +209,7 @@ export async function renderLoveNotesOgImage() {
             textTransform: "uppercase",
           }}
         >
-          <span>secret admirer society</span>
+          <span>special delivery</span>
           <span>[love notes]</span>
         </div>
       </div>

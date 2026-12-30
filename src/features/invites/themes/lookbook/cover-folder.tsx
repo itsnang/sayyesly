@@ -114,7 +114,7 @@ export function CoverFolder({
 
   const folderTabLabel = invite.plan.title?.trim() || "Lookbook";
   const recipient = invite.recipientName.trim();
-  const tapeText = stopCount > 1 ? `01 — ${two(stopCount)} stops` : recipient ? `for ${recipient}` : null;
+  const tapeText = stopCount > 1 ? `01–${two(stopCount)} stops` : recipient ? `for ${recipient}` : null;
 
   return (
     <section

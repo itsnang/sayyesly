@@ -26,12 +26,12 @@ function pickHint(selection: PlanSelection, invite: PublicInvite, error: string 
   if (error) return error;
   if (selection.slot) {
     const w = formatInZone(selection.slot.startsAt, invite.timezone);
-    return `${w.date.toLowerCase()} at ${w.time.toLowerCase()} — can't wait! ♥`;
+    return `${w.date.toLowerCase()} at ${w.time.toLowerCase()} ♥`;
   }
-  if (selection.date && selection.time) return `${dateLabel(selection.date)} at ${timeLabel(selection.time)} — can't wait! ♥`;
-  if (selection.date) return `${dateLabel(selection.date)} ♥ — now pick a time ↓`;
-  if (selection.time) return `${timeLabel(selection.time)} ♥ — now pick a day ↑`;
-  return invite.timeSlots.length > 0 ? "pick a time above ↑" : "circle our day & pick a time ↑";
+  if (selection.date && selection.time) return `${dateLabel(selection.date)} at ${timeLabel(selection.time)} ♥`;
+  if (selection.date) return `${dateLabel(selection.date)} · now pick a time`;
+  if (selection.time) return `${timeLabel(selection.time)} · now pick a day`;
+  return invite.timeSlots.length > 0 ? "pick a time above" : "pick a day and time above";
 }
 
 type PlanScreenProps = {
@@ -228,7 +228,7 @@ export function PlanScreen({ invite, busy, error, onConfirm }: PlanScreenProps) 
                         marginBottom: 0,
                       }}
                     >
-                      that time has already passed today — pick a later one
+                      that time has already passed today. pick a later one.
                     </p>
                   )}
                 </>
@@ -244,15 +244,15 @@ export function PlanScreen({ invite, busy, error, onConfirm }: PlanScreenProps) 
                     textAlign: "center",
                   }}
                 >
-                  leave a little note? <span style={{ color: COLORS.inkFaint, fontSize: 15 }}>(optional)</span>
+                  leave a note? <span style={{ color: COLORS.inkFaint, fontSize: 15 }}>(optional)</span>
                 </p>
                 <div style={{ position: "relative" }}>
                   <textarea
-                    aria-label="Leave a little note (optional)"
+                    aria-label="Leave a note (optional)"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     maxLength={NOTE_MAX_LENGTH}
-                    placeholder="e.g. can't wait — bringing my cutest outfit ♥"
+                    placeholder="say hi, or suggest a tweak"
                     rows={3}
                     style={{
                       width: "100%",

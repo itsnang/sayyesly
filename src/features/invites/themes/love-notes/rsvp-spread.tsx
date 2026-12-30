@@ -451,7 +451,7 @@ export function RsvpSpread({
 
               {selection.otherTimePast && (
                 <p role="status" style={{ marginTop: 6, textAlign: "center", fontFamily: "var(--ln-marker)", fontSize: 12.5, color: COLORS.crimson }}>
-                  That time has already passed today.
+                  that time has already passed today.
                 </p>
               )}
             </div>
@@ -568,7 +568,7 @@ export function RsvpSpread({
               <WaxSeal size={32} pressed={stampingSeal || busy} />
             </span>
             <span style={{ position: "relative", zIndex: 1 }}>
-              {busy ? "sealing your yes…" : "yes, be my valentine"}
+              {busy ? "sending…" : "yes, count me in"}
             </span>
           </button>
 
@@ -603,7 +603,7 @@ export function RsvpSpread({
                 transform: "rotate(-4deg)",
               }}
             >
-              02.14
+              xoxo
             </span>
           </div>
         </div>

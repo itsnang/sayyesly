@@ -398,7 +398,7 @@ export function StopFolder({
               }}
             >
               <strong style={{ fontWeight: 700 }}>{stop.title}</strong>
-              {stop.description ? ` — ${stop.description}` : ""}
+              {stop.description ? ` · ${stop.description}` : ""}
             </p>
 
             {stop.line && (

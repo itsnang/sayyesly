@@ -26,12 +26,12 @@ function pickHint(selection: PlanSelection, invite: PublicInvite, error: string 
   if (error) return error;
   if (selection.slot) {
     const w = formatInZone(selection.slot.startsAt, invite.timezone);
-    return `${w.date.toLowerCase()} at ${w.time.toLowerCase()} — can't wait! ✦`;
+    return `${w.date.toLowerCase()} at ${w.time.toLowerCase()}`;
   }
-  if (selection.date && selection.time) return `${dateLabel(selection.date)} at ${timeLabel(selection.time)} — can't wait! ✦`;
-  if (selection.date) return `${dateLabel(selection.date)} ✓ — now pick a time ↓`;
-  if (selection.time) return `${timeLabel(selection.time)} ✓ — now pick a date ↑`;
-  return invite.timeSlots.length > 0 ? "pick a time above ↑" : "pick a date & time above ↑";
+  if (selection.date && selection.time) return `${dateLabel(selection.date)} at ${timeLabel(selection.time)}`;
+  if (selection.date) return `${dateLabel(selection.date)} · now pick a time`;
+  if (selection.time) return `${timeLabel(selection.time)} · now pick a date`;
+  return invite.timeSlots.length > 0 ? "pick a time above" : "pick a date & time above";
 }
 
 type PlanScreenProps = {
@@ -178,7 +178,7 @@ export function PlanScreen({ invite, busy, error, onConfirm }: PlanScreenProps) 
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     maxLength={NOTE_MAX_LENGTH}
-                    placeholder="e.g. can't wait — see you there :)"
+                    placeholder="say hi, or suggest a tweak"
                     rows={3}
                     style={{
                       width: "100%",
@@ -218,7 +218,7 @@ export function PlanScreen({ invite, busy, error, onConfirm }: PlanScreenProps) 
                   }}
                 >
                   <WobblyBorder color={COLORS.accent} shadow="3px 4px 0 rgba(155, 34, 30, 0.22)" />
-                  {busy ? "saving…" : "it's a plan! ✦"}
+                  {busy ? "saving…" : "it's a plan!"}
                 </button>
                 <div
                   aria-live="polite"
