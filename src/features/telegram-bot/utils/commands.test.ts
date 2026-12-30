@@ -121,7 +121,7 @@ describe("buildStartInviteReply", () => {
 
     expect(reply.text).toBe(
       [
-        "✨ <b>You're all set!</b> I'll message you right here the moment they answer.",
+        "<b>Alerts are on.</b> I'll message you here as soon as they answer.",
         "",
         "Your invite for <b>Sreyneang</b> is ready to send:",
         "https://sayyesly.com/invite/k1tten-d1n",
@@ -131,14 +131,14 @@ describe("buildStartInviteReply", () => {
     const shareButton = reply.replyMarkup.inline_keyboard[0]?.[0];
     const studioButton = reply.replyMarkup.inline_keyboard[1]?.[0];
     expect(shareButton).toBeDefined();
-    expect(shareButton && "url" in shareButton ? shareButton.text : null).toBe("💌 Share invite");
+    expect(shareButton && "url" in shareButton ? shareButton.text : null).toBe("Share invite");
     const parsedShareUrl = new URL(shareButton && "url" in shareButton ? shareButton.url : "https://invalid");
     expect(parsedShareUrl.origin + parsedShareUrl.pathname).toBe("https://t.me/share/url");
     expect(parsedShareUrl.searchParams.get("url")).toBe("https://sayyesly.com/invite/k1tten-d1n");
-    expect(parsedShareUrl.searchParams.get("text")).toBe("I made you a little invite 💌");
+    expect(parsedShareUrl.searchParams.get("text")).toBe("I made you an invite");
 
     expect(studioButton).toEqual({
-      text: "✏️ Open in studio",
+      text: "Edit invite",
       url: "https://sayyesly.com/dashboard/invites/11111111-1111-4111-8111-111111111111",
     });
   });

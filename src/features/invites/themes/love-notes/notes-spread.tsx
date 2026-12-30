@@ -25,10 +25,10 @@ function collectBoothFrames(invite: PublicInvite): BoothFrame[] {
   }
   const trimmed = photos.slice(0, 4);
   const fallbacks: BoothFrame[] = [
-    { kind: "emblem", label: "02.14", symbol: "heart" },
-    { kind: "emblem", label: "for you", symbol: "rose" },
-    { kind: "emblem", label: "love", symbol: "heart" },
-    { kind: "emblem", label: "vol. i", symbol: "rose" },
+    { kind: "emblem", label: "for you", symbol: "heart" },
+    { kind: "emblem", label: "say yes", symbol: "rose" },
+    { kind: "emblem", label: "xoxo", symbol: "heart" },
+    { kind: "emblem", label: "no. 01", symbol: "rose" },
   ];
   while (trimmed.length < 4) {
     const next = fallbacks[trimmed.length];
@@ -47,9 +47,7 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
   const [developed, setDeveloped] = useState(false);
   const [flashCount, setFlashCount] = useState(0);
 
-  const noteText =
-    invite.message?.trim() ||
-    "We were wandering through the city when we stumbled upon a photo booth. On a whim, we stepped inside, took a few photos, and continued our day.";
+  const noteText = invite.message?.trim() || null;
 
   const handleToggleDevelop = () => {
     setFlashCount((n) => n + 1);
@@ -167,7 +165,7 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
             }}
           >
             <span>VOL. I</span>
-            <span>02.14</span>
+            <span>NO. 01</span>
           </div>
 
           {/* Bracketed [LOVE NOTES] marker title */}
@@ -187,22 +185,24 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
           </h2>
 
           {/* Breathable centered note */}
-          <p
-            style={{
-              margin: "14px auto 0",
-              maxWidth: 296,
-              textAlign: "center",
-              fontFamily: "var(--ln-print)",
-              fontSize: 13.5,
-              lineHeight: 1.66,
-              letterSpacing: "-0.005em",
-              color: "#3b2c2e",
-              whiteSpace: "pre-line",
-              overflowWrap: "anywhere",
-            }}
-          >
-            {noteText}
-          </p>
+          {noteText && (
+            <p
+              style={{
+                margin: "14px auto 0",
+                maxWidth: 296,
+                textAlign: "center",
+                fontFamily: "var(--ln-print)",
+                fontSize: 13.5,
+                lineHeight: 1.66,
+                letterSpacing: "-0.005em",
+                color: "#3b2c2e",
+                whiteSpace: "pre-line",
+                overflowWrap: "anywhere",
+              }}
+            >
+              {noteText}
+            </p>
+          )}
 
           {/* Tilted 4-cut interactive photo-booth strip (tap to flash & develop B&W -> Kodachrome) */}
           <div style={{ position: "relative", margin: "32px 0 24px", padding: "8px 0" }}>
@@ -384,9 +384,9 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
                   transform: "rotate(-3deg)",
                 }}
               >
-                a small
+                just for
                 <br />
-                memory
+                you
               </span>
               <CurvedArrow width={70} style={{ marginTop: 2 }} />
             </div>
@@ -426,8 +426,8 @@ export function NotesSpread({ invite }: { invite: PublicInvite }) {
               color: "#6b5a5c",
             }}
           >
-            <span>moments become memories</span>
-            <span>memories become stories</span>
+            <span>no. 01</span>
+            <span>love notes</span>
           </div>
         </article>
       </div>

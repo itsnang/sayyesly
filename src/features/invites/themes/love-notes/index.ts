@@ -2,15 +2,15 @@ import type { ThemeContent, ThemeDefinition } from "../types";
 import { LoveNotesInvite } from "./love-notes-invite";
 
 export const loveNotesContent: ThemeContent = {
-  question: { label: "Valentine question" },
-  picture: { label: "Photo-booth cover photo", whenEmpty: "vintage love-notes film strip" },
+  question: { label: "Question" },
+  picture: { label: "Photo-booth photo", whenEmpty: "default film strip" },
   note: true,
   planPhotos: true,
   stops: false,
   song: true,
   example: {
     question: "will you be my *valentine*?",
-    note: "We were wandering through the city when we stumbled upon a photo booth. Nothing special was planned, yet somehow those are the days we remember most.",
+    note: "Been thinking about taking you out all week. Dinner's on me, just show up.",
     picture: "/themes/love-notes/date-cafe.png",
     planPhotos: [
       {

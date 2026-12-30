@@ -95,7 +95,7 @@ export function QuestionPage({ invite, selection, note, onNote, busy, error, onY
             style={{ ...ticketStyle(), display: "block", padding: "12px 30px", border: 0, cursor: ready ? "pointer" : "not-allowed", textAlign: "center" }}
           >
             <span style={{ display: "block", fontSize: 10, letterSpacing: 2 }}>save the spot</span>
-            <span style={{ display: "block", fontFamily: FONT.marker, fontSize: 21, textTransform: "none" }}>{busy ? "sending…" : "yes, I'm in ✦"}</span>
+            <span style={{ display: "block", fontFamily: FONT.marker, fontSize: 21, textTransform: "none" }}>{busy ? "sending…" : "yes, I'm in"}</span>
           </button>
         </div>
         <button
@@ -162,7 +162,7 @@ function When({ invite, selection }: { invite: PublicInvite; selection: PlanSele
           </label>
           {selection.otherTimePast && (
             <p role="status" style={{ fontFamily: FONT.typed, fontSize: 11, color: COLORS.brown, margin: "6px 0 0" }}>
-              that time already passed today — pick a later one
+              that time already passed today. pick a later one.
             </p>
           )}
         </>

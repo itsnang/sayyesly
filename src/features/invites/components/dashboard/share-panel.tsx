@@ -8,7 +8,7 @@ import { useShareState } from "../../hooks/use-share-state";
 import type { ShareState } from "../../types";
 import { CopyButton } from "./copy-button";
 
-const SHARE_TEASER = "I made you a little invite 💌";
+const SHARE_TEASER = "I made you an invite";
 
 const subscribe = () => () => {};
 const getNativeShareSupport = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
@@ -85,7 +85,7 @@ export function SharePanel({
         <h3 id="share-link" className="text-[13.5px] font-medium text-ink">
           Link
         </h3>
-        <p className="mt-0.5 text-[13px] text-muted">Send it to {who}. You&apos;ll hear the answer on Telegram.</p>
+        <p className="mt-0.5 text-[13px] text-muted">Send this link to {who}. We&apos;ll message you on Telegram when they answer.</p>
         <input readOnly value={shareUrl} aria-label="Invite link" className={`${inputClass} mt-3 text-muted`} />
 
         <div className="mt-2 grid gap-2">
@@ -111,18 +111,18 @@ export function SharePanel({
           </a>
         </div>
 
-        <p className="mt-2 text-[12.5px] text-muted">If you open it while logged in, you see a preview. Nothing you tap there is saved.</p>
+        <p className="mt-2 text-[12.5px] text-muted">Opening this link while signed in shows a preview. Nothing you tap is saved.</p>
 
         {!hasChannel && (
           <Note tone="warn" className="mt-3 border-[1.5px] border-amber-700/60 bg-amber-50/90">
-            <p className="text-[14px] font-semibold text-amber-950">Enable Telegram alerts</p>
+            <p className="text-[14px] font-semibold text-amber-950">Turn on Telegram alerts</p>
             <p className="mt-0.5 text-[13px] text-amber-950/85">
-              Tap <b>Start</b> in {botUsername ? `@${botUsername}` : "the bot"} (or link a group below) so their answer reaches you.
+              Open {botUsername ? `@${botUsername}` : "the bot"} and tap <b>Start</b> (or link a group below) so we can message you when they answer.
             </p>
             <div className="mt-2.5 grid gap-2">
               {openBotUrl ? (
                 <a href={openBotUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("telegram", "sm", "w-full")}>
-                  Enable Telegram alerts ↗
+                  Open Telegram bot ↗
                 </a>
               ) : (
                 <p className="text-[12.5px]">Open the bot in Telegram and tap Start.</p>
@@ -137,12 +137,12 @@ export function SharePanel({
                 disabled={isFetching}
                 className="w-full"
               >
-                {isFetching ? "Checking…" : "I tapped Start — check now"}
+                {isFetching ? "Checking…" : "I tapped Start"}
               </Button>
             </div>
             {checkedAlerts && !isFetching && (
               <p className="mt-2 text-[12.5px] font-medium text-amber-900">
-                Still not connected — tap <b>Start</b> in {botUsername ? `@${botUsername}` : "the bot"}, then check again.
+                Still not connected. Open {botUsername ? `@${botUsername}` : "the bot"}, tap <b>Start</b>, then try again.
               </p>
             )}
           </Note>
@@ -150,7 +150,7 @@ export function SharePanel({
 
         {hasChannel && checkedAlerts && (
           <Note tone="ok" className="mt-3">
-            Telegram alerts are on — you&apos;ll get their answer right away.
+            Telegram alerts are on. You&apos;ll get a message as soon as they answer.
           </Note>
         )}
       </section>
@@ -159,13 +159,13 @@ export function SharePanel({
         <h3 id="share-groups" className="text-[13.5px] font-medium text-ink">
           Group chats <span className="font-normal text-faint">optional</span>
         </h3>
-        <p className="mt-0.5 text-[13px] text-muted">Linked groups hear the answer the moment it comes in.</p>
+        <p className="mt-0.5 text-[13px] text-muted">Linked groups get a message as soon as they answer.</p>
 
         {linkedGroups.length > 0 && (
           <ul aria-label="Linked groups" className="mt-3 divide-y divide-ink/10 rounded-[7px] border border-ink/10">
             {linkedGroups.map((g) => (
               <li key={g.id} className="flex items-center justify-between gap-3 px-3 py-2 text-[14px] text-ink">
-                <span className="truncate">{g.title ?? "A group chat"}</span>
+                <span className="truncate">{g.title ?? "Group chat"}</span>
                 <span className="shrink-0 text-[12.5px] text-emerald-800">Linked</span>
               </li>
             ))}
@@ -174,13 +174,13 @@ export function SharePanel({
 
         {addToGroup && (
           <a href={addToGroup} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md", "mt-3 w-full")}>
-            {linkedGroups.length > 0 ? "Add another group" : "Add the bot to a group"}
+            {linkedGroups.length > 0 ? "Add another group" : "Add to a group"}
           </a>
         )}
 
         <details className="mt-3">
           <summary className="cursor-pointer list-none text-[13px] text-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-            {addToGroup ? "Didn't work? Link it by hand" : "How to link a group"}
+            {addToGroup ? "Or link manually" : "How to link a group"}
           </summary>
           <div className="mt-2 text-[13.5px] text-muted">
             <ol className="list-decimal space-y-1 pl-5">
@@ -192,8 +192,8 @@ export function SharePanel({
               <CopyButton text={command} label="Copy" />
             </div>
             <p className="mt-2 text-[12.5px] leading-snug">
-              The button above can&apos;t link a group you can&apos;t add members to, or one the bot is already in. Anyone with this code can
-              link a group, so keep it between friends.
+              Use this if you can&apos;t add members to the group or the bot is already in it. Anyone with this code can link a group, so only
+              share it with people you trust.
             </p>
           </div>
         </details>

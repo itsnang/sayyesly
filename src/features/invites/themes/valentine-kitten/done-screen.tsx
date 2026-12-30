@@ -236,7 +236,7 @@ export function MaybeLaterScreen() {
           that&apos;s okay ♡
         </h1>
         <p style={{ marginTop: 14, fontFamily: "var(--vk-hand)", fontSize: 22, lineHeight: 1.4, color: COLORS.inkSoft }}>
-          thanks for being honest — wishing you the sweetest valentine&apos;s, and the kitten will keep the bouquet ready whenever you&apos;re free.
+          thanks for letting me know. maybe another time.
         </p>
         <p style={{ marginTop: 22, fontSize: 13, color: COLORS.inkFaint, fontFamily: "var(--vk-marker)" }}>
           answer sent · no hard feelings ♡

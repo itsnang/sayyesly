@@ -110,7 +110,7 @@ export function ReactiveKitten({ src, alt, mood, beat = 0, width }: { src: strin
             animation: "pop .4s cubic-bezier(.2,.9,.3,1.6) both",
           }}
         >
-          pretty please? 🥺
+          pretty please?
         </span>
       )}
 

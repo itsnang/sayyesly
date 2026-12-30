@@ -38,10 +38,10 @@ export function EmptyInvites() {
       <Envelope aria-hidden className="mx-auto w-16 -rotate-6 text-ink" />
       <h2 className="mt-5 text-[19px] font-semibold text-ink">No invites yet</h2>
       <p className="mx-auto mt-2 max-w-xs text-[15px] text-muted">
-        Write one in a couple of minutes, send the link, and the answer comes to your Telegram.
+        Create an invite in a minute, send the link, and get their answer on Telegram.
       </p>
       <div className="mt-7 flex justify-center">
-        <InkButton href="/dashboard/invites/new">Write your first invite</InkButton>
+        <InkButton href="/dashboard/invites/new">Create your first invite</InkButton>
       </div>
       <Sparkle aria-hidden className="absolute top-6 right-8 size-6 text-ink" />
     </div>
@@ -77,7 +77,7 @@ export function InviteList({ invites, siteUrl }: { invites: InviteSummary[]; sit
                   invite.question
                 ) : (
                   // The title is already the question; say when it was made instead.
-                  `Made ${createdLabel(invite.createdAt)}`
+                  `Created ${createdLabel(invite.createdAt)}`
                 )}
               </p>
             </div>

@@ -161,7 +161,7 @@ export function DoneScreen({ answer, plan, timezone }: DoneScreenProps) {
               animation: "settle .5s .44s cubic-bezier(.2,.9,.3,1.2) both",
             }}
           >
-            see you soon — i&apos;ll bring the good vibes ✦
+            can&apos;t wait ♥
           </div>
         </div>
 
@@ -182,8 +182,6 @@ export function DoneScreen({ answer, plan, timezone }: DoneScreenProps) {
           className="note"
         >
           it&apos;s official
-          <br />
-          ✦
         </div>
         {plan.place && (
           <div

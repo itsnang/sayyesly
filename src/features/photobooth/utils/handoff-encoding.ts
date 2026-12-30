@@ -41,5 +41,5 @@ export function encodeWithinBudget(
     const dataUrl = encode(attempt);
     if (dataUrl.length <= maxLength) return dataUrl;
   }
-  throw new RangeError("Photostrip is too large to hand off to a date invite.");
+  throw new RangeError("This strip is too large to attach to the invite.");
 }

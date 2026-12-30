@@ -45,7 +45,7 @@ export function PlanWhen({ invite, selection }: { invite: PublicInvite; selectio
 
       {invite.allowCustomTime && (
         <>
-          <Prompt>{invite.timeSlots.length > 0 ? "or another day?" : <>when you&apos;re free?</>}</Prompt>
+          <Prompt>{invite.timeSlots.length > 0 ? "or another day?" : "when are you free?"}</Prompt>
           <PlanCalendar selection={selection} />
 
           <Prompt>what time?</Prompt>
@@ -119,7 +119,7 @@ export function PlanWhen({ invite, selection }: { invite: PublicInvite; selectio
           </label>
           {selection.otherTimePast && (
             <p role="status" style={{ textAlign: "center", fontFamily: "var(--hand)", fontSize: 14, color: "var(--accent)", marginTop: 6 }}>
-              that time has already passed today — pick a later one
+              that time has already passed today. pick a later one.
             </p>
           )}
         </>

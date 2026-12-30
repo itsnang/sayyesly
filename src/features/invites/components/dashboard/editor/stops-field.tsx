@@ -44,7 +44,7 @@ export function StopsField({ label, uploadsEnabled }: { label: string; uploadsEn
                 <span className="text-[12px] font-semibold tracking-[0.08em] text-muted uppercase">
                   {label} {i + 1}
                 </span>
-                <span className={cx("truncate text-[14px]", title ? "text-ink" : "text-faint")}>{title || "untitled"}</span>
+                <span className={cx("truncate text-[14px]", title ? "text-ink" : "text-faint")}>{title || "Untitled"}</span>
               </button>
               <CardButton label={`Move ${label} ${i + 1} up`} disabled={i === 0} onClick={() => (stops.move(i, i - 1), setOpen(i - 1))}>
                 ↑
@@ -111,13 +111,13 @@ function StopFields({ index, uploadsEnabled }: { index: number; uploadsEnabled: 
         </Field>
       </div>
       <Field label="Handwritten line" optional error={errors?.line?.message}>
-        <Input {...register(name("line"))} placeholder="enjoy lunch" />
+        <Input {...register(name("line"))} placeholder="First stop" />
       </Field>
       <Field label="What you'll do" optional error={errors?.description?.message}>
-        <Textarea {...register(name("description"))} rows={3} placeholder="We'll grill far too much meat, then order one more plate anyway." />
+        <Textarea {...register(name("description"))} rows={3} placeholder="Korean BBQ and iced tea before walking over." />
       </Field>
       <Field label="Where" optional error={errors?.place?.message}>
-        <Input {...register(name("place"))} placeholder="the Korean BBQ place" />
+        <Input {...register(name("place"))} placeholder="Place name" />
       </Field>
       <Field label="Map link" optional hint="In Google Maps: Share → Copy link." error={errors?.mapUrl?.message}>
         <Input {...register(name("mapUrl"))} type="url" inputMode="url" placeholder="https://maps.app.goo.gl/…" />
@@ -135,7 +135,7 @@ function StopFields({ index, uploadsEnabled }: { index: number; uploadsEnabled: 
           onUrlChange={(i, url) =>
             setValue(`planStops.${index}.photos.${i}.url`, url, { shouldDirty: true, shouldValidate: !!errors?.photos?.[i] })
           }
-          caption={(i) => <Input {...register(`planStops.${index}.photos.${i}.caption`)} placeholder="Caption, e.g. the grill" />}
+          caption={(i) => <Input {...register(`planStops.${index}.photos.${i}.caption`)} placeholder="Caption (optional)" />}
           error={(i) => errors?.photos?.[i]?.url?.message}
         />
       </div>

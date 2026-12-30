@@ -49,8 +49,8 @@ function ShieldCheckIcon({ className }: { className?: string }) {
 
 /**
  * Buying a Paid theme or a Bundle: shows the verified Bakong KHQR trust strip,
- * above-the-fold mobile payment CTA, scannable KHQR code, and the No-Risk Date
- * Guarantee. The browser only ever asks our server for the status.
+ * above-the-fold mobile payment CTA, scannable KHQR code, and refund terms.
+ * The browser only ever asks our server for the status.
  */
 export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialogProps) {
   const target: PurchaseTarget = bundle
@@ -119,7 +119,7 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
           {shown === PurchasePhase.Starting && (
             <div className="grid place-items-center py-10" aria-live="polite">
               <span className="size-6 animate-spin rounded-full border-2 border-ink/15 border-t-ink" aria-hidden />
-              <p className="mt-3.5 text-[13.5px] text-muted">Making your KHQR code…</p>
+              <p className="mt-3.5 text-[13.5px] text-muted">Creating your KHQR code…</p>
             </div>
           )}
 
@@ -148,7 +148,7 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
               )}
 
               <div className="order-2">
-                <p className="text-[12.5px] leading-snug text-muted">Scan with any KHQR banking app (ABA, ACLEDA, Wing…)</p>
+                <p className="text-[12.5px] leading-snug text-muted">Scan with ABA, ACLEDA, Wing, or any KHQR app</p>
                 {/* CutLuy's own branded card (merchant + amount read from the payload); never shown once the payment is over.
                     It's an SVG from an external host, so it's unoptimized rather than added to remotePatterns (Next's own
                     guidance: don't run untrusted external SVGs through the image optimiser). */}
@@ -191,8 +191,8 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
                 {shown === PurchasePhase.Error
                   ? error
                   : shown === PurchasePhase.Failed
-                    ? "That payment didn't go through. No money was taken."
-                    : "This QR code expired. No money was taken."}
+                    ? "Payment didn't go through. You weren't charged."
+                    : "This QR code expired. You weren't charged."}
               </Note>
               <div className="mt-4 flex gap-2">
                 <Button variant="secondary" className="flex-1" onClick={onClose}>
@@ -205,24 +205,24 @@ export function BuyThemeDialog({ theme, bundle, onClose, onPaid }: BuyThemeDialo
             </div>
           )}
 
-          {/* Compact No-Risk Date Guarantee strip */}
+          {/* Compact refund promise strip */}
           {shown !== PurchasePhase.Paid && (
             <div className="mt-4 rounded-[8px] border border-ink/12 bg-surface/85 px-3.5 py-3 text-left">
               <div className="flex items-center justify-between gap-2">
                 <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink">
                   <ShieldCheckIcon className="size-3.5 shrink-0 text-rose-deep" />
-                  No-Risk Date Guarantee
+                  Refund policy
                 </p>
                 <Link href="/refunds" target="_blank" className="text-[11px] text-muted underline underline-offset-2 hover:text-ink">
-                  Policy ↗
+                  Details ↗
                 </Link>
               </div>
               <ul className="mt-1.5 space-y-1 text-[11.5px] leading-snug text-muted">
-                <li>· 24h unopened: free Theme swap or 100% KHQR refund.</li>
-                <li>· 7-day broken-magic refund if unlock, song, or Telegram ping glitches.</li>
+                <li>· Free theme swap or full refund within 24 hours if unopened.</li>
+                <li>· Full refund within 7 days if anything breaks (unlock, song, or alerts).</li>
               </ul>
               <p className="mt-2 border-t border-ink/10 pt-1.5 text-[11.5px] text-muted">
-                Direct Telegram support:{" "}
+                Need help? Message{" "}
                 <a
                   href={SUPPORT_TELEGRAM_URL}
                   target="_blank"

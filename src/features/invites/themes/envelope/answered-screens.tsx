@@ -21,7 +21,7 @@ export function YesScreen({ answer, plan, timezone, justAnswered }: { answer: Pu
       <div style={{ position: "relative", display: "inline-block", marginTop: 8 }}>
         <Star size={20} style={{ position: "absolute", left: -18, top: -16 }} />
         <h1 style={{ fontFamily: "var(--env-marker)", fontWeight: 400, fontSize: "clamp(48px, 14vw, 68px)", lineHeight: 1.05, color: "var(--env-ink)" }}>
-          see ya there!
+          see you there!
         </h1>
         <Leaf size={24} style={{ position: "absolute", right: -26, bottom: -18, transform: "rotate(16deg)" }} />
       </div>

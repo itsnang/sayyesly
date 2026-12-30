@@ -8,7 +8,7 @@ import type { ThemeContent } from "../../../themes";
 import { QuestionField } from "./question-field";
 import { ThemeField } from "./theme-field";
 
-const LOCK_NOTE = "Locked, because they've already answered.";
+const LOCK_NOTE = "Locked because they've already answered.";
 
 /** The question and who it's for: always open, above everything else. */
 export function QuestionFields({ content, answered }: { content: ThemeContent; answered: boolean }) {
@@ -31,7 +31,7 @@ export function QuestionFields({ content, answered }: { content: ThemeContent; a
           />
         )}
       />
-      <Field label="For" optional hint="Only you see this, in your list and Telegram messages." error={errors.recipientName?.message}>
+      <Field label="For" optional hint="Only shown to you in your dashboard and Telegram alerts." error={errors.recipientName?.message}>
         <Input {...register("recipientName")} aria-invalid={!!errors.recipientName || undefined} placeholder="Their name" autoComplete="off" />
       </Field>
     </div>
@@ -53,7 +53,7 @@ export function ThemeSection({ themes, savedThemeId, answered, onUnlock }: Theme
     <div id="section-theme" className="border-t border-ink/10 px-5 pt-5 pb-6">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="text-[13.5px] font-medium text-ink">Theme</h2>
-        <span className="text-[12.5px] text-muted">{answered ? "Locked" : "Tap to try one on"}</span>
+        <span className="text-[12.5px] text-muted">{answered ? "Locked" : "Tap to preview"}</span>
       </div>
       <Controller
         control={control}

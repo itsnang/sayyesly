@@ -204,7 +204,7 @@ export async function renderLookbookOgImage() {
                   textAlign: "center",
                 }}
               >
-                a little plan, filed for you
+                a plan, filed for you
               </div>
 
               <div

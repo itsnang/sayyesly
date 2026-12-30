@@ -52,7 +52,7 @@ export function ExampleTag({ filled }: { filled: string[] }) {
   if (filled.length === 0) return null;
   return (
     <p className="max-w-[440px] text-center text-[12.5px] leading-snug text-muted">
-      {`Example ${listFormat.format(filled)} shown until you add your own. It's never sent.`}
+      {`Preview uses sample ${listFormat.format(filled)} until you add yours. Sample content is never sent.`}
     </p>
   );
 }

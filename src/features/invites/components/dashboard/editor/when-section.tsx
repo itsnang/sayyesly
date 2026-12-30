@@ -92,11 +92,11 @@ export function WhenSection({ content, answered }: { content: ThemeContent; answ
 
         {allowCustomTime ? (
           <p className="text-[13px] leading-relaxed text-muted">
-            They get a calendar to choose a day, then a time from{" "}
+            They can pick any day on a calendar, choose a suggested time (
             <b className="font-medium text-ink">
-              {timeLabel(quickTimes[0]!)} to {timeLabel(quickTimes.at(-1)!)}
-            </b>{" "}
-            or any other time they write in.
+              {timeLabel(quickTimes[0]!)}–{timeLabel(quickTimes.at(-1)!)}
+            </b>
+            ), or type their own.
           </p>
         ) : (
           <TimesField
@@ -122,7 +122,7 @@ export function WhenSection({ content, answered }: { content: ThemeContent; answ
           )}
         </div>
         {editingZone && (
-          <Field label="Time zone" hint="Every time on this invite is in this zone, for you and for them." error={errors.timezone?.message}>
+          <Field label="Time zone" hint="All times on this invite use this time zone." error={errors.timezone?.message}>
             <Controller
               control={control}
               name="timezone"

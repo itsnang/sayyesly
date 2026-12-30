@@ -62,13 +62,13 @@ export function SongField() {
       label="Song"
       optional
       htmlFor={inputId}
-      hint="Plays in the background once they tap. Pick a tested clip or paste any YouTube link."
+      hint="Plays in the background after they tap. Pick a clip below or paste a YouTube link."
       error={formState.errors.songUrl?.message}
     >
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
         <div className="grid gap-1.5">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[12px] font-medium text-muted">Tested clips · 1-tap</span>
+            <span className="text-[12px] font-medium text-muted">Quick picks</span>
             {songUrl && (
               <button
                 type="button"
@@ -79,7 +79,7 @@ export function SongField() {
               </button>
             )}
           </div>
-          <div role="group" aria-label="Tested romantic songs" className="grid grid-cols-2 gap-1.5">
+          <div role="group" aria-label="Quick song picks" className="grid grid-cols-2 gap-1.5">
             {TESTED_SONGS.map((item) => {
               const selected = activeTested?.id === item.id;
               return (
@@ -105,7 +105,7 @@ export function SongField() {
           {...register("songUrl")}
           type="url"
           inputMode="url"
-          placeholder="Or paste a YouTube link (https://youtu.be/…)"
+          placeholder="Or paste a YouTube link"
         />
         <SongDetails songUrl={songUrl ?? ""} />
         {song && <SongPartPicker key={song.id} song={song} start={songStart ?? 0} length={songLength ?? DEFAULT_SONG_LENGTH} onChange={setPart} />}

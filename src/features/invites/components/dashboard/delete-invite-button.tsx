@@ -40,7 +40,7 @@ export function DeleteInviteButton({ inviteId }: { inviteId: string }) {
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this invite?</AlertDialogTitle>
           <AlertDialogDescription>
-            It&apos;s deleted for good, with its answer and linked groups. The link stops working for anyone who has it.
+            This permanently deletes the invite, its answer, and any linked groups. Anyone with the link won&apos;t be able to open it.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (

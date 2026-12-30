@@ -125,7 +125,7 @@ export function TimesField({ slots, quickTimes, timezone, onAdd, onRemove, disab
 
       <details className="group mt-3">
         <summary className="inline-block cursor-pointer list-none text-[13px] text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink [&::-webkit-details-marker]:hidden">
-          Or add a date further away
+          Pick another date
         </summary>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Input type="date" value={customDate} onChange={(e) => setCustomDate(e.target.value)} className="w-auto flex-1" aria-label="Date" />
@@ -147,7 +147,7 @@ export function TimesField({ slots, quickTimes, timezone, onAdd, onRemove, disab
       <div className="mt-5 border-t-[1.5px] border-dashed border-ink/20 pt-4">
         <p className="text-[14px] font-medium text-ink">
           {slots.length === 0 ? "No times offered yet" : `You're offering ${slots.length === 1 ? "1 time" : `${slots.length} times`}`}
-          {full && <span className="font-normal text-muted"> (that&apos;s the most)</span>}
+          {full && <span className="font-normal text-muted"> (max reached)</span>}
         </p>
         {sorted.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-1.5">

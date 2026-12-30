@@ -27,7 +27,7 @@ export const binder: ThemeDefinition = {
           description: "We'll eat far too much, then order one more plate anyway.",
           place: "a little place you'll love",
           photos: [
-            { url: "/examples/food.png", alt: "a plate of food", caption: "the food ✦" },
+            { url: "/examples/food.png", alt: "a plate of food", caption: "the food" },
             { url: "/examples/vibe.png", alt: "string lights over a table", caption: "the vibe" },
           ],
         },
@@ -35,8 +35,8 @@ export const binder: ThemeDefinition = {
           title: "Thrift",
           line: "thrift time",
           time: "around 2pm",
-          description: "Browsing vintage clothes and hidden gems. I pick something for you, you pick something for me.",
-          photos: [{ url: "/examples/place.png", alt: "a small shop front", caption: "hidden gems" }],
+          description: "Browsing vintage racks and weird finds. I pick an outfit for you, you pick one for me.",
+          photos: [{ url: "/examples/place.png", alt: "a small shop front", caption: "good finds" }],
         },
         {
           title: "Coffee & Sunset",

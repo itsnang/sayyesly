@@ -26,12 +26,12 @@ export function ExtrasSection({ content, uploadsEnabled }: { content: ThemeConte
     <Section id={StudioSection.Extras} content={content}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
         {content.note && (
-          <Field label="Note under the question" optional error={errors.message?.message}>
+          <Field label="Note" optional error={errors.message?.message}>
             <Textarea {...register("message")} rows={2} placeholder={content.example.note} />
           </Field>
         )}
         {content.picture && (
-          <Field label={content.picture.label} optional hint={`Leave it empty for ${content.picture.whenEmpty}.`} error={errors.imageUrl?.message}>
+          <Field label={content.picture.label} optional hint={`Leave empty for ${content.picture.whenEmpty}.`} error={errors.imageUrl?.message}>
             <Controller
               control={control}
               name="imageUrl"
@@ -46,10 +46,10 @@ export function ExtrasSection({ content, uploadsEnabled }: { content: ThemeConte
                 Song <span className="text-[12.5px] font-normal text-faint">optional</span>
               </p>
               <PaidPerkCard
-                perkLabel="Looping background Song"
-                description="Play a looping Song (15s, 30s, or 60s) on any $0.99 Paid theme or Bundle."
+                perkLabel="Background song"
+                description="Add a looping 15s, 30s, or 60s song with any $0.99 theme or bundle."
                 perks={studioPerks}
-                staleNotice={hasStaleSong ? "The Song attached from another theme won't save on free Kitten Soft." : undefined}
+                staleNotice={hasStaleSong ? "Songs aren't included on the free Kitten Soft theme, so this won't be saved." : undefined}
                 staleActionLabel={hasStaleSong ? "Clear song" : undefined}
                 onClearStale={
                   hasStaleSong
@@ -65,7 +65,7 @@ export function ExtrasSection({ content, uploadsEnabled }: { content: ThemeConte
               <SongField />
               {studioPerks?.access.grandfatheredSong && (
                 <p className="mt-2 text-[12.5px] leading-snug text-muted">
-                  Kept from your earlier Kitten Soft invite. New free invites need a Paid theme for a Song.
+                  Kept from your earlier invite. New free invites need a paid theme to add a song.
                 </p>
               )}
             </div>

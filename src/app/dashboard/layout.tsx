@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { DashboardShell } from "@/components/shared/dashboard-shell";
 import { getCurrentUser } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "dashboard", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Dashboard", robots: { index: false, follow: false } };
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const user = await getCurrentUser();
