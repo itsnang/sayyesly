@@ -26,8 +26,8 @@ function StopsPlanSection({ content, label, uploadsEnabled }: { content: ThemeCo
     <Section id={StudioSection.Plan} content={content}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <p className="text-[13px] text-muted">Each {label} gets its own page, in this order.</p>
-        <Field label="Title on the cover" optional hint={'Left empty, it says "our day".'} error={errors.planTitle?.message}>
-          <Input {...register("planTitle")} placeholder="The Three Chapters" />
+        <Field label="Cover title" optional hint={'Defaults to "Our day" if left blank.'} error={errors.planTitle?.message}>
+          <Input {...register("planTitle")} placeholder="Our Sunday plan" />
         </Field>
         <StopsField label={label} uploadsEnabled={uploadsEnabled} />
         <DressCodeAndNotes />
@@ -42,10 +42,10 @@ function DressCodeAndNotes() {
   return (
     <div className="grid grid-cols-2 gap-3">
       <Field label="Dress code" optional error={errors.planDressCode?.message}>
-        <Input {...register("planDressCode")} placeholder="comfy" />
+        <Input {...register("planDressCode")} placeholder="Comfy" />
       </Field>
       <Field label="Notes" optional error={errors.planNotes?.message}>
-        <Input {...register("planNotes")} placeholder="pick-up at 6:45" />
+        <Input {...register("planNotes")} placeholder="Picking you up at 6:45" />
       </Field>
     </div>
   );
@@ -60,17 +60,17 @@ function PlacePlanSection({ content, uploadsEnabled }: { content: ThemeContent; 
   return (
     <Section id={StudioSection.Plan} content={content}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        <p className="text-[13px] text-muted">Shown after they say yes. Leave it empty to keep it a surprise.</p>
+        <p className="text-[13px] text-muted">Shown after they say yes. Leave blank to keep it a surprise.</p>
         {errors.planStops && (
           <Note tone="warn">
-            A Stop you added in a Theme with several Stops needs a name. Switch back to that Theme to fix or remove it.
+            One of your stops from another theme needs a title. Switch back to that theme to fix or remove it.
           </Note>
         )}
         <Field label="Where" optional error={errors.planPlace?.message}>
-          <Input {...register("planPlace")} placeholder="the café by the river" />
+          <Input {...register("planPlace")} placeholder="Riverside café" />
         </Field>
         <Field label="What you'll do" optional error={errors.planActivity?.message}>
-          <Input {...register("planActivity")} placeholder="dinner, then a walk" />
+          <Input {...register("planActivity")} placeholder="Dinner, then a walk" />
         </Field>
         <Field label="Map link" optional hint="In Google Maps: Share → Copy link." error={errors.planMapUrl?.message}>
           <Input {...register("planMapUrl")} type="url" inputMode="url" placeholder="https://maps.app.goo.gl/…" />
@@ -89,7 +89,7 @@ function PlacePlanSection({ content, uploadsEnabled }: { content: ThemeContent; 
               onAdd={(url) => photos.append({ url, alt: "", caption: "" })}
               onRemove={(i) => photos.remove(i)}
               onUrlChange={(i, url) => setValue(`planPhotos.${i}.url`, url, { shouldDirty: true, shouldValidate: !!errors.planPhotos?.[i] })}
-              caption={(i) => <Input {...register(`planPhotos.${i}.caption`)} placeholder="Caption, e.g. the view" />}
+              caption={(i) => <Input {...register(`planPhotos.${i}.caption`)} placeholder="Caption (optional)" />}
               error={(i) => errors.planPhotos?.[i]?.url?.message}
             />
           </div>

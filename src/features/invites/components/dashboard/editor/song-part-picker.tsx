@@ -171,7 +171,7 @@ export function SongPartPicker({ song, start, length, onChange }: Props) {
           disabled={!loaded}
           className="shrink-0 rounded-[7px] border border-ink/15 px-3 py-1 text-[13px] text-ink hover:bg-ink/5 disabled:opacity-50"
         >
-          {playing ? "❚❚ Pause" : "▶ Play this part"}
+          {playing ? "❚❚ Pause" : "▶ Play clip"}
         </button>
       </div>
 
@@ -216,7 +216,7 @@ export function SongPartPicker({ song, start, length, onChange }: Props) {
         </div>
         <p className="mt-1.5 flex justify-between gap-2 text-[12.5px] text-muted">
           <span className="min-w-0 truncate">
-            {known ? `Plays ${time(shown)} – ${time(Math.min(shown + length, duration))}, over and over` : "Loading the song…"}
+            {known ? `Loops ${time(shown)} – ${time(Math.min(shown + length, duration))}` : "Loading song…"}
           </span>
           {known && <span className="shrink-0">{time(duration)}</span>}
         </p>

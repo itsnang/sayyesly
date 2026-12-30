@@ -25,7 +25,7 @@ function bundleCopy(id: BundleId) {
     return {
       name: "Valentine's Trio",
       badge: "Feb 1–14 · Save $1.48",
-      desc: "Love Notes, Valentine Kitten & Binder unlocked permanently in one KHQR scan.",
+      desc: "Unlock Love Notes, Valentine Kitten, and Binder forever with one payment.",
       approxKhr: "~6,000 KHR",
       tone: "rose" as const,
     };
@@ -33,7 +33,7 @@ function bundleCopy(id: BundleId) {
   return {
     name: "All-Themes Pass",
     badge: "Best value · Save $2.46",
-    desc: "All 5 curated Paid themes unlocked permanently for every date all year.",
+    desc: "All 5 paid themes, unlocked forever for every invite you send.",
     approxKhr: "~10,000 KHR",
     tone: "ink" as const,
   };
@@ -51,16 +51,16 @@ export function ThemeShop({
   return (
     <div>
       <PageHeading
-        eyebrow="One-time · No subscription"
+        eyebrow="Pay once · No subscription"
         title="Themes"
-        description="Start free with Kitten Soft. Unlock any Paid theme once for $0.99 (~4,000 KHR), or save with a Bundle — no subscription."
+        description="Kitten Soft is free. Unlock any other theme once for $0.99 (~4,000 KHR), or save with a bundle."
       />
 
       {/* Multi-theme Bundles */}
       {bundles.length > 0 && (
         <section aria-labelledby="bundles-heading" className="mb-10">
           <h2 id="bundles-heading" className="mb-4 font-mono text-[13px] font-semibold tracking-[0.08em] text-muted uppercase">
-            Or save with a Bundle
+            Bundles
           </h2>
           <div className={cx("grid gap-4", bundles.length > 1 ? "grid-cols-1 md:grid-cols-2" : "max-w-xl grid-cols-1")}>
             {bundles.map((bundle) => {
@@ -111,7 +111,7 @@ export function ThemeShop({
                       <p className="text-[12.5px] font-medium text-emerald-800">You already own every theme in this bundle.</p>
                     ) : (
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[12px] text-muted">One-time · No subscription</span>
+                        <span className="text-[12px] text-muted">Pay once, keep forever</span>
                         <Button
                           size="sm"
                           onClick={() => setBuying({ kind: PurchaseTargetKind.Bundle, bundle, displayName: copy.name })}
@@ -136,7 +136,7 @@ export function ThemeShop({
               {theme.thumbnail && <Image src={theme.thumbnail} alt="" fill sizes="240px" className="object-cover object-[50%_32%]" />}
               {theme.usable && (
                 <Stamp tone={theme.priceCents === 0 ? "ink" : "green"} className="absolute top-2 left-2 bg-card">
-                  {theme.priceCents === 0 ? "free" : "Yours"}
+                  {theme.priceCents === 0 ? "Free" : "Yours"}
                 </Stamp>
               )}
             </span>
@@ -148,8 +148,7 @@ export function ThemeShop({
             </div>
             {!theme.usable && theme.priceCents > 0 && (
               <p className="mt-0.5 px-1 text-[11.5px] text-muted">
-                {theme.priceCents === 99 ? "~4,000 KHR · " : ""}
-                One-time · No subscription
+                {theme.priceCents === 99 ? "~4,000 KHR · Keep forever" : "Pay once, keep forever"}
               </p>
             )}
             <div className="mt-auto grid gap-1.5 px-1 pt-3 pb-1">
@@ -166,23 +165,23 @@ export function ThemeShop({
         ))}
       </ul>
 
-      {/* Honest Cambodia KHQR region notice & No-Risk Date Guarantee */}
+      {/* Cambodia KHQR region notice & refund policy */}
       <aside className="mt-10 grid gap-4 rounded-[8px] border border-ink/20 bg-surface p-4 sm:grid-cols-2 sm:p-5">
         <div>
-          <p className="text-[13.5px] font-semibold text-ink">Paid unlocks use Cambodia Bakong KHQR</p>
+          <p className="text-[13.5px] font-semibold text-ink">Paid themes use Cambodia Bakong KHQR</p>
           <p className="mt-1 text-[13px] leading-relaxed text-muted">
-            Scan with ABA, ACLEDA, Wing, or any Bakong KHQR app. Outside Cambodia? Kitten Soft is free worldwide — card &amp; Apple Pay support is coming next.
+            Pay with ABA, ACLEDA, Wing, or any Bakong app. Outside Cambodia? Kitten Soft is free everywhere. Card and Apple Pay are coming soon.
           </p>
         </div>
         <div className="border-t border-ink/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[13.5px] font-semibold text-ink">No-Risk Date Guarantee</p>
+            <p className="text-[13.5px] font-semibold text-ink">Simple refund policy</p>
             <Link href="/refunds" className="text-[12px] text-ink underline underline-offset-4 hover:text-rose-deep">
-              Refund policy ↗
+              Read policy ↗
             </Link>
           </div>
           <p className="mt-1 text-[13px] leading-relaxed text-muted">
-            24h unopened: free Theme swap or 100% KHQR refund. 7-day broken-magic refund if unlock, song, or Telegram ping glitches.
+            Swap themes or get a full refund within 24 hours if your invite hasn&apos;t been opened. If anything breaks within 7 days (unlock, song, or Telegram alerts), we&apos;ll refund you.
           </p>
         </div>
       </aside>

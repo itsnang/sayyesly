@@ -70,16 +70,15 @@ export function ReopenInviteButton({ inviteId, recipientName, themeId, answerKin
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Clear {name ? `${name}'s` : "their"} answer?</AlertDialogTitle>
-          <AlertDialogDescription>This answer, and any note with it, will be deleted for good:</AlertDialogDescription>
+          <AlertDialogDescription>This permanently clears their answer and note:</AlertDialogDescription>
         </AlertDialogHeader>
         <p className="rounded-[8px] border border-ink/10 bg-surface px-3 py-2.5 text-[14px] font-medium text-ink">
           {describeAnswer(answerKind, answerAt, timezone)}
         </p>
         <p className="text-[13.5px] leading-relaxed text-muted">
-          Next time they open the same link, the invite starts from the beginning, as if they&apos;d never answered. You&apos;ll get a new Telegram
-          message when they answer again.
+          The same link will reset so they can answer from scratch. You&apos;ll get a new Telegram message when they do.
         </p>
-        {expired && <Note tone="warn">All your times have passed. After this, add a new time or let them pick one, or they can&apos;t answer.</Note>}
+        {expired && <Note tone="warn">All your time slots have passed. Add a new time or let them pick one so they can answer.</Note>}
         {error && (
           <p role="alert" className="text-[13.5px] font-medium text-red-700">
             {error}

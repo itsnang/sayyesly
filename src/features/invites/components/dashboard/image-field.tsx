@@ -99,7 +99,7 @@ export function ImageField({ value, onChange, uploadsEnabled, disabled }: ImageF
           inputMode="url"
           value={value}
           disabled={disabled}
-          placeholder="https://… link to an image"
+          placeholder="https://example.com/photo.jpg"
           onChange={(e) => onChange(e.target.value)}
           className={inputClass}
         />

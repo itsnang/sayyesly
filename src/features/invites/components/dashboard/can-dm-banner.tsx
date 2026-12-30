@@ -31,7 +31,7 @@ function InviteBackedBanner({ botUsername, inviteId }: { botUsername: string | n
     return (
       <Note tone="ok" className="mb-6">
         <p className="font-medium">Telegram alerts are on.</p>
-        <p className="mt-0.5 text-[13px] text-emerald-900/80">You&apos;ll get a Telegram ping the moment they answer.</p>
+        <p className="mt-0.5 text-[13px] text-emerald-900/80">You&apos;ll get a Telegram message as soon as they answer.</p>
       </Note>
     );
   }
@@ -104,9 +104,9 @@ function BannerFrame({
 
   return (
     <Note tone="warn" className="mb-6 border-[1.5px] border-amber-700/60 bg-amber-50/90">
-      <p className="text-[14px] font-semibold text-amber-950">Enable Telegram alerts</p>
+      <p className="text-[14px] font-semibold text-amber-950">Turn on Telegram alerts</p>
       <p className="mt-0.5 text-[13px] text-amber-950/85">
-        Tap <b>Start</b> in {botUsername ? `@${botUsername}` : "the bot"} so their answer reaches your Telegram right away.
+        Open {botUsername ? `@${botUsername}` : "the bot"} and tap <b>Start</b> so we can message you when they answer.
       </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         {botUrl && (
@@ -117,16 +117,16 @@ function BannerFrame({
             onClick={onOpenBot}
             className={buttonClass("telegram", "sm", "w-full sm:w-auto")}
           >
-            Enable Telegram alerts ↗
+            Open Telegram bot ↗
           </a>
         )}
         <Button variant="secondary" size="sm" onClick={onCheck} disabled={checking} className="w-full sm:w-auto">
-          {checking ? "Checking…" : "I tapped Start — check now"}
+          {checking ? "Checking…" : "I tapped Start"}
         </Button>
       </div>
       {stillWaiting && (
         <p className="mt-2 text-[12.5px] font-medium text-amber-900">
-          Still not connected — tap <b>Start</b> in {botUsername ? `@${botUsername}` : "the bot"}, then check again.
+          Still not connected. Open {botUsername ? `@${botUsername}` : "the bot"}, tap <b>Start</b>, then try again.
         </p>
       )}
     </Note>

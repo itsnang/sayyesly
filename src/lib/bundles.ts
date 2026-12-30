@@ -28,7 +28,7 @@ export type BundleDefinition = {
 };
 
 /**
- * Curated multi-theme Bundles sold for a single KHQR payment.
+ * Multi-theme bundles sold for a single KHQR payment.
  * Buying a Bundle grants permanent ownership of every Theme in `themeIds`.
  */
 export const BUNDLES: readonly BundleDefinition[] = [

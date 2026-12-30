@@ -38,11 +38,11 @@ export default async function EditInvitePage({ params, searchParams }: PageProps
       shareOpen={query.created === "1"}
       notice={
         query.themeSwapped === "1" ? (
-          <Note tone="warn">The theme this was copied from isn&apos;t available anymore, so this invite uses {themeName} instead.</Note>
+          <Note tone="warn">The original theme isn&apos;t available anymore, so we switched this invite to {themeName}.</Note>
         ) : (
           query.answeredWhileEditing === "1" &&
           invite.answered && (
-            <Note tone="warn">They answered while you were editing, so only the plan was saved. The question, times and theme stay as they answered them.</Note>
+            <Note tone="warn">They answered while you were editing, so only your plan updates were saved. The question, times, and theme are locked.</Note>
           )
         )
       }
@@ -65,7 +65,7 @@ export default async function EditInvitePage({ params, searchParams }: PageProps
                 href={`/invite/${encodeURIComponent(invite.slug)}/booth`}
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-[7px] border border-ink bg-ink px-3.5 py-1.5 text-[13px] font-medium text-canvas transition hover:opacity-90"
               >
-                <span>Open date photobooth</span>
+                <span>Open photobooth</span>
                 <span aria-hidden="true">→</span>
               </Link>
             )}

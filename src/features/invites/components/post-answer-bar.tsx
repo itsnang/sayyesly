@@ -118,7 +118,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
         >
           {isYes && (
             <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-              {/* Primary couple keepsake row: either view saved strip or open the wooden café photobooth */}
+              {/* Primary photobooth row: view saved strip or open the photobooth */}
               {savedStripUrl ? (
                 <div
                   style={{
@@ -150,7 +150,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                   >
                     <Image
                       src={savedStripUrl}
-                      alt="Our saved date photostrip"
+                      alt="Your date photostrip"
                       width={34}
                       height={52}
                       unoptimized
@@ -166,10 +166,10 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                     />
                     <span style={{ minWidth: 0, display: "flex", flexDirection: "column" }}>
                       <span style={{ fontSize: 13, fontWeight: 600, color: "#231b17", lineHeight: 1.2 }}>
-                        Our date photostrip ♥
+                        Your photostrip
                       </span>
                       <span style={{ fontSize: 11.5, color: "#6b5d57", lineHeight: 1.3 }}>
-                        Tap to view keepsake
+                        Tap to open
                       </span>
                     </span>
                   </button>
@@ -215,7 +215,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
                     gap: 6,
                   }}
                 >
-                  <span>Take photobooth strips together</span>
+                  <span>Take a photobooth strip</span>
                   <span aria-hidden="true">→</span>
                 </Link>
               )}
@@ -377,7 +377,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Our date photostrip"
+          aria-label="Date photostrip"
           onClick={() => setStripOpen(false)}
           style={{
             position: "fixed",
@@ -410,7 +410,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <span style={{ fontSize: 14, fontWeight: 600 }}>Our date photostrip ♥</span>
+              <span style={{ fontSize: 14, fontWeight: 600 }}>Date photostrip</span>
               <button
                 type="button"
                 aria-label="Close photostrip"
@@ -443,7 +443,7 @@ export function PostAnswerBar({ invite, answer }: PostAnswerBarProps) {
             >
               <Image
                 src={savedStripUrl}
-                alt="Our saved date photostrip"
+                alt="Your date photostrip"
                 width={540}
                 height={1350}
                 unoptimized

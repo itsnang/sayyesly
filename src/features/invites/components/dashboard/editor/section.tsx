@@ -33,7 +33,7 @@ export function Section({ id, content, locked, children }: { id: StudioSection; 
       >
         <span className="w-24 shrink-0 text-[14px] font-medium text-ink">{sectionTitle(id, content)}</span>
         <span className={cx("min-w-0 flex-1 truncate text-right text-[13.5px]", invalid ? "font-medium text-red-700" : "text-muted")}>
-          {invalid ? "Needs a look" : locked ? `${summary} · locked` : summary}
+          {invalid ? "Needs attention" : locked ? `${summary} · locked` : summary}
         </span>
         <svg
           viewBox="0 0 16 16"

@@ -38,12 +38,12 @@ function dashboardKeyboard(label: string): InlineKeyboardMarkup | undefined {
 function helpText(): string {
   const dashboard = new URL("/dashboard", env.NEXT_PUBLIC_APP_URL).toString();
   return [
-    "💌 <b>Hi! I'm the sayyesly bot.</b>",
+    "<b>Hi, I'm the sayyesly bot.</b>",
     "",
-    `Make an invite at ${escapeHtml(dashboard)}. When someone answers it, I'll message you right here.`,
+    `Create an invite at ${escapeHtml(dashboard)} and I'll message you here as soon as they answer.`,
     "",
-    "Want a group to hear the news too? Tap <b>Add the bot to a group chat</b> on your invite in the dashboard, " +
-      "or add me to the group and send <code>/link CODE</code> there.",
+    "Want updates in a group chat? Tap <b>Add to a group</b> in your invite's share menu, " +
+      "or add me to the group and send <code>/link CODE</code>.",
   ].join("\n");
 }
 
@@ -76,8 +76,8 @@ async function handleMessage(message: NonNullable<Update["message"]>) {
     const meaning = interpretGroupCommand(parsed);
     if (meaning?.kind === GroupAction.Link) await linkGroup(chat, meaning.code);
     else if (meaning?.kind === GroupAction.LinkUsage)
-      await reply(chat, "Send it like this: <code>/link K7PQ2XRM</code>. The code is on your invite in the dashboard.");
-    else if (meaning?.kind === GroupAction.Hint) await reply(chat, "Send <code>/link CODE</code> here to get invite news in this group 💌");
+      await reply(chat, "Use <code>/link K7PQ2XRM</code> with the code from your invite's share menu.");
+    else if (meaning?.kind === GroupAction.Hint) await reply(chat, "Send <code>/link CODE</code> here to get invite updates in this group.");
     return;
   }
 
@@ -110,7 +110,7 @@ async function handleMessage(message: NonNullable<Update["message"]>) {
           return;
         }
       }
-      await reply(chat, helpText(), dashboardKeyboard("💌 Back to dashboard"));
+      await reply(chat, helpText(), dashboardKeyboard("Open dashboard"));
       return;
     }
     case PrivateAction.Help: {
@@ -121,7 +121,7 @@ async function handleMessage(message: NonNullable<Update["message"]>) {
           .set({ canDm: true, updatedAt: new Date() })
           .where(eq(users.telegramId, BigInt(message.from.id)));
       }
-      await reply(chat, helpText(), dashboardKeyboard("💌 Open dashboard"));
+      await reply(chat, helpText(), dashboardKeyboard("Open dashboard"));
       return;
     }
     case PrivateAction.LinkInPrivate: {
@@ -142,7 +142,7 @@ async function linkGroup(chat: Chat, code: string) {
     columns: { id: true, recipientName: true },
   });
   if (!invite) {
-    await reply(chat, "I couldn't find an invite with that code. Double-check it in your dashboard?");
+    await reply(chat, "Couldn't find an invite with that code. Check the code in your dashboard and try again.");
     return;
   }
 
@@ -152,7 +152,7 @@ async function linkGroup(chat: Chat, code: string) {
     .onConflictDoNothing({ target: [linkedGroups.inviteId, linkedGroups.chatId] });
 
   const who = invite.recipientName.trim() ? `${escapeHtml(invite.recipientName)} answers` : "they answer";
-  await reply(chat, `Linked ✓ This group will hear the moment ${who} 💌`);
+  await reply(chat, `Linked. This group will get a message when ${who}.`);
 }
 
 async function handleMembership(change: NonNullable<Update["my_chat_member"]>) {

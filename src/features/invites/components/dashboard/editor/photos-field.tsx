@@ -146,7 +146,7 @@ function PhotosFieldControls({ photos, max, uploadsEnabled, disabled, onAdd, onR
   async function addFiles(files: File[]) {
     setUploadError(null);
     const batch = files.slice(0, room).map((file) => ({ file, key: crypto.randomUUID(), preview: URL.createObjectURL(file) }));
-    if (files.length > room) setUploadError(`Only ${max} photos fit, so the extra ones were left out.`);
+    if (files.length > room) setUploadError(`You can add up to ${max} photos. Extra ones were skipped.`);
     setPending((p) => [...p, ...batch.map(({ key, preview }) => ({ key, preview, progress: 0 }))]);
 
     // One at a time, so each gets the full connection and keeps its order.
@@ -190,7 +190,7 @@ function PhotosFieldControls({ photos, max, uploadsEnabled, disabled, onAdd, onR
                   <div className="min-w-0 flex-1">
                     {i === 0 ? (
                       <p className="text-[13px] text-muted">
-                        <span className="font-medium text-ink">Cover</span> · shown big
+                        <span className="font-medium text-ink">Cover</span> · main photo
                       </p>
                     ) : (
                       caption(i)
@@ -204,7 +204,7 @@ function PhotosFieldControls({ photos, max, uploadsEnabled, disabled, onAdd, onR
                     inputMode="url"
                     value={photo.url}
                     disabled={disabled}
-                    placeholder="https://… link to an image"
+                    placeholder="https://example.com/photo.jpg"
                     onChange={(e) => onUrlChange(i, e.target.value)}
                     className={`${inputClass} mt-2`}
                   />

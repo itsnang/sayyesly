@@ -27,8 +27,8 @@ function putWithProgress(url: string, file: File, contentType: string, onProgres
       if (e.lengthComputable) onProgress(e.loaded / e.total);
     };
     xhr.onload = () =>
-      xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new ActionError("The upload didn't go through. Please try again."));
-    xhr.onerror = () => reject(new ActionError("The upload didn't go through. Check your connection and try again.", true));
+      xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new ActionError("Upload failed. Please try again."));
+    xhr.onerror = () => reject(new ActionError("Upload failed. Check your connection and try again.", true));
     xhr.onabort = () => reject(new UploadCancelled());
     signal?.addEventListener("abort", () => xhr.abort(), { once: true });
     xhr.send(file);
@@ -40,7 +40,7 @@ function putWithProgress(url: string, file: File, contentType: string, onProgres
  * gets 0–1. Throws an ActionError with a message to show, or UploadCancelled.
  */
 export async function uploadImage(picked: File, { onProgress = () => {}, signal }: { onProgress?: ((fraction: number) => void) | undefined; signal?: AbortSignal | undefined } = {}): Promise<string> {
-  if (!ACCEPTED_IMAGE_TYPES.split(",").includes(picked.type)) throw new ActionError("Use a JPG, PNG, WebP or GIF.");
+  if (!ACCEPTED_IMAGE_TYPES.split(",").includes(picked.type)) throw new ActionError("Please choose a JPG, PNG, WebP, or GIF image.");
 
   // Phone photos are several MB; shrinking first keeps invites quick to open on mobile data.
   const file = await shrinkImage(picked);

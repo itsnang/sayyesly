@@ -10,7 +10,7 @@ export function SongDetails({ songUrl }: { songUrl: string }) {
   if (details.fetchStatus === "idle" && !details.data && !details.error) return null;
 
   if (details.isPending) {
-    return <p className="text-[13px] text-muted">Finding the song on YouTube…</p>;
+    return <p className="text-[13px] text-muted">Looking up song…</p>;
   }
   if (details.error) {
     return <p className="text-[13px] text-muted">{errorMessage(details.error)}</p>;

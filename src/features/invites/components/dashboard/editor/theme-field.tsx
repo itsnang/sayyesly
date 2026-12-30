@@ -73,7 +73,7 @@ export function ThemeField({ themes, value, savedThemeId, onChange, onUnlock, di
                 </span>
                 <span className="mt-1.5 block truncate text-[13px] font-medium text-ink">{theme.name}</span>
                 <span className="block text-[12px] text-muted">
-                  {isOnSale(theme) ? <SalePrice price={theme} className="font-semibold text-ink" /> : theme.priceCents === 0 ? "Free" : theme.usable ? "Yours" : "Try it free"}
+                  {isOnSale(theme) ? <SalePrice price={theme} className="font-semibold text-ink" /> : theme.priceCents === 0 ? "Free" : theme.usable ? "Yours" : "Preview"}
                 </span>
               </button>
             </li>
@@ -84,7 +84,7 @@ export function ThemeField({ themes, value, savedThemeId, onChange, onUnlock, di
       {selected && selectedLocked && !disabled && (
         <div className="mt-3 flex items-center justify-between gap-3 rounded-[8px] bg-surface px-3 py-2.5">
           <p className="min-w-0 text-[13px] leading-snug text-ink">
-            <b className="font-semibold">{selected.name}</b> is on your preview. Unlock it to send it.
+            Previewing <b className="font-semibold">{selected.name}</b>. Unlock it to send this invite.
           </p>
           {onUnlock ? (
             <button type="button" onClick={() => onUnlock(selected)} className={buttonClass("primary", "sm", "shrink-0")}>

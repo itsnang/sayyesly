@@ -42,7 +42,7 @@ export function OccasionPresets({ themes }: OccasionPresetsProps) {
     <div className="border-b border-ink/10 px-5 pt-4 pb-4">
       <div className="mb-2.5 flex items-baseline justify-between gap-2">
         <h2 className="text-[12.5px] font-medium text-muted">Quick start</h2>
-        <span className="text-[12px] text-faint">1-tap fill</span>
+        <span className="text-[12px] text-faint">Tap to fill</span>
       </div>
       <div role="group" aria-label="Occasion presets" className="flex flex-wrap gap-1.5">
         {OCCASION_PRESETS.map((preset) => {
