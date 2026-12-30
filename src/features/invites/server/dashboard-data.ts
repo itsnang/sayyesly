@@ -1,5 +1,8 @@
 import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { fetchDashboardInvites, isRustApiEnabled } from "@/lib/api-client";
+import { SESSION_COOKIE } from "@/lib/auth/session-cookie";
 import { db } from "@/lib/db";
 import { invites, inviteTimeSlots, linkedGroups } from "@/lib/db/schema";
 import type { AnswerKind } from "@/lib/enums";
@@ -22,6 +25,13 @@ export type InviteSummary = {
 
 /** The Creator's Invites, newest first. Only ever the given user's own. */
 export async function listMyInvites(userId: string): Promise<InviteSummary[]> {
+  if (isRustApiEnabled()) {
+    const token = (await cookies()).get(SESSION_COOKIE)?.value;
+    if (token) {
+      return fetchDashboardInvites({ token });
+    }
+  }
+
   const rows = await db.query.invites.findMany({
     where: eq(invites.creatorId, userId),
     orderBy: desc(invites.createdAt),

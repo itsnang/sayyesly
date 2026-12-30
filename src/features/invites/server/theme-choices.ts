@@ -1,5 +1,8 @@
 import "server-only";
 import { asc, eq } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { fetchThemes, isRustApiEnabled } from "@/lib/api-client";
+import { SESSION_COOKIE } from "@/lib/auth/session-cookie";
 import { db } from "@/lib/db";
 import { themeAccess } from "@/lib/db/queries";
 import { themes } from "@/lib/db/schema";
@@ -26,6 +29,28 @@ export type ThemeChoice = {
  * being sold; it doesn't undo owning it.
  */
 export async function getThemeChoices(userId: string): Promise<ThemeChoice[]> {
+  if (isRustApiEnabled()) {
+    const token = (await cookies()).get(SESSION_COOKIE)?.value;
+    if (token) {
+      const apiThemes = await fetchThemes({ token });
+      return apiThemes.flatMap((t) => {
+        const def = getTheme(t.id);
+        if (!def) return [];
+        return [
+          {
+            id: t.id,
+            name: t.name,
+            priceCents: t.priceCents,
+            regularPriceCents: t.regularPriceCents,
+            thumbnail: def.thumbnail,
+            content: def.content,
+            usable: t.usable,
+          },
+        ];
+      });
+    }
+  }
+
   const [rows, access] = await Promise.all([
     db.select().from(themes).orderBy(asc(themes.sortOrder), asc(themes.name)),
     themeAccess(userId),

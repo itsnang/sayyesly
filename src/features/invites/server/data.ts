@@ -2,6 +2,7 @@ import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { connection } from "next/server";
 import { cache } from "react";
+import { fetchPublicInvite, isRustApiEnabled } from "@/lib/api-client";
 import { db } from "@/lib/db";
 import { invites, inviteTimeSlots } from "@/lib/db/schema";
 import type { PublicInvite } from "../types";
@@ -23,6 +24,10 @@ export async function getInviteForAnswer(slug: string) {
 export const getPublicInvite = cache(async (slug: string): Promise<PublicInvite | null> => {
   // Invites change and Time slots expire, so never prerender this at build time.
   await connection();
+
+  if (isRustApiEnabled()) {
+    return fetchPublicInvite(slug);
+  }
 
   const invite = await db.query.invites.findFirst({
     where: eq(invites.slug, slug),

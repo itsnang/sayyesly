@@ -31,6 +31,8 @@ const serverSchema = z.object({
   UPSTASH_REDIS_REST_TOKEN: optional(z.string()),
   // Meta app id for the fb:app_id tag in link previews (developers.facebook.com → My Apps). Optional.
   FACEBOOK_APP_ID: optional(z.string().regex(/^\d+$/, "must be the numeric App ID")),
+  // Optional base URL for the standalone Rust API (services/api). Unset = use existing Drizzle queries.
+  SAYYESLY_API_URL: optional(z.url()),
 });
 
 /**
