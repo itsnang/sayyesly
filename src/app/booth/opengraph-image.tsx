@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { OG_IMAGE_SIZE } from "@/features/invites/themes/types";
 
 export const alt =
-  "sayyesly Café Photobooth: wooden photobooth with 5 strip frames and 4 film looks";
+  "sayyesly Photobooth: snap a photo strip with 5 frames and 4 film looks";
 export const size = OG_IMAGE_SIZE;
 export const contentType = "image/png";
 
@@ -183,7 +183,7 @@ export default async function Image() {
               color: INK,
             }}
           >
-            <span>Café Photobooth</span>
+            <span>Photobooth</span>
           </div>
 
           {/* Tagline */}
@@ -197,8 +197,8 @@ export default async function Image() {
               color: INK_MUTED,
             }}
           >
-            <span>Take photos or upload from your gallery.</span>
-            <span>Choose a frame, apply a film look, save PNG.</span>
+            <span>Snap with your camera or upload photos.</span>
+            <span>Pick a frame, add a film look, save as PNG.</span>
           </div>
 
           {/* Feature spec line */}
@@ -424,7 +424,7 @@ export default async function Image() {
                   letterSpacing: 2.2,
                 }}
               >
-                CAFÉ BOOTH
+                PHOTOBOOTH
               </div>
             </div>
 
@@ -570,7 +570,7 @@ export default async function Image() {
                 marginTop: 1,
               }}
             >
-              coffee &amp; us
+              today was fun
             </div>
           </div>
         </div>

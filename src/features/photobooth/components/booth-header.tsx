@@ -12,11 +12,11 @@ export function BoothHeader({ backHref, backLabel, badgeLabel }: BoothHeaderProp
     <header className="sticky top-0 z-30 border-b border-[#d9ceb9]/75 bg-[#f3efe0]/88 backdrop-blur-md">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2.5 px-4 py-2 sm:px-6 sm:py-2.5">
         <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-          <Link href="/" aria-label="sayyesly, home" className="inline-flex min-h-10 shrink-0 items-center">
+          <Link href="/" aria-label="sayyesly home" className="inline-flex min-h-10 shrink-0 items-center">
             <Wordmark className="h-7 w-auto sm:h-8" />
           </Link>
           <span className="truncate border-l border-[#cfc1a5] pl-2 font-mono text-[10px] tracking-[0.06em] text-[#6a553c] uppercase sm:pl-2.5 sm:text-[11px]">
-            {badgeLabel ?? "Café Photobooth"}
+            {badgeLabel ?? "Photobooth"}
           </span>
         </div>
 

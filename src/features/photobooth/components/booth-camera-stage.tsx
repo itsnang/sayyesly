@@ -183,7 +183,7 @@ export function BoothCameraStage({
               playsInline
               muted
               autoPlay
-              aria-label="Live photobooth camera preview"
+              aria-label="Camera preview"
               className={cx(
                 "h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none",
                 mirrored && "-scale-x-100",
@@ -222,7 +222,7 @@ export function BoothCameraStage({
                     type="button"
                     disabled={isCountingDown || isPrinting}
                     onClick={onToggleCountdownDuration}
-                    aria-label={`Timer ${countdownDuration} seconds, switch timer`}
+                    aria-label={`Countdown timer: ${countdownDuration} seconds`}
                     title={`Timer: ${countdownDuration}s`}
                     className="inline-flex h-8 min-w-8 items-center justify-center px-2 font-mono text-[10.5px] font-semibold text-[#f8f1e2] transition hover:bg-white/10 disabled:opacity-45"
                   >
@@ -310,7 +310,7 @@ export function BoothCameraStage({
                 <p className="mt-1.5 max-w-[205px] text-[12px] leading-snug text-[#cbb79b]">
                   {cameraError ??
                     (readyToPrint
-                      ? `Press ${printVerb.toLowerCase()} below.`
+                      ? `Press "${printVerb.toLowerCase()}" below.`
                       : `Use your camera or drop ${requiredCount} photos here.`)}
                 </p>
 
@@ -332,7 +332,7 @@ export function BoothCameraStage({
                         onClick={onEnableCamera}
                         className="inline-flex min-h-10 items-center rounded-[7px] border border-[#bfa47a]/55 bg-[#2a2017] px-3.5 py-1.5 text-[12.5px] font-medium text-[#f7eedb] transition hover:bg-[#3a2b1e]"
                       >
-                        {cameraStatus === "denied" ? "Retry camera" : "Turn on camera"}
+                        {cameraStatus === "denied" ? "Try again" : "Use camera"}
                       </button>
                     )
                   )}
@@ -444,7 +444,7 @@ export function BoothCameraStage({
         multiple
         onChange={handleFileChange}
         className="sr-only"
-        aria-label="Upload photos from your gallery"
+        aria-label="Upload photos"
       />
     </div>
   );

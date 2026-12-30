@@ -109,7 +109,7 @@ export function PrintedStripActions({
                   href={inviteSave.dateContext.backHref}
                   className="col-span-2 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[8px] border-[1.5px] border-[#2e5237] bg-[#366141] px-3.5 py-2 text-[13.5px] font-semibold text-[#fdf7ec] transition hover:bg-[#2c5035]"
                 >
-                  <span>Saved to invite. View invite →</span>
+                  <span>Saved. View invite →</span>
                 </Link>
               ) : (
                 <button
@@ -120,7 +120,7 @@ export function PrintedStripActions({
                 >
                   <span>
                     {inviteSave.savingToInvite
-                      ? "Saving to invite..."
+                      ? "Saving..."
                       : inviteSave.savedStripUrl
                         ? "Update invite strip"
                         : "Save to invite"}
@@ -163,7 +163,7 @@ export function PrintedStripActions({
 
         {inviteSave && !inviteSave.dateContext.canSaveToInvite && (
           <p className="text-center text-[11.5px] text-[#7c6852]">
-            Saving to the invite unlocks once they say yes.
+            You can save strips to the invite once they say yes.
           </p>
         )}
 
@@ -248,7 +248,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
   const startCamera = useCallback(async (targetFacing: CameraFacing) => {
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
       setCameraStatus("unavailable");
-      setCameraError("Camera is unavailable in this browser. Upload photos instead.");
+      setCameraError("Camera isn't available here. Upload photos instead.");
       return;
     }
 
@@ -287,13 +287,13 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
 
       if (isDenied) {
         setCameraStatus("denied");
-        setCameraError("Camera permission denied. Allow access in your browser or upload photos.");
+        setCameraError("Camera access is blocked. Allow it in your browser settings, or upload photos instead.");
       } else if (isNotFound) {
         setCameraStatus("unavailable");
         setCameraError("No camera found. Upload photos instead.");
       } else {
         setCameraStatus("unavailable");
-        setCameraError("Could not start the camera. Upload photos instead.");
+        setCameraError("Couldn't start the camera. Upload photos instead.");
       }
     }
   }, []);
@@ -327,7 +327,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
     const rafId = requestAnimationFrame(() => {
       const video = videoRef.current;
       if (!video || effectiveCameraStatus !== "live" || video.videoWidth === 0) {
-        setNotice("Camera is not ready. Turn it on or upload photos.");
+        setNotice("Camera isn't ready yet. Try again or upload photos.");
         dispatch({ type: BoothActionType.CancelCountdown });
         return;
       }
@@ -339,12 +339,12 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
         setFlashing(true);
         if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
         flashTimerRef.current = setTimeout(() => setFlashing(false), 180);
-        setLastCapturedLabel(`Photo ${capturedNumber} saved`);
+        setLastCapturedLabel(`Photo ${capturedNumber} taken`);
         if (capturedToastTimerRef.current) clearTimeout(capturedToastTimerRef.current);
         capturedToastTimerRef.current = setTimeout(() => setLastCapturedLabel(null), 1500);
         dispatch({ type: BoothActionType.CommitCapture, shot });
       } catch {
-        setNotice("Photo capture failed. Try again or upload photos.");
+        setNotice("Couldn't take that photo. Try again or upload one instead.");
         dispatch({ type: BoothActionType.CancelCountdown });
       }
     });
@@ -389,7 +389,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
         .catch(() => {
           if (cancelled) return;
           setRenderedSignature(renderSignature);
-          setNotice("Could not refresh your strip. Press Reprint to try again.");
+          setNotice("Couldn't update the strip. Hit Reprint to try again.");
         });
     }, 220);
 
@@ -446,7 +446,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
       try {
         loaded.push(await readImageFileAsShot(file));
       } catch (error) {
-        setNotice(error instanceof Error ? error.message : "Could not read one of those photos.");
+        setNotice(error instanceof Error ? error.message : "Couldn't open one of those photos.");
       }
     }
     if (loaded.length > 0) {
@@ -461,7 +461,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
       const shot = await readImageFileAsShot(file);
       dispatch({ type: BoothActionType.UploadShot, slotIndex, shot });
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Could not read that photo.");
+      setNotice(error instanceof Error ? error.message : "Couldn't open that photo.");
     }
   };
 
@@ -504,7 +504,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
         });
       }
     } catch {
-      setNotice("Printing failed. Try again.");
+      setNotice("Couldn't render the strip. Try again.");
       dispatch({ type: BoothActionType.FailPrinting });
     }
   }, [readyToPrint, state]);
@@ -554,7 +554,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
     const filename = stripFilename(state.frameId);
     downloadStripPng(state.printedDataUrl, filename);
     track("booth_strip_saved", { frame: state.frameId, channel: BoothSaveChannel.Download });
-    setSaveFeedback("PNG saved.");
+    setSaveFeedback("Saved PNG.");
   };
 
   const handleShare = async () => {
@@ -563,10 +563,10 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
     const outcome = await shareStripPng(state.printedDataUrl, filename);
     if (outcome === StripSaveOutcome.Shared) {
       track("booth_strip_saved", { frame: state.frameId, channel: BoothSaveChannel.Share });
-      setSaveFeedback("Strip shared.");
+      setSaveFeedback("Shared.");
     } else if (outcome === StripSaveOutcome.Downloaded) {
       track("booth_strip_saved", { frame: state.frameId, channel: BoothSaveChannel.Download });
-      setSaveFeedback("PNG saved.");
+      setSaveFeedback("Saved PNG.");
     }
   };
 
@@ -603,7 +603,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
         error?: string;
       };
       if (!presignRes.ok || !presignJson.uploadUrl || !presignJson.publicUrl) {
-        throw new Error(presignJson.error ?? "Could not prepare upload. Save PNG above instead.");
+        throw new Error(presignJson.error ?? "Couldn't start the upload. Use Save PNG instead.");
       }
 
       const putRes = await fetch(presignJson.uploadUrl, {
@@ -612,7 +612,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
         body: blob,
       });
       if (!putRes.ok) {
-        throw new Error("Could not upload your strip. Please try again or Save PNG.");
+        throw new Error("Upload failed. Try again or use Save PNG.");
       }
 
       const commitRes = await fetch(endpoint, {
@@ -625,18 +625,18 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
         error?: string;
       };
       if (!commitRes.ok || !commitJson.boothStripUrl) {
-        throw new Error(commitJson.error ?? "Could not attach strip to your invite.");
+        throw new Error(commitJson.error ?? "Couldn't save the strip to your invite. Try again.");
       }
 
       setSavedStripUrl(commitJson.boothStripUrl);
       setSavedCurrentPrint(true);
-      setSaveFeedback("Saved to your invite.");
+      setSaveFeedback("Saved to invite.");
       track("booth_strip_attached", { frame: state.frameId });
     } catch (error) {
       setNotice(
         error instanceof Error
           ? error.message
-          : "Could not save to the invite. Use Save PNG instead.",
+          : "Couldn't save to the invite. Use Save PNG instead.",
       );
     } finally {
       setSavingToInvite(false);
@@ -676,7 +676,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
           <div className="relative flex w-full flex-col items-center">
             {/* Mitered Oak Picture-Frame Wooden Cabinet (sits directly on the oak shelf) */}
             <section
-              aria-label="Cozy wooden café photobooth cabinet"
+              aria-label="Photobooth"
               style={{ backgroundImage: `${OAK_GRAIN_BG}, linear-gradient(150deg, #c99d68 0%, #b78650 52%, #a2703c 100%)` }}
               className="relative z-20 w-full max-w-[700px] border-[12px] border-[#b4834e] bg-[#b78650] shadow-[0_26px_48px_-22px_rgba(44,24,6,0.62),inset_0_0_0_2px_rgba(74,42,14,0.45),0_0_0_1.5px_#7a4e24] sm:border-[16px]"
             >
@@ -801,7 +801,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                 <div className="flex min-w-0 items-center gap-3">
                   <Image
                     src={savedStripUrl}
-                    alt="Saved photostrip on this invite"
+                    alt="Photo strip saved on this invite"
                     width={42}
                     height={96}
                     unoptimized
@@ -809,10 +809,10 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
                   />
                   <div className="min-w-0">
                     <p className="font-mono text-[10px] tracking-[0.12em] text-[#781721] uppercase">
-                      Saved on invite
+                      On this invite
                     </p>
                     <p className="truncate text-[13px] font-medium text-[#2b1b0f]">
-                      Strip saved on this invite.
+                      Your saved photo strip
                     </p>
                   </div>
                 </div>
@@ -878,7 +878,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Full-size ${frameSpec.name} photostrip`}
+          aria-label={`Full-size ${frameSpec.name} strip`}
           onClick={() => setStripLightboxOpen(false)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-[#18100a]/82 p-4 backdrop-blur-sm"
         >
@@ -892,7 +892,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
               </p>
               <button
                 type="button"
-                aria-label="Close full-size strip"
+                aria-label="Close preview"
                 onClick={() => setStripLightboxOpen(false)}
                 className="grid size-9 place-items-center rounded-[7px] border border-[#cbb99a] bg-[#fffdf8] text-[18px] leading-none text-[#26180e] transition hover:bg-[#f2e8d5]"
               >
@@ -903,7 +903,7 @@ export function PhotoboothExperience({ dateContext }: PhotoboothExperienceProps)
             <div className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto py-1">
               <Image
                 src={state.printedDataUrl}
-                alt={`Full-size ${frameSpec.name} photostrip`}
+                alt={`Full-size ${frameSpec.name} photo strip`}
                 width={frameSpec.width}
                 height={frameSpec.height}
                 unoptimized

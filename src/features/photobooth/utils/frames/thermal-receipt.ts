@@ -120,7 +120,7 @@ function drawReceiptBarcode(ctx: CanvasRenderingContext2D, cx: number, y: number
   ctx.restore();
 }
 
-/** Thermal Café Receipt: serrated cream paper, mono header, hairline-framed photos, barcode footer. */
+/** Thermal Receipt: serrated cream paper, mono header, hairline-framed photos, barcode footer. */
 export function renderThermalReceiptFrame({ ctx, spec, images, filmLookId, meta, now }: FrameRenderInput): void {
   const { width } = spec;
 
@@ -132,7 +132,7 @@ export function renderThermalReceiptFrame({ ctx, spec, images, filmLookId, meta,
   ctx.textBaseline = "middle";
   ctx.fillStyle = INK;
   ctx.font = `700 28px ${MONO_FONT}`;
-  ctx.fillText(meta.title || "CAFÉ PHOTOBOOTH", width / 2, 126);
+  ctx.fillText(meta.title || "PHOTOBOOTH", width / 2, 126);
 
   const hh = String(now.getHours()).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
@@ -146,7 +146,7 @@ export function renderThermalReceiptFrame({ ctx, spec, images, filmLookId, meta,
   ctx.textAlign = "left";
   ctx.fillText(`RECEIPT #${receiptNum}`, 56, 198);
   ctx.textAlign = "right";
-  ctx.fillText("3 CUTS · THERMAL", width - 56, 198);
+  ctx.fillText("3 PHOTOS · THERMAL", width - 56, 198);
   ctx.restore();
 
   drawDashedRule(ctx, 56, width - 56, 222);
@@ -186,7 +186,7 @@ export function renderThermalReceiptFrame({ ctx, spec, images, filmLookId, meta,
   } else {
     ctx.fillStyle = INK_SOFT;
     ctx.font = `400 18px ${MONO_FONT}`;
-    ctx.fillText("THANK YOU FOR SMILING", width / 2, 1588);
+    ctx.fillText("THANKS FOR SMILING", width / 2, 1588);
   }
   ctx.restore();
 
@@ -198,6 +198,6 @@ export function renderThermalReceiptFrame({ ctx, spec, images, filmLookId, meta,
   ctx.fillStyle = "rgba(31, 29, 26, 0.45)";
   ctx.font = `500 15px ${SANS_FONT}`;
   setLetterSpacing(ctx, 1.2);
-  ctx.fillText("sayyesly · café booth", width / 2, 1734);
+  ctx.fillText("sayyesly · photobooth", width / 2, 1734);
   ctx.restore();
 }

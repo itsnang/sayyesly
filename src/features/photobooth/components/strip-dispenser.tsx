@@ -116,12 +116,12 @@ export function StripDispenser({
               <button
                 type="button"
                 onClick={onInspectStrip}
-                aria-label={`Inspect full-size ${frameName} photostrip`}
+                aria-label={`View full-size ${frameName} strip`}
                 className="group relative block w-full cursor-zoom-in rounded-b-[2px] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#26180e]"
               >
                 <Image
                   src={printedDataUrl}
-                  alt={`Your printed ${frameName} photostrip`}
+                  alt={`Printed ${frameName} photo strip`}
                   width={stripWidth}
                   height={stripHeight}
                   unoptimized

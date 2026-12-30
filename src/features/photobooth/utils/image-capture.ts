@@ -62,7 +62,7 @@ function loadImageElement(src: string): Promise<HTMLImageElement> {
     const img = new Image();
     img.decoding = "async";
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error("Could not decode image file."));
+    img.onerror = () => reject(new Error("Couldn't open that image."));
     img.src = src;
   });
 }
@@ -73,7 +73,7 @@ function loadImageElement(src: string): Promise<HTMLImageElement> {
  */
 export async function readImageFileAsShot(file: File): Promise<CapturedShot> {
   if (!file.type.startsWith(ALLOWED_UPLOAD_MIME_PREFIX) || DISALLOWED_IMAGE_MIMES.has(file.type)) {
-    throw new Error("Please choose a JPG, PNG, or WebP photo.");
+    throw new Error("Choose a JPG, PNG, or WebP photo.");
   }
 
   const objectUrl = URL.createObjectURL(file);
@@ -82,7 +82,7 @@ export async function readImageFileAsShot(file: File): Promise<CapturedShot> {
     const naturalW = img.naturalWidth || img.width;
     const naturalH = img.naturalHeight || img.height;
     if (naturalW <= 0 || naturalH <= 0) {
-      throw new Error("Selected photo has invalid dimensions.");
+      throw new Error("That image couldn't be read. Try another photo.");
     }
 
     const target = fitDimensions(naturalW, naturalH);
