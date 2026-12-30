@@ -17,7 +17,7 @@ export default async function DashboardPage() {
       <PageHeading
         eyebrow={invites.length > 0 ? `${invites.length} ${invites.length === 1 ? "invite" : "invites"}` : undefined}
         title="Your invites"
-        description={invites.length > 0 ? "Open one to change the plan or send its link again." : undefined}
+        description={invites.length > 0 ? "Open an invite to edit the plan or grab its link." : undefined}
       />
       {!user.canDm && <CanDmBanner botUsername={botUsername} firstInviteId={invites[0]?.id ?? null} />}
       <InviteList invites={invites} siteUrl={SITE_URL} />

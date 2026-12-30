@@ -235,7 +235,7 @@ export type StoryCardFooter = { primary: string; secondary: string } | null;
 
 /**
  * Attribution footer for a Story Card: free Kitten Soft Invites keep the
- * "made with sayyesly" badge, while Paid themes omit it for a clean keepsake.
+ * "made with sayyesly" badge, while paid themes omit it for a clean card.
  */
 export function storyCardFooter(themeId: string): StoryCardFooter {
   if (!showsStoryCardWatermark(themeId)) return null;
@@ -248,7 +248,7 @@ export function storyCardFilename(invite: Pick<PublicInvite, "slug">): string {
   return `sayyesly-${safe}-story.png`;
 }
 
-/** Renders a crisp 9:16 (1080×1920) vertical PNG keepsake of an answered `Yes` Invite. */
+/** Renders a crisp 9:16 (1080×1920) vertical PNG card of an answered `Yes` Invite. */
 export async function renderStoryCardBlob(invite: PublicInvite, answer: PublicAnswer): Promise<Blob> {
   if (typeof document === "undefined") {
     throw new Error("Story cards can only be rendered in the browser.");
@@ -276,8 +276,8 @@ export async function renderStoryCardBlob(invite: PublicInvite, answer: PublicAn
   ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
   drawPattern(ctx, palette);
 
-  // Top status pill ("SAID YES ✦") — kept well below Instagram/Telegram Story top chrome
-  const badgeText = "SAID YES  ✦";
+  // Top status pill ("SAID YES") — kept well below Instagram/Telegram Story top chrome
+  const badgeText = "SAID YES";
   ctx.font = `700 28px ${sansFont}`;
   const badgeW = Math.max(260, ctx.measureText(badgeText).width + 76);
   const badgeX = (CARD_WIDTH - badgeW) / 2;
@@ -301,7 +301,7 @@ export async function renderStoryCardBlob(invite: PublicInvite, answer: PublicAn
     cursorY += 88;
   }
 
-  // Central keepsake card
+  // Central summary card
   const cardX = 84;
   const cardW = CARD_WIDTH - 168;
   const cardY = Math.max(cursorY + 36, 560);
@@ -455,7 +455,7 @@ export async function renderStoryCardBlob(invite: PublicInvite, answer: PublicAn
     }
   }
 
-  // Brand footer on free Kitten Soft only; Paid themes keep a clean 9:16 keepsake card
+  // Brand footer on free Kitten Soft only; paid themes keep a clean 9:16 card
   const footer = storyCardFooter(invite.themeId);
   if (footer) {
     ctx.fillStyle = headerSubInk;

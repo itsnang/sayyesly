@@ -11,8 +11,8 @@ export function Story() {
           for one dinner.
         </h2>
         <p className="mt-6 text-[15.5px] leading-[1.7] text-muted">
-          One question, a plan and a calendar, made for one person. It turned asking into something light
-          instead of scary. Now anyone can send their own.
+          One question, a plan, and a time picker, built for one dinner. It made asking someone out feel a lot easier,
+          so we opened it up for anyone to use.
         </p>
       </div>
 

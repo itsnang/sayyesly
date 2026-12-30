@@ -97,7 +97,7 @@ export function InviteEditor({ inviteId, defaults, answered, themes, uploadsEnab
             {notice && <div className="px-5 pt-5">{notice}</div>}
             {answered && (
               <div className="px-5 pt-5">
-                <Note>They&apos;ve answered, so the question, times and theme are locked. You can still change the plan.</Note>
+                <Note>They&apos;ve already answered, so the question, times, and theme are locked. You can still edit the plan.</Note>
               </div>
             )}
             {!answered && <OccasionPresets themes={themes} />}

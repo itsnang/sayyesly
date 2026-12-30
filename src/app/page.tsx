@@ -36,7 +36,7 @@ export default async function Home() {
             "@type": "Offer",
             price: "0.00",
             priceCurrency: "USD",
-            name: "Kitten Soft Theme (Free)",
+            name: "Kitten Soft (Free)",
           },
           ...(lowestPaidCents !== null
             ? [
@@ -44,7 +44,7 @@ export default async function Home() {
                   "@type": "Offer",
                   price: (lowestPaidCents / 100).toFixed(2),
                   priceCurrency: "USD",
-                  name: "Paid Themes (one-time unlock)",
+                  name: "Paid themes (one-time unlock)",
                 },
               ]
             : []),

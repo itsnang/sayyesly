@@ -5,9 +5,9 @@ import { appendDraftToPath, extractDraftFromPath, GUEST_DRAFT_QUERY_PARAM } from
 import { WebViewBanner } from "./webview-banner";
 
 const ERRORS: Record<string, string> = {
-  expired: "That login took too long or was opened in another browser. Please try again.",
-  failed: "Telegram couldn't log you in. Please try again.",
-  unavailable: "Logging in isn't switched on yet. Please try again a little later.",
+  expired: "That login link expired or was opened in another browser. Try again.",
+  failed: "Couldn't log in with Telegram. Try again.",
+  unavailable: "Telegram login is temporarily unavailable. Try again in a bit.",
 };
 
 /** "Log in with Telegram": the only way in. */
@@ -38,8 +38,8 @@ export function LoginScreen({
           <h1 className="mt-12 font-display text-[38px] leading-tight text-ink">Log in to send your invite</h1>
           <p className="mt-2.5 text-[16px] leading-snug text-muted">
             {resolvedDraft
-              ? "Your draft is ready — log in to get your share link."
-              : "Log in to write an invite and hear the answer on Telegram."}
+              ? "Your draft is ready. Log in to get your share link."
+              : "Log in to make an invite and get their answer on Telegram."}
           </p>
 
           <WebViewBanner draft={resolvedDraft} />
@@ -74,9 +74,9 @@ export function LoginScreen({
           </p>
 
           <p className="mt-8 text-center text-[13px] leading-relaxed text-muted">
-            we only see your telegram name and photo.
+            We only see your Telegram name and photo.
             <br />
-            the bot will message you when someone answers.
+            Our bot messages you when they answer.
           </p>
           <p className="mt-4 text-center text-[12px] leading-relaxed text-muted">
             By continuing you agree to the{" "}
@@ -111,7 +111,7 @@ export function LoginScreen({
         <div className="relative">
           <p className="font-display text-[34px] leading-[1.15] text-ink">Send an invite they&apos;ll say yes to.</p>
           <p className="mt-3 max-w-sm text-[16px] leading-snug text-ink/65">
-            One link with your question and the plan. Their answer lands in your Telegram.
+            One link with your question and the plan. Their answer goes straight to Telegram.
           </p>
         </div>
       </aside>

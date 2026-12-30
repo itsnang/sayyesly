@@ -68,7 +68,7 @@ export function LetterWhen({ invite, selection }: { invite: PublicInvite; select
           </label>
           {selection.otherTimePast && (
             <p role="status" style={{ ...penStyle, fontSize: 18, color: "var(--env-graphite)", marginTop: 6 }}>
-              that time has already passed today — pick a later one
+              that time has already passed today. pick a later one.
             </p>
           )}
         </>

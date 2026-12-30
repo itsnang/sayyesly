@@ -33,10 +33,10 @@ describe("film look catalog", () => {
     ]);
 
     expect(ALL_FILM_LOOK_IDS.map((id) => getFilmLookSpec(id).name)).toEqual([
-      "Warm Natural",
-      "Vintage B&W",
-      "Thermal Receipt",
-      "Soft Kodachrome",
+      "Natural",
+      "Classic B&W",
+      "Thermal",
+      "Kodachrome",
     ]);
     for (const id of ALL_FILM_LOOK_IDS) {
       expect(FILM_LOOK_CATALOG[id].id).toBe(id);

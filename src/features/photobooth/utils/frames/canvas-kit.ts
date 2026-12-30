@@ -3,7 +3,7 @@ import type { FrameSpec, SlotRect, StripMeta } from "../../types";
 import { applyFilmLookToImageData } from "../film-looks";
 import { computeCoverCrop } from "../strip-layout";
 
-/** Everything a bespoke frame renderer needs to paint one finished strip. */
+/** Everything a frame renderer needs to paint one finished strip. */
 export type FrameRenderInput = {
   readonly ctx: CanvasRenderingContext2D;
   readonly spec: FrameSpec;

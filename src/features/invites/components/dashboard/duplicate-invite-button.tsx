@@ -53,7 +53,7 @@ export function DuplicateInviteButton({ inviteId, compact }: { inviteId: string;
         ) : (
           <Button type="button" variant="secondary">
             <DuplicateIcon />
-            Duplicate as a new invite
+            Duplicate invite
           </Button>
         )}
       </AlertDialogTrigger>
@@ -61,8 +61,7 @@ export function DuplicateInviteButton({ inviteId, compact }: { inviteId: string;
         <AlertDialogHeader>
           <AlertDialogTitle>Duplicate this invite?</AlertDialogTitle>
           <AlertDialogDescription>
-            You get a new invite with the same question, plan and theme, and a new link to send. Times and the answer aren&apos;t copied, so
-            they pick the time. This one stays as it is.
+            Creates a copy with the same question, plan, and theme under a new link. Times and answers aren&apos;t copied, and this invite won&apos;t change.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (

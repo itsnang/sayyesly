@@ -13,9 +13,9 @@ import { BundleId, listActiveBundles } from "@/lib/bundles";
 import { formatUsd, priceLabel, type ThemePrice } from "@/lib/format";
 import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_TITLE, SITE_URL } from "@/lib/site";
 
-const VALENTINE_TITLE = "Will You Be My Valentine? · Interactive Valentine Invite Link";
+const VALENTINE_TITLE = "Will You Be My Valentine? · Valentine Invite Link";
 const VALENTINE_DESCRIPTION =
-  "Ask someone to be your Valentine with one interactive link: a wax-sealed Love Notes letter, your date plan, a song and a time to pick. No account for them; their answer lands on Telegram.";
+  "Ask someone to be your Valentine with one link: a wax-sealed Love Notes letter, your plan, a song, and a time to pick. No account needed; answers go to Telegram.";
 
 export const metadata: Metadata = {
   title: VALENTINE_TITLE,
@@ -43,20 +43,20 @@ const TOC_STEPS = [
   {
     number: "01",
     title: "Pick the Valentine preset",
-    folio: "READY IN 10S",
-    body: 'Start with "Will you be my valentine?" already written, tune the wording, add their name, and choose Love Notes or any Theme.',
+    folio: "10 SECONDS",
+    body: 'Start with "Will you be my Valentine?" already filled in, tweak the wording, add their name, and pick Love Notes or any other theme.',
   },
   {
     number: "02",
     title: "Add your plan and a song",
-    folio: "PLAN + VINYL",
-    body: "Drop in a dinner spot or a multi-stop day, up to three photos, and a YouTube track that starts when they break the seal.",
+    folio: "PLAN + SONG",
+    body: "Add a dinner spot or a multi-stop plan, up to three photos, and a YouTube song that starts when they open it.",
   },
   {
     number: "03",
     title: "Send one link anywhere",
-    folio: "TELEGRAM PING",
-    body: "Text it on Telegram, Instagram, or iMessage. They answer in the browser with no account, and their answer lands in your Telegram.",
+    folio: "TELEGRAM ALERT",
+    body: "Send it on Telegram, Instagram, or iMessage. They answer in their browser with no account, and their reply goes to your Telegram.",
   },
 ] as const;
 
@@ -65,23 +65,23 @@ function buildValentineFaq(loveNotesPrice: ThemePrice) {
   return [
     {
       q: 'How does a "Will you be my Valentine" link work?',
-      a: "You build a short interactive invite in about a minute and get a single link. When they open it, they break the wax seal, hear your song, read your Valentine's Day plan, and tap yes with a time that works for them.",
+      a: "Build an interactive invite in about a minute and share the link. When they open it, they break the wax seal, hear your song, read your plan, and pick a time.",
     },
     {
       q: "Do they need an account or an app to open it?",
-      a: "No. Your Valentine opens the link straight in their phone browser with no sign-up and no app download. Only you log in with Telegram so sayyesly can message you the moment they answer.",
+      a: "No. They open the link in their phone browser with no sign-up or download. Only you log in with Telegram so we can message you when they answer.",
     },
     {
-      q: "How much do the Valentine Themes cost?",
-      a: `Love Notes and Valentine Kitten are an honest ${singleLabel} (~4,000 KHR) each as a one-time Bakong KHQR unlock with no subscription — or save with the $1.49 Valentine's Trio (Feb 1–14) or $2.49 All-Themes Pass. Kitten Soft is always free if you want to ask for $0.`,
+      q: "How much do the Valentine themes cost?",
+      a: `Love Notes and Valentine Kitten are ${singleLabel} (~4,000 KHR) each as a one-time Bakong KHQR unlock with no subscription. You can also save with the $1.49 Valentine's Trio (Feb 1–14) or the $2.49 All-Themes Pass. Kitten Soft is always free.`,
     },
     {
       q: "Can I plan a full Valentine's Day with multiple stops?",
-      a: "Yes. Pick the Valentine's Chapters preset with Binder or the Patisserie / Café Date preset with Lookbook to lay out a multi-stop day, or keep it simple with one candlelit spot in Love Notes.",
+      a: "Yes. Use Binder or Lookbook to lay out a multi-stop day, or keep it simple with one spot in Love Notes.",
     },
     {
-      q: "What if something glitches or I change my mind?",
-      a: "Every Paid Theme and Bundle includes our No-Risk Date Guarantee: within 24 hours unopened, ask for a free Theme swap or 100% KHQR refund. If an unlock, song, or Telegram ping glitches within 7 days, message @itsamnang for a full refund.",
+      q: "What if something breaks or I change my mind?",
+      a: "If you haven't opened or shared a paid theme yet, ask within 24 hours for a free swap or full KHQR refund. If an unlock, song, or Telegram alert breaks within 7 days, message @itsamnang on Telegram for a full refund.",
     },
   ] as const;
 }
@@ -140,10 +140,10 @@ function CompanionPrint({
       <p className="mt-1 text-[13.5px] leading-snug text-[#6b5d56]">{note}</p>
       <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#231b17]/10 pt-3">
         <Link href={`/dashboard/invites/new?theme=${id}`} className="inline-flex items-center justify-center rounded-[4px] border border-[#231b17] px-3 py-1.5 text-[12.5px] font-medium text-[#231b17] transition hover:bg-[#231b17] hover:text-[#f8f2ec]">
-          Use Theme
+          Use theme
         </Link>
         <Link href={`/demo?theme=${id}`} className={DEMO_LINK}>
-          Demo →
+          Preview →
         </Link>
       </div>
     </article>
@@ -215,7 +215,7 @@ export default async function ValentinePage() {
                 Pricing
               </a>
               <a href="#how" className="transition hover:text-[#231b17]">
-                How it goes
+                How it works
               </a>
               <a href="#faq" className="transition hover:text-[#231b17]">
                 FAQ
@@ -248,7 +248,7 @@ export default async function ValentinePage() {
                 </h1>
 
                 <p className="mt-5 max-w-[44ch] text-[16px] leading-[1.6] text-pretty text-[#6b5d56] sm:text-[17px]">
-                  A wax-sealed Love Notes letter with your date plan, your song, and a time they pick in the browser while their answer lands on Telegram.
+                  Send a wax-sealed Love Notes letter with your date plan, a song, and a time picker. They answer in their browser, and you get the reply on Telegram.
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -288,11 +288,11 @@ export default async function ValentinePage() {
                 <Link href="/demo?theme=love-notes" className="group relative block -rotate-[2deg] border border-[#231b17]/20 bg-[#fffdf9] p-3 pb-4 shadow-[0_24px_48px_-26px_rgba(35,27,23,0.45)] transition-transform duration-300 hover:-translate-y-1 hover:rotate-0">
                   <Tape className={`-top-3.5 left-1/2 -translate-x-1/2 -rotate-[2deg] ${TAPE_TONE}`} />
                   <span className="relative block aspect-[4/5] overflow-hidden bg-[#f2e5e2]">
-                    <Image src="/themes/love-notes.png" alt="the Love Notes Theme: a burgundy wax-sealed Valentine love letter" fill preload sizes="(max-width: 640px) 84vw, 350px" className="object-cover object-top" />
+                    <Image src="/themes/love-notes.png" alt="Love Notes theme: a burgundy wax-sealed Valentine letter" fill preload sizes="(max-width: 640px) 84vw, 350px" className="object-cover object-top" />
                   </span>
                   <span className="mt-3 flex items-baseline justify-between gap-2 px-0.5 font-mono text-[11px] tracking-[0.08em] uppercase">
-                    <span className="text-[#231b17]">fig. 01 · love notes</span>
-                    <span className="text-[#5e151d] group-hover:underline">Demo →</span>
+                    <span className="text-[#231b17]">01 · love notes</span>
+                    <span className="text-[#5e151d] group-hover:underline">Preview →</span>
                   </span>
                 </Link>
 
@@ -310,7 +310,7 @@ export default async function ValentinePage() {
                   </div>
                 </div>
 
-                {/* Honest rubber-stamped price tag — zero fake $1.99 */}
+                {/* Rubber-stamped price tag */}
                 <div className="pointer-events-none absolute top-2 right-0 z-10 rotate-[7deg] border-[1.5px] border-dashed border-[#961c2a] bg-[#fffaf6]/95 px-2.5 py-1.5 text-center text-[#961c2a] ring-1 ring-[#961c2a]/25 ring-inset shadow-[0_10px_20px_-12px_rgba(94,21,29,0.42)] sm:-right-2">
                   <p className="font-mono text-[13px] leading-tight font-bold tracking-[0.04em]">
                     {priceLabel(loveNotesPrice.priceCents)}
@@ -331,7 +331,7 @@ export default async function ValentinePage() {
                 </h2>
               </div>
               <p className="max-w-[36ch] text-[14.5px] leading-relaxed text-[#6b5d56]">
-                Two Valentine drops up top and four studio classics below. Open any print to try it live.
+                Two Valentine themes up top and four classics below. Tap any card to preview it live.
               </p>
             </div>
 
@@ -341,10 +341,10 @@ export default async function ValentinePage() {
                 <Tape className={`-top-3 left-6 -rotate-[10deg] ${TAPE_TONE}`} />
                 <Tape className={`-top-3 right-6 rotate-[9deg] ${TAPE_TONE}`} />
                 <Link href="/demo?theme=love-notes" className="group relative block aspect-[4/5] overflow-hidden bg-[#f2e5e2]">
-                  <Image src="/themes/love-notes.png" alt="the Love Notes Theme: a burgundy wax-sealed Valentine love letter" fill sizes="(max-width: 1024px) 92vw, 520px" className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]" />
+                  <Image src="/themes/love-notes.png" alt="Love Notes theme: a burgundy wax-sealed Valentine letter" fill sizes="(max-width: 1024px) 92vw, 520px" className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]" />
                 </Link>
                 <div className="mt-4 flex items-baseline justify-between gap-3 border-b border-[#231b17]/12 pb-3 font-mono text-[11.5px]">
-                  <span className="tracking-[0.14em] text-[#6b5d56] uppercase">plate 01 · valentine drop</span>
+                  <span className="tracking-[0.14em] text-[#6b5d56] uppercase">01 · valentine</span>
                   <span className="font-bold text-[#5e151d]">
                     {priceLabel(loveNotesPrice.priceCents)}{" "}
                     <span className="font-normal text-[#6b5d56]">(~4,000 KHR)</span>
@@ -352,14 +352,14 @@ export default async function ValentinePage() {
                 </div>
                 <h3 className="mt-3 font-display text-[28px] leading-tight text-[#231b17]">Love Notes</h3>
                 <p className="mt-1.5 max-w-[44ch] text-[14.5px] leading-relaxed text-[#6b5d56]">
-                  Burgundy wax-sealed love letter with your question, a song and a keepsake card.
+                  Burgundy wax-sealed letter with your question, a song, and a shareable card.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-4">
                   <Link href="/dashboard/invites/new?theme=love-notes" className="inline-flex items-center justify-center rounded-[5px] border-[1.5px] border-[#5e151d] bg-[#5e151d] px-4 py-2 text-[13.5px] font-medium text-[#f8f2ec] transition hover:bg-[#460f16]">
-                    Use Theme
+                    Use theme
                   </Link>
                   <Link href="/demo?theme=love-notes" className={DEMO_LINK}>
-                    try live demo →
+                    preview →
                   </Link>
                 </div>
               </article>
@@ -368,10 +368,10 @@ export default async function ValentinePage() {
                 <Tape className={`-top-3 left-6 -rotate-[8deg] ${TAPE_TONE}`} />
                 <Tape className={`-top-3 right-6 rotate-[11deg] ${TAPE_TONE}`} />
                 <Link href="/demo?theme=valentine-kitten" className="group relative block aspect-[4/5] overflow-hidden bg-[#f7e7ea]">
-                  <Image src="/themes/valentine-kitten.png" alt="the Valentine Kitten Theme: a blush rose kitten Valentine invite" fill sizes="(max-width: 1024px) 92vw, 520px" className="object-cover object-[50%_26%] transition-transform duration-300 group-hover:scale-[1.02]" />
+                  <Image src="/themes/valentine-kitten.png" alt="Valentine Kitten theme: a rose-paper kitten invite" fill sizes="(max-width: 1024px) 92vw, 520px" className="object-cover object-[50%_26%] transition-transform duration-300 group-hover:scale-[1.02]" />
                 </Link>
                 <div className="mt-4 flex items-baseline justify-between gap-3 border-b border-[#231b17]/12 pb-3 font-mono text-[11.5px]">
-                  <span className="tracking-[0.14em] text-[#6b5d56] uppercase">plate 02 · valentine drop</span>
+                  <span className="tracking-[0.14em] text-[#6b5d56] uppercase">02 · valentine</span>
                   <span className="font-bold text-[#5e151d]">
                     {priceLabel(valentineKittenPrice.priceCents)}{" "}
                     <span className="font-normal text-[#6b5d56]">(~4,000 KHR)</span>
@@ -379,14 +379,14 @@ export default async function ValentinePage() {
                 </div>
                 <h3 className="mt-3 font-display text-[28px] leading-tight text-[#231b17]">Valentine Kitten</h3>
                 <p className="mt-1.5 max-w-[44ch] text-[14.5px] leading-relaxed text-[#6b5d56]">
-                  Sweet rose-paper kitten invite with a runaway No, a song and a keepsake card.
+                  Rose-paper kitten invite with a dodging No button, a song, and a shareable card.
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-4">
                   <Link href="/dashboard/invites/new?theme=valentine-kitten" className="inline-flex items-center justify-center rounded-[5px] border-[1.5px] border-[#5e151d] bg-[#5e151d] px-4 py-2 text-[13.5px] font-medium text-[#f8f2ec] transition hover:bg-[#460f16]">
-                    Use Theme
+                    Use theme
                   </Link>
                   <Link href="/demo?theme=valentine-kitten" className={DEMO_LINK}>
-                    try live demo →
+                    preview →
                   </Link>
                 </div>
               </article>
@@ -396,22 +396,22 @@ export default async function ValentinePage() {
             <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
               <CompanionPrint
                 id="lookbook"
-                plate="plate 03 · stops"
+                plate="03 · multi-stop"
                 name="Lookbook"
                 src="/themes/lookbook.png"
-                alt="the Lookbook Theme: butter-yellow and slate-blue patisserie stationery folders"
+                alt="Lookbook theme: stationery folders for a multi-stop date"
                 imagePosition="object-[50%_24%]"
                 priceNode={lookbookPrice ? priceLabel(lookbookPrice.priceCents) : "$0.99"}
-                note="Manila folders, paperclipped typewriter cards and a hand-circled calendar."
+                note="Manila folders, typewriter cards, and a circled calendar."
                 className="sm:-rotate-[0.8deg]"
                 tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 -rotate-[2deg]"
               />
               <CompanionPrint
                 id="envelope"
-                plate="plate 04"
+                plate="04 · letter"
                 name="Envelope"
                 src="/landing/envelope-card.png"
-                alt="the Envelope Theme: a sealed envelope that opens into a letter"
+                alt="Envelope theme: a sealed envelope that opens into a letter"
                 imagePosition="object-[50%_26%]"
                 priceNode={envelopePrice ? priceLabel(envelopePrice.priceCents) : "$0.99"}
                 note="A sealed envelope that opens into a handwritten letter with your plan."
@@ -420,41 +420,41 @@ export default async function ValentinePage() {
               />
               <CompanionPrint
                 id="binder"
-                plate="plate 05 · chapters"
+                plate="05 · multi-stop"
                 name="Binder"
                 src="/landing/binder-card.png"
-                alt="the Binder Theme: a tabbed notebook for a multi-stop day"
+                alt="Binder theme: a tabbed notebook for a multi-stop date"
                 imagePosition="object-[50%_20%]"
                 priceNode={binderPrice ? priceLabel(binderPrice.priceCents) : "$0.99"}
-                note="A tabbed notebook that walks through your day, chapter by chapter."
+                note="A tabbed notebook for laying out a multi-stop date."
                 className="sm:-rotate-[0.9deg]"
                 tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 -rotate-[3deg]"
               />
               <CompanionPrint
                 id="kitten-soft"
-                plate="plate 06"
+                plate="06 · free"
                 name="Kitten Soft"
                 src="/landing/step-ask.png"
-                alt="the Kitten Soft Theme"
+                alt="Kitten Soft theme"
                 imagePosition="object-[50%_28%]"
                 priceNode={
                   <span className="border border-[#5e151d]/45 px-1.5 py-px text-[10px] tracking-[0.12em] uppercase">
                     FREE
                   </span>
                 }
-                note="Pink grid paper, a kitten with flowers and your words in marker."
+                note="Pink grid paper, a kitten with flowers, and marker lettering."
                 className="sm:rotate-[0.8deg] lg:mt-4"
                 tapeClassName="-top-2.5 left-1/2 -translate-x-1/2 rotate-[2deg]"
               />
             </div>
           </section>
 
-          {/* Bundles + Honest Cambodia KHQR Notice + No-Risk Date Guarantee */}
+          {/* Bundles, Cambodia KHQR Notice, and Refund Guarantee */}
           <section id="bundles" aria-labelledby="valentine-bundles-title" className="mx-auto mt-16 max-w-5xl scroll-mt-20 px-5 sm:mt-24 sm:px-8">
             <div className="border border-[#231b17]/18 bg-[#fffdf9] p-5 shadow-[0_18px_36px_-26px_rgba(35,27,23,0.38)] sm:p-8">
               <div className="flex flex-wrap items-end justify-between gap-3 border-b border-[#231b17]/12 pb-5">
                 <div>
-                  <p className={EYEBROW_CLASS}>Or save with a Bundle</p>
+                  <p className={EYEBROW_CLASS}>Or save with a bundle</p>
                   <h2 id="valentine-bundles-title" className="mt-1.5 font-display text-[clamp(26px,3.8vw,38px)] leading-tight text-[#231b17]">
                     What it costs
                   </h2>
@@ -469,8 +469,8 @@ export default async function ValentinePage() {
                     const name = isTrio ? "Valentine's Trio" : "All-Themes Pass";
                     const badge = isTrio ? "Feb 1–14 · Save $1.48" : "Best value · Save $2.46";
                     const desc = isTrio
-                      ? "Love Notes, Valentine Kitten & Binder unlocked permanently in one KHQR scan."
-                      : "All 5 curated Paid themes unlocked permanently for every date all year.";
+                      ? "Unlock Love Notes, Valentine Kitten, and Binder forever with one KHQR payment."
+                      : "Unlock all 5 paid themes forever for every date all year.";
                     const approxKhr = isTrio ? "~6,000 KHR" : "~10,000 KHR";
 
                     return (
@@ -500,7 +500,7 @@ export default async function ValentinePage() {
                           <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#6b5d56]">{desc}</p>
                         </div>
                         <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#231b17]/10 pt-3.5">
-                          <span className="text-[12px] text-[#6b5d56]">Yours for every invite after that.</span>
+                          <span className="text-[12px] text-[#6b5d56]">Use on as many invites as you want.</span>
                           <Link
                             href="/dashboard/themes"
                             className={cx(
@@ -519,23 +519,23 @@ export default async function ValentinePage() {
                 </div>
               )}
 
-              {/* Honest Cambodia KHQR Region Notice + No-Risk Date Guarantee */}
+              {/* Cambodia KHQR Region Notice + Refund Guarantee */}
               <div className="mt-6 grid gap-4 border-t border-[#231b17]/12 pt-5 sm:grid-cols-2">
                 <div>
-                  <p className="text-[13.5px] font-semibold text-[#231b17]">Paid unlocks use Cambodia Bakong KHQR</p>
+                  <p className="text-[13.5px] font-semibold text-[#231b17]">Paid themes use Cambodia Bakong KHQR</p>
                   <p className="mt-1 text-[13px] leading-relaxed text-[#6b5d56]">
-                    Scan with ABA, ACLEDA, Wing, or any Bakong KHQR app. Outside Cambodia? Kitten Soft is free worldwide — card &amp; Apple Pay support is coming next.
+                    Scan with ABA, ACLEDA, Wing, or any KHQR banking app. Outside Cambodia? Kitten Soft is free worldwide, and card support is coming soon.
                   </p>
                 </div>
                 <div className="border-t border-[#231b17]/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-[13.5px] font-semibold text-[#231b17]">No-Risk Date Guarantee</p>
+                    <p className="text-[13.5px] font-semibold text-[#231b17]">Refund guarantee</p>
                     <Link href="/refunds" className="text-[12px] text-[#5e151d] underline underline-offset-4 hover:text-[#231b17]">
                       Refund policy ↗
                     </Link>
                   </div>
                   <p className="mt-1 text-[13px] leading-relaxed text-[#6b5d56]">
-                    24h unopened: free Theme swap or 100% KHQR refund. 7-day broken-magic refund if unlock, song, or Telegram ping glitches.
+                    Unused theme? Swap it or get a full KHQR refund within 24 hours. If a theme, song, or Telegram alert breaks, get a full refund within 7 days.
                   </p>
                 </div>
               </div>
@@ -547,9 +547,9 @@ export default async function ValentinePage() {
             <div className="border-y-[1.5px] border-[#231b17]/80 py-10 sm:py-12">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <p className={EYEBROW_CLASS}>02 / CONTENTS</p>
+                  <p className={EYEBROW_CLASS}>02 / STEPS</p>
                   <h2 id="valentine-how-title" className="mt-1.5 font-display text-[clamp(28px,4vw,40px)] leading-tight text-[#231b17]">
-                    How it goes
+                    How it works
                   </h2>
                 </div>
                 <p className="font-mono text-[11.5px] tracking-[0.14em] text-[#6b5d56] uppercase">takes about a minute</p>
@@ -612,7 +612,7 @@ export default async function ValentinePage() {
                   Go on. Ask them to be your Valentine.
                 </h2>
                 <p className="mx-auto mt-3 max-w-[48ch] text-[15px] leading-relaxed text-[#f8f2ec]/80">
-                  Build your Love Notes invite in a minute, or start free with Kitten Soft. Add a song, send one link, and wait for the ping.
+                  Build a Love Notes invite in a minute, or start free with Kitten Soft. Add a song, send one link, and wait for their reply.
                 </p>
                 <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
                   <Link
@@ -640,7 +640,7 @@ export default async function ValentinePage() {
             <p className="font-mono text-[12px] leading-relaxed text-[#6b5d56]">
               © 2026
               <br />
-              answers arrive on telegram
+              answers via Telegram
             </p>
             <nav aria-label="Footer" className="flex flex-wrap gap-x-6 text-[14px] text-[#6b5d56] sm:ml-auto">
               <Link href="/" className="py-2 hover:text-[#231b17]">

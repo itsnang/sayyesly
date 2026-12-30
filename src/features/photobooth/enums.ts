@@ -1,7 +1,7 @@
 import { BoothFilmLookId, BoothFrameId } from "@/lib/booth-enums";
 import type { EnumValue } from "@/lib/enums";
 
-/** The 5 curated photostrip frames supported by the photobooth. */
+/** The 5 photostrip frames supported by the photobooth. */
 export const FrameId = BoothFrameId;
 export type FrameId = BoothFrameId;
 

@@ -175,7 +175,7 @@ export function DoneScreen({ answer, plan, timezone }: DoneScreenProps) {
               animation: "xcat-settle 0.45s 0.38s cubic-bezier(.2,.9,.3,1.2) both",
             }}
           >
-            see you soon — bring a warm coat ✦
+            can&apos;t wait ♥
           </div>
         </div>
       </div>
@@ -211,13 +211,13 @@ export function MaybeLaterScreen() {
             marginTop: 18,
           }}
         >
-          that&apos;s okay ✦
+          that&apos;s okay
         </h1>
         <p style={{ marginTop: 14, fontFamily: "var(--hand)", fontSize: 21, lineHeight: 1.4, color: COLORS.inkSoft }}>
-          thanks for being honest — wishing you the coziest holiday, and the invite stays warm whenever you&apos;re ready.
+          thanks for letting me know. maybe another time.
         </p>
         <p style={{ marginTop: 22, fontSize: 13, color: COLORS.inkFaint, fontFamily: "var(--marker)" }}>
-          answer sent · no hard feelings ✦
+          answer sent · no hard feelings
         </p>
       </div>
     </div>

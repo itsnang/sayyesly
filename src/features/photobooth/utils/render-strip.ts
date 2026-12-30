@@ -48,7 +48,7 @@ export async function renderStripToCanvas(options: RenderStripOptions): Promise<
   const spec = getFrameSpec(options.frameId);
   const requiredShots = options.shots.slice(0, spec.shotCount);
   if (requiredShots.length < spec.shotCount || requiredShots.some((shot) => shot === null)) {
-    throw new Error(`All ${spec.shotCount} shots are required before printing.`);
+    throw new Error(`All ${spec.shotCount} photos are required before printing.`);
   }
 
   const images = await Promise.all(
@@ -156,7 +156,7 @@ export async function shareStripPng(source: string | Blob, filename: string): Pr
       if (navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
-          title: "Photobooth Strip · sayyesly",
+          title: "Photo strip · sayyesly",
         });
         return StripSaveOutcome.Shared;
       }

@@ -28,7 +28,7 @@ import {
 } from "./pieces";
 
 // The Theme's own decorations, picked by position: the Creator never writes them.
-const MARKER_WORDS = ["yum!", "busy doing nothing", "happier times are coming", "best day ever", "no regrets"];
+const MARKER_WORDS = ["so good", "good times", "don't be late", "my favorite part", "worth it"];
 
 /** The first Stop's page: after the cover and the contents. */
 export const CHAPTER_PAGE = 2;

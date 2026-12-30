@@ -97,7 +97,7 @@ function SlotCard({
         {shot ? (
           <Image
             src={shot.dataUrl}
-            alt={`Photobooth shot ${index + 1}`}
+            alt={`Photo ${index + 1}`}
             fill
             unoptimized
             sizes="(max-width: 640px) 30vw, 180px"
@@ -211,7 +211,7 @@ export function ShotTray({
 
   return (
     <div
-      aria-label="Captured photo slots"
+      aria-label="Photos"
       className={cx(
         "grid gap-2",
         shots.length === 4 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3",

@@ -6,8 +6,8 @@ import type { PlanPhoto } from "../../types";
  */
 export const EXAMPLE_PLAN_PHOTOS: PlanPhoto[] = [
   { url: "/examples/place.png", alt: "a small café front", caption: "" },
-  { url: "/examples/vibe.png", alt: "string lights over a table", caption: "the vibe ✦" },
-  { url: "/examples/food.png", alt: "a plate of food", caption: "the food ✦" },
+  { url: "/examples/vibe.png", alt: "string lights over a table", caption: "the vibe" },
+  { url: "/examples/food.png", alt: "a plate of food", caption: "the food" },
 ];
 
 /** A drawn placeholder for the picture a Theme shows beside the question. */

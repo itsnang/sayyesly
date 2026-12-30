@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { RefundsContent } from "@/features/landing/components/legal-content";
 import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_TITLE } from "@/lib/site";
 
-const DESCRIPTION = "What happens with paid Themes if a payment goes wrong.";
+const DESCRIPTION = "When you can swap a paid theme or get a Bakong KHQR refund.";
 
 export const metadata: Metadata = {
   title: "Refunds",

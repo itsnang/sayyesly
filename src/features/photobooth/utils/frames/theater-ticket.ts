@@ -11,7 +11,7 @@ const PANEL_BOTTOM = 1908;
 const NOTCH_RADIUS = 12;
 const NOTCH_STEP = 46;
 
-export const THEATER_DIVIDER_TEXT = "SAVE THE BEST MOMENT ★ SAVE THE BEST MOMENT";
+export const THEATER_DIVIDER_TEXT = "NOW SHOWING ★ ADMIT TWO ★ NOW SHOWING";
 
 /** Cuts a row of semicircular notches out of the ticket's left and right edges. */
 function cutScallopedEdges(ctx: CanvasRenderingContext2D, width: number, height: number): void {
@@ -50,7 +50,7 @@ function drawHeaderCell(
   ctx.restore();
 }
 
-/** Crimson Theater Ticket: scalloped burgundy cinema stub around a cream photo window. */
+/** Theater Ticket: scalloped burgundy movie stub around a cream photo window. */
 export function renderTheaterTicketFrame(input: FrameRenderInput): void {
   const { ctx, spec, meta } = input;
   const { width, height } = spec;
@@ -147,6 +147,6 @@ export function renderTheaterTicketFrame(input: FrameRenderInput): void {
   ctx.fillStyle = GOLD;
   setLetterSpacing(ctx, 4);
   ctx.font = `700 14px ${SANS_FONT}`;
-  ctx.fillText("PHOTO STUDIO  ·  sayyesly", width / 2, 2092);
+  ctx.fillText("PHOTOBOOTH  ·  sayyesly", width / 2, 2092);
   ctx.restore();
 }

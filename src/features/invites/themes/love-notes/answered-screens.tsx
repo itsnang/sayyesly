@@ -63,7 +63,7 @@ export function YesScreen({
             color: COLORS.inkSoft,
           }}
         >
-          {justAnswered ? "sealed · 02.14" : "it's a plan · 02.14"}
+          {justAnswered ? "sealed & sent" : "it's a plan"}
         </div>
 
         <h1

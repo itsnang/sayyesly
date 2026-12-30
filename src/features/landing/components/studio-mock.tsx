@@ -46,7 +46,7 @@ export function StudioMock({ prices, className }: { prices: LandingThemePrices; 
   return (
     <div
       role="img"
-      aria-label="The sayyesly studio: your question with one word highlighted, the Theme picker, a song with the part that plays, and the invite previewed on a phone"
+      aria-label="The sayyesly editor: your question with a highlighted word, theme picker, song clip selector, and live phone preview"
       className={cx(
         "overflow-hidden rounded-[14px] border border-hairline bg-card shadow-[0_40px_80px_-40px_rgba(60,30,20,0.35)]",
         className,
@@ -88,7 +88,7 @@ export function StudioMock({ prices, className }: { prices: LandingThemePrices; 
           <div className="border-t border-hairline p-4">
             <div className="flex items-baseline justify-between">
               <p className="text-[12.5px] font-medium text-ink">Theme</p>
-              <p className="text-[11px] text-muted">Tap to try one on</p>
+              <p className="text-[11px] text-muted">Tap to preview</p>
             </div>
             <div className="mt-3 flex gap-3 overflow-x-auto pb-1 no-scrollbar">
               <ThemeCard id="kitten" src="/landing/step-ask.png" name="Kitten Soft" price="Free" selected={!showEnvelope} />

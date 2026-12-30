@@ -11,21 +11,21 @@ export type StripFieldSpec = {
 const CAPTION_FIELD: StripFieldSpec = {
   key: StripField.Caption,
   label: "Caption",
-  placeholder: "coffee & us",
+  placeholder: "today was fun",
   maxLength: STRIP_META_LIMITS.caption,
 };
 
 const NOTE_FIELD: StripFieldSpec = {
   key: StripField.Caption,
   label: "Note",
-  placeholder: "little moments together",
+  placeholder: "just us",
   maxLength: STRIP_META_LIMITS.caption,
 };
 
 const SIGNATURE_FIELD: StripFieldSpec = {
   key: StripField.Caption,
   label: "Signature",
-  placeholder: "four frames, one afternoon",
+  placeholder: "good times",
   maxLength: STRIP_META_LIMITS.caption,
 };
 
@@ -41,13 +41,13 @@ export const FRAME_TEXT_FIELDS: Readonly<Record<FrameId, readonly StripFieldSpec
   [FrameId.ThermalReceipt]: [CAPTION_FIELD, DATE_FIELD],
   [FrameId.TheaterTicket]: [
     { key: StripField.Row, label: "Row", placeholder: "ROW C · 04", maxLength: STRIP_META_LIMITS.row },
-    { key: StripField.Show, label: "Show", placeholder: "LATE MATINEE", maxLength: STRIP_META_LIMITS.show },
+    { key: StripField.Show, label: "Show", placeholder: "LATE SHOW", maxLength: STRIP_META_LIMITS.show },
     DATE_FIELD,
     { key: StripField.Time, label: "Time", placeholder: "20:30", maxLength: STRIP_META_LIMITS.time },
   ],
   [FrameId.NowPlaying]: [
-    { key: StripField.Song, label: "Song", placeholder: "Coffee With You", maxLength: STRIP_META_LIMITS.song },
-    { key: StripField.Artist, label: "Artist", placeholder: "Sunday Afternoon", maxLength: STRIP_META_LIMITS.artist },
+    { key: StripField.Song, label: "Song", placeholder: "Our Song", maxLength: STRIP_META_LIMITS.song },
+    { key: StripField.Artist, label: "Artist", placeholder: "On Repeat", maxLength: STRIP_META_LIMITS.artist },
   ],
   [FrameId.ScallopedBow]: [NOTE_FIELD, DATE_FIELD],
   [FrameId.ClassicGrid]: [SIGNATURE_FIELD, DATE_FIELD],

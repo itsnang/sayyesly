@@ -10,7 +10,7 @@ import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_TITLE } from "@/lib/site";
 
 const DEMO_TITLE = "Try a demo invite";
 const DEMO_DESCRIPTION =
-  "Open a real sayyesly invite: the question, the plan and a time to pick, just as the person you ask would see it.";
+  "Try a live sayyesly invite: the question, the plan, and a time to pick, just as they'll see it.";
 
 export const metadata: Metadata = {
   title: DEMO_TITLE,

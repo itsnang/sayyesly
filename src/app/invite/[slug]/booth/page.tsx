@@ -7,11 +7,10 @@ import { PhotoboothExperience, type BoothDateContext } from "@/features/photoboo
 import { TrackOnMount } from "@/lib/analytics/track-on-mount";
 import { getCurrentUser } from "@/lib/auth/session";
 import { AnswerKind } from "@/lib/enums";
-import { SITE_TITLE } from "@/lib/site";
 import { isUploadConfigured } from "@/lib/storage/r2";
 
 export const metadata: Metadata = {
-  title: `Date Photobooth · ${SITE_TITLE}`,
+  title: "Date Photobooth",
   description: "Take a photo strip together on your date and save it to your invite.",
   robots: { index: false, follow: false },
 };
@@ -60,7 +59,7 @@ export default async function InviteBoothPage({ params }: PageProps<"/invite/[sl
             say yes first
           </h1>
           <p className="mt-2.5 text-[14px] leading-relaxed text-[#6b5a49]">
-            The photobooth unlocks once this invite is confirmed.
+            The photobooth opens up once you say yes to the invite.
           </p>
           <Link
             href={`/invite/${encodeURIComponent(slug)}`}
@@ -80,14 +79,14 @@ export default async function InviteBoothPage({ params }: PageProps<"/invite/[sl
     invite.plan.activity?.trim() ||
     invite.plan.stops[0]?.place?.trim() ||
     invite.plan.stops[0]?.title?.trim() ||
-    "our date together";
+    "our date";
 
   const recipient = invite.recipientName.trim();
   const dateContext: BoothDateContext = {
     inviteSlug: invite.slug,
     backHref: `/invite/${encodeURIComponent(slug)}`,
     backLabel: "Back to invite",
-    badgeLabel: recipient ? `Date booth, ${recipient}` : "Date photobooth",
+    badgeLabel: recipient ? `Date booth · ${recipient}` : "Date photobooth",
     subtitle: isCreator && !saidYes ? "Preview mode" : undefined,
     canSaveToInvite: saidYes,
     uploadsEnabled: isUploadConfigured(),

@@ -32,7 +32,7 @@ export const MAIN_FIELDS: Field[] = ["question", "recipientName", "themeId"];
 /** Used only if the selected Theme is missing from the list: show everything, name nothing theme-specific. */
 export const ALL_CONTENT: ThemeContent = {
   question: { label: "Question" },
-  picture: { label: "Picture", whenEmpty: "the theme's own picture" },
+  picture: { label: "Picture", whenEmpty: "the default picture" },
   note: true,
   planPhotos: true,
   stops: false,
@@ -71,19 +71,19 @@ export function summarise(id: StudioSection, v: InviteFormValues, content: Theme
       const photos = content.planPhotos ? (v.planPhotos?.length ?? 0) : 0;
       const extras = [v.planMapUrl, v.planDressCode, v.planNotes].filter((x) => x?.trim()).length + photos;
       if (main) return extras ? `${main} +${extras}` : main;
-      return extras ? count(extras, "detail", "details") : "A surprise";
+      return extras ? count(extras, "detail", "details") : "Surprise";
     }
     case StudioSection.When: {
       if (v.allowCustomTime) return `They pick · ${TIME_OF_DAY_LABELS[v.timeOfDay ?? DEFAULT_TIME_OF_DAY]}`;
       const n = v.timeSlots?.length ?? 0;
-      return n === 0 ? "Needs a time" : count(n, "time", "times");
+      return n === 0 ? "Add a time" : count(n, "time", "times");
     }
     case StudioSection.Extras: {
       const parts: string[] = [];
       if (content.note && v.message?.trim()) parts.push(`“${v.message.trim()}”`);
       if (content.picture) {
         // What they'll actually get, e.g. "Just the letter" (the preview may be showing an example photo).
-        parts.push(v.imageUrl?.trim() ? "Your picture" : capitalize(content.picture.whenEmpty));
+        parts.push(v.imageUrl?.trim() ? "Your photo" : capitalize(content.picture.whenEmpty));
       }
       if (content.song && v.songUrl?.trim() && recognizeSong(v.songUrl).ok) parts.push("♪ Song");
       return parts.join(" · ") || "None";

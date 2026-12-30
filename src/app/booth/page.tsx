@@ -3,9 +3,9 @@ import { PhotoboothExperience } from "@/features/photobooth/components/photoboot
 import { TrackOnMount } from "@/lib/analytics/track-on-mount";
 import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_TITLE } from "@/lib/site";
 
-const BOOTH_TITLE = "Café Photobooth";
+const BOOTH_TITLE = "Photobooth";
 const BOOTH_DESCRIPTION =
-  "Take a 3-photo or 4-photo strip in your browser. 5 frames, 4 film looks, camera or gallery upload, PNG download. No account needed.";
+  "Snap a photo strip right in your browser or upload from your camera roll. Pick a frame, choose a film look, and save as a PNG. No account needed.";
 
 export const metadata: Metadata = {
   title: BOOTH_TITLE,

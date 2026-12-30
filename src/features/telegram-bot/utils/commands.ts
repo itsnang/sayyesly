@@ -101,7 +101,7 @@ export type StartInviteReplyInput = {
   appUrl: string;
 };
 
-const SHARE_TEASER = "I made you a little invite 💌";
+const SHARE_TEASER = "I made you an invite";
 
 /** Ready-to-share reply + inline buttons when a Creator opens `@bot?start=inv_<slug>`. */
 export function buildStartInviteReply(input: StartInviteReplyInput): {
@@ -117,7 +117,7 @@ export function buildStartInviteReply(input: StartInviteReplyInput): {
   const trimmedName = input.recipientName.trim();
   const who = trimmedName ? ` for <b>${escapeHtml(trimmedName)}</b>` : "";
   const text = [
-    "✨ <b>You're all set!</b> I'll message you right here the moment they answer.",
+    "<b>Alerts are on.</b> I'll message you here as soon as they answer.",
     "",
     `Your invite${who} is ready to send:`,
     escapeHtml(shareUrl),
@@ -127,8 +127,8 @@ export function buildStartInviteReply(input: StartInviteReplyInput): {
     text,
     replyMarkup: {
       inline_keyboard: [
-        [{ text: "💌 Share invite", url: telegramShare.toString() }],
-        [{ text: "✏️ Open in studio", url: studioUrl }],
+        [{ text: "Share invite", url: telegramShare.toString() }],
+        [{ text: "Edit invite", url: studioUrl }],
       ],
     },
   };

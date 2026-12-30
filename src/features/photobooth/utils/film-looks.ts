@@ -10,22 +10,22 @@ export type FilmLookSpec = {
 export const FILM_LOOK_CATALOG: Readonly<Record<FilmLookId, FilmLookSpec>> = {
   [FilmLookId.ThermalReceipt]: {
     id: FilmLookId.ThermalReceipt,
-    name: "Thermal Receipt",
+    name: "Thermal",
     cssFilter: "grayscale(1) contrast(1.28) brightness(1.04) sepia(0.1)",
   },
   [FilmLookId.WarmNatural]: {
     id: FilmLookId.WarmNatural,
-    name: "Warm Natural",
+    name: "Natural",
     cssFilter: "contrast(1.04) saturate(1.06) sepia(0.08) brightness(1.02)",
   },
   [FilmLookId.VintageBw]: {
     id: FilmLookId.VintageBw,
-    name: "Vintage B&W",
+    name: "Classic B&W",
     cssFilter: "grayscale(1) contrast(1.18) brightness(1.02)",
   },
   [FilmLookId.SoftKodachrome]: {
     id: FilmLookId.SoftKodachrome,
-    name: "Soft Kodachrome",
+    name: "Kodachrome",
     cssFilter: "contrast(1.08) saturate(1.14) sepia(0.18) brightness(1.03)",
   },
 };

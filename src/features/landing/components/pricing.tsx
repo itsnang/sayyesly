@@ -97,7 +97,7 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
           What it costs
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-[15px] leading-relaxed text-muted">
-          Start free with Kitten Soft. Unlock any Paid theme once for $0.99 (~4,000 KHR), or save with a Bundle — no subscription.
+          Start free with Kitten Soft. Unlock any paid theme once for $0.99 (~4,000 KHR), or save with a bundle. No subscriptions.
         </p>
       </div>
 
@@ -111,12 +111,12 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
             className="-rotate-[1.5deg]"
           >
             <ul className="space-y-2">
-              <Line item="unlimited 1-stop invites" price="unlimited" />
+              <Line item="unlimited 1-stop invites" price="free" />
               <Line item="up to 3 place photos" price="free" />
-              <Line item='runaway "No" button' price="free" />
+              <Line item='dodging "No" button' price="free" />
               <Line item="time slots & calendar" price="free" />
               <Line item="instant Telegram answers" price="free" />
-              <Line item="group chat pings" price="free" />
+              <Line item="group chat alerts" price="free" />
               <Line item="Kitten Soft theme" price={<span className="font-mono">$0.00</span>} />
             </ul>
             <p aria-hidden="true" className="my-4 overflow-hidden font-mono text-ink/40 whitespace-nowrap">
@@ -135,7 +135,7 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
             </Link>
           </Receipt>
 
-          {/* Honest $0.99 Single Paid Themes Receipt */}
+          {/* Single Paid Themes Receipt */}
           {paidThemes.length > 0 && (
             <Receipt
               title="Paid themes"
@@ -147,9 +147,9 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
                 {paidThemes.map(({ id, label, price }) => (
                   <Line key={id} item={label} price={<span className="font-mono">{formatUsd(price.priceCents)}</span>} />
                 ))}
-                <Line item="looping song ♪" price="included" />
-                <Line item="clean keepsake Story Card" price="included" />
-                <Line item="everything on Free" price="included" />
+                <Line item="YouTube song clip ♪" price="included" />
+                <Line item="shareable story card" price="included" />
+                <Line item="everything in Free" price="included" />
               </ul>
               <p aria-hidden="true" className="my-4 overflow-hidden font-mono text-ink/40 whitespace-nowrap">
                 - - - - - - - - - - - - - - - - - - - - - - - -
@@ -164,7 +164,7 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
               <p className="mt-3 text-center text-[12px] text-muted">
                 ~4,000 KHR · One-time · No subscription
                 <br />
-                Yours for every invite after that.
+                Use it on as many invites as you want.
               </p>
               <div className="mt-5 grid gap-2">
                 <Link
@@ -193,7 +193,7 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
       {activeBundles.length > 0 && (
         <div className="mx-auto mt-16 max-w-3xl">
           <p className="text-center font-mono text-[12px] font-semibold tracking-[0.14em] text-muted uppercase">
-            Or save with a Bundle
+            Or save with a bundle
           </p>
           <div className={cx("mt-5 grid gap-5", activeBundles.length > 1 ? "sm:grid-cols-2" : "mx-auto max-w-md")}>
             {activeBundles.map((bundle) => {
@@ -201,8 +201,8 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
               const name = isTrio ? "Valentine's Trio" : "All-Themes Pass";
               const badge = isTrio ? "Feb 1–14 · Save $1.48" : "Best value · Save $2.46";
               const desc = isTrio
-                ? "Love Notes, Valentine Kitten & Binder unlocked permanently in one KHQR scan."
-                : "All 5 curated Paid themes unlocked permanently for every date all year.";
+                ? "Unlock Love Notes, Valentine Kitten, and Binder forever with one KHQR payment."
+                : "Unlock all 5 paid themes forever for every date all year.";
               const approxKhr = isTrio ? "~6,000 KHR" : "~10,000 KHR";
 
               return (
@@ -247,23 +247,23 @@ export function Pricing({ prices }: { prices: LandingThemePrices }) {
         </div>
       )}
 
-      {/* Honest Cambodia KHQR Region Notice + No-Risk Date Guarantee */}
+      {/* Cambodia KHQR Notice and Refund Guarantee */}
       <div className="mx-auto mt-10 grid max-w-3xl gap-4 rounded-[6px] border border-ink/15 bg-surface/85 p-5 sm:grid-cols-2">
         <div>
-          <p className="text-[13.5px] font-semibold text-ink">Paid unlocks use Cambodia Bakong KHQR</p>
+          <p className="text-[13.5px] font-semibold text-ink">Paid themes use Cambodia Bakong KHQR</p>
           <p className="mt-1 text-[13px] leading-relaxed text-muted">
-            Scan with ABA, ACLEDA, Wing, or any Bakong KHQR app. Outside Cambodia? Kitten Soft is free worldwide — card &amp; Apple Pay support is coming next.
+            Scan with ABA, ACLEDA, Wing, or any KHQR banking app. Outside Cambodia? Kitten Soft is free worldwide, and card support is coming soon.
           </p>
         </div>
         <div className="border-t border-ink/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-5">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="text-[13.5px] font-semibold text-ink">No-Risk Date Guarantee</p>
+            <p className="text-[13.5px] font-semibold text-ink">Refund guarantee</p>
             <Link href="/refunds" className="text-[12px] text-ink underline underline-offset-4 hover:text-rose-deep">
               Refunds ↗
             </Link>
           </div>
           <p className="mt-1 text-[13px] leading-relaxed text-muted">
-            24h unopened: free Theme swap or 100% KHQR refund. 7-day broken-magic refund if unlock, song, or Telegram ping glitches.
+            Unused theme? Swap it or get a full KHQR refund within 24 hours. If a theme, song, or Telegram alert breaks, get a full refund within 7 days.
           </p>
         </div>
       </div>

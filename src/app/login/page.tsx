@@ -11,7 +11,7 @@ import {
   NEW_INVITE_PATH,
 } from "@/lib/guest-draft-url";
 
-export const metadata: Metadata = { title: "log in", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Log in", robots: { index: false, follow: false } };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;

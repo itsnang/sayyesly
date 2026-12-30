@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PrivacyContent } from "@/features/landing/components/legal-content";
 import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_TITLE } from "@/lib/site";
 
-const DESCRIPTION = "What sayyesly keeps about you, who helps us run it, and how to have it deleted.";
+const DESCRIPTION = "What data sayyesly stores, the services we use to run it, and how to delete your account.";
 
 export const metadata: Metadata = {
   title: "Privacy",

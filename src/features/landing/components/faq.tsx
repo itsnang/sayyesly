@@ -4,51 +4,51 @@ import { FaqMotion } from "./closing-motion";
 export const FAQ_QUESTIONS = [
   {
     q: "Can they say no?",
-    a: "In Kitten Soft and Valentine Kitten, yes: \"maybe another time\" is always there after a few playful dodges, and you get a kind message either way. Envelope and Love Notes are letters they answer by picking a time.",
+    a: "In Kitten Soft and Valentine Kitten, yes. \"Maybe another time\" is always available after a few playful button dodges, and you get a polite notice either way. Envelope and Love Notes are letters they answer by picking a time.",
   },
   {
-    q: "Do they need an account or the app?",
-    a: "No. They just open the link in any browser; most people tap it straight from Telegram. Only you log in, with your Telegram account.",
+    q: "Do they need an account or an app?",
+    a: "No. They open your link in any phone or desktop browser with no sign-up or download. Only you log in with Telegram.",
   },
   {
     q: "Do I need Telegram?",
-    a: "Yes. You log in with your Telegram account, and that's where answers reach you: the sayyesly bot messages you, or a group chat you've linked. The person you invite doesn't need Telegram, just the link.",
+    a: "Yes. You log in with Telegram so our bot can message you (or a linked group chat) when they answer. The person you invite doesn't need Telegram, just the link.",
   },
   {
     q: "What if their answer doesn't reach me on Telegram?",
-    a: "If you didn't let the bot message you when you logged in, open it in Telegram and press Start once. The Share screen warns you before you send a link that has nowhere to deliver the answer. And every answer shows in your list of invites too, so nothing gets lost.",
+    a: "If you haven't started the bot yet, open it in Telegram and tap Start once. The share screen also warns you before you send a link without delivery set up, and every answer is saved in your dashboard too.",
   },
   {
     q: "Can I invite a group, or only one person?",
-    a: "One invite is for one person and takes one answer, the first one sent. To ask several people, make one invite each; Duplicate copies an invite in a tap. You can still link a group chat so your friends hear the answer as it comes in.",
+    a: "Each invite is for one person and records one answer. To ask more than one person, use Duplicate to copy an invite in one tap. You can still link a Telegram group chat if you want friends to see the answer.",
   },
   {
     q: "Can I add music and photos?",
-    a: "Yes — you can add up to 3 place photos for free on Kitten Soft. Paid themes ($0.99 one-time or a Bundle) unlock editorial & multi-stop designs, a looping YouTube song clip (15, 30, or 60 seconds), and a clean keepsake Story Card.",
+    a: "Yes. You can add up to 3 photos for free with Kitten Soft. Paid themes ($0.99 once, or a bundle) add multi-stop layouts, a looping YouTube song clip (15, 30, or 60 seconds), and a shareable story card.",
   },
   {
     q: "What if none of my times work for them?",
-    a: "Choose \"Let them pick\" when you make it. They get a calendar, a few times around the part of the day you chose, and a box for any other time. Times always show in your invite's time zone, so nobody turns up an hour early.",
+    a: "Choose \"Let them pick\" when creating your invite. They get a calendar, a few suggested times, and a field to enter their own. Times always show in your invite's time zone.",
   },
   {
     q: "Who sees the link preview?",
     a: "Anyone the link is forwarded to sees your question in the preview, never their name. Invites aren't listed on search engines.",
   },
   {
-    q: "How do paid Themes work?",
-    a: "Pay once ($0.99, ~4,000 KHR per Theme, or save with a Bundle) with any banking app that scans Bakong KHQR (ABA, ACLEDA, Wing). It unlocks the moment payment is confirmed and stays yours for every invite after.",
+    q: "How do paid themes work?",
+    a: "Pay once ($0.99, ~4,000 KHR per theme, or save with a bundle) using any Bakong KHQR banking app like ABA, ACLEDA, or Wing. It unlocks right after payment and stays yours for all future invites.",
   },
   {
     q: "Can I get a refund?",
-    a: "Yes, under our No-Risk Date Guarantee: if you haven't opened or shared your Theme yet, ask within 24 hours for a free Theme swap or 100% KHQR refund. If an unlock, song, or Telegram ping glitches, message @itsamnang on Telegram within 7 days for a full refund.",
+    a: "Yes. If you haven't opened or shared your theme yet, message @itsamnang on Telegram within 24 hours for a free swap or full KHQR refund. If an unlock, song, or Telegram alert breaks, ask within 7 days for a full refund.",
   },
   {
     q: "Can I change the plan after they say yes?",
-    a: "Yes. Place, map link, dress code, notes and photos stay editable. The question, the times and the Theme lock once they've answered, since that's what they said yes to.",
+    a: "Yes. You can still update the place, map link, dress code, notes, and photos. The question, times, and theme lock after they answer.",
   },
   {
     q: "Can I delete an invite?",
-    a: "Yes, from the invite's page in your dashboard. It's deleted for good, with its answer and linked groups, and the link stops working.",
+    a: "Yes, from the invite page in your dashboard. Deleting it removes the answer and linked groups permanently, and the link stops working.",
   },
 ] as const;
 
@@ -56,7 +56,7 @@ export function Faq() {
   return (
     <section id="faq" aria-labelledby="faq-title" className="mx-auto mt-24 max-w-3xl scroll-mt-24 px-5 sm:px-8">
       <h2 id="faq-title" className="text-center font-display text-[clamp(28px,3.6vw,40px)] text-ink">
-        Things people ask
+        Common questions
       </h2>
       <FaqMotion>
         <div className="mt-10 border-t-[1.5px] border-ink">

@@ -16,17 +16,14 @@ let pawId = 0;
 
 const NO_LINES = [
   "hmm, are you sure?",
-  "wait, think about it again…",
-  "that button is literally running away",
-  "nice try, almost had it",
-  "wrong button, try the pink one ;)",
-  "the no button is feeling shy",
-  "nope, it's too fast for you",
-  "okay but what if… yes?",
-  "you can't catch it!",
+  "nice try",
+  "almost had it",
+  "wrong button",
+  "too slow",
+  "okay, what if… yes?",
+  "you can't catch it",
+  "think again?",
   "pretty please?",
-  "it really wants you to say yes",
-  "one more tap → say yes",
 ];
 
 type AskScreenProps = {
@@ -41,7 +38,7 @@ type AskScreenProps = {
 };
 
 export function AskScreen({ question, message, imageUrl, busy, error, onYes, onDodge, onMaybeLater }: AskScreenProps) {
-  const [promptText, setPromptText] = useState("take your pick…");
+  const [promptText, setPromptText] = useState("take your pick");
   const lineIdx = useRef(0);
   // The next line fades in shortly after a dodge; never after the screen has gone.
   const nextLine = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -259,8 +256,8 @@ export function AskScreen({ question, message, imageUrl, busy, error, onYes, onD
               fontFamily: "var(--marker)",
             }}
           >
-            <span className="hint-hover">hover &ldquo;no&rdquo; to see what happens ✦</span>
-            <span className="hint-touch">try tapping &ldquo;no&rdquo; ✦</span>
+            <span className="hint-hover">try hovering &ldquo;no&rdquo;</span>
+            <span className="hint-touch">try tapping &ldquo;no&rdquo;</span>
           </div>
 
           {/* The polite way out. Never moves, so it's always reachable. */}
@@ -311,7 +308,7 @@ export function AskScreen({ question, message, imageUrl, busy, error, onYes, onD
         >
           the &ldquo;no&rdquo; button
           <br />
-          is a little shy
+          won&apos;t sit still
         </div>
         <div
           style={{
@@ -328,9 +325,9 @@ export function AskScreen({ question, message, imageUrl, busy, error, onYes, onD
           }}
           className="note"
         >
-          pick &ldquo;yes&rdquo; and
+          go on,
           <br />
-          i&apos;ll bring good vibes ✦
+          say yes
         </div>
       </div>
 

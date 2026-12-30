@@ -20,7 +20,7 @@ export function evaluateBundleCheckout(bundleId: string, access: ThemeAccess, no
     if (bundle.id === BundleId.ValentineTrio) {
       return {
         kind: "error",
-        error: "Valentine's Trio is only available Feb 1–14 (Cambodia time). You can still unlock $0.99 single themes or the $2.49 All-Themes Pass.",
+        error: "Valentine's Trio is only available Feb 1–14 (Cambodia time). Single themes are $0.99, or get the All-Themes Pass for $2.49.",
       };
     }
     return { kind: "error", error: "That bundle isn't available right now." };

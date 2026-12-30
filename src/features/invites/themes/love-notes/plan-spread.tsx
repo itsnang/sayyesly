@@ -479,7 +479,7 @@ export function PlanSpread({ invite }: { invite: PublicInvite }) {
                     color: COLORS.inkSoft,
                   }}
                 >
-                  02.14 · LOVE MAIL
+                  LOVE NOTES
                 </span>
                 <button
                   ref={closeBtnRef}
