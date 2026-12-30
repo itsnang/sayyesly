@@ -92,11 +92,11 @@ export function WhenSection({ content, answered }: { content: ThemeContent; answ
 
         {allowCustomTime ? (
           <p className="text-[13px] leading-relaxed text-muted">
-            They can pick any day on a calendar and choose a time (defaulting to{" "}
+            They can pick any day on a calendar, choose a suggested time (
             <b className="font-medium text-ink">
               {timeLabel(quickTimes[0]!)}–{timeLabel(quickTimes.at(-1)!)}
             </b>
-            ) or type their own.
+            ), or type their own.
           </p>
         ) : (
           <TimesField
