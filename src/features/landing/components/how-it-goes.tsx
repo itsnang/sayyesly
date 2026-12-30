@@ -14,29 +14,29 @@ gsap.registerPlugin(useGSAP);
 const STEPS = [
   {
     title: "It arrives sealed",
-    body: "They tap your link, often straight from Telegram, and an envelope is waiting for them to open. One tap, and your song starts.",
+    body: "They open your link and see a sealed envelope. One tap opens it and starts your song.",
     note: "one tap to open",
     src: "/landing/envelope-sealed.png",
     position: "50% 45%",
   },
   {
     title: "A letter opens",
-    body: "Your question, your picture and a few words from you, handwritten, with the plan underneath, while your song plays.",
+    body: "Your question, photo, and note appear with the date plan underneath while your song plays.",
     note: "your words, your song",
     src: "/landing/envelope-letter.png",
     position: "50% 0%",
   },
   {
     title: "They pick a time",
-    body: "A day on the calendar and a time that suits them, or one of the times you offered.",
-    note: "in your city's time",
+    body: "They pick a day and time that works for them, or choose from the slots you suggested.",
+    note: "in your time zone",
     src: "/landing/envelope-time.png",
     position: "50% 30%",
   },
   {
-    title: "You hear it first",
-    body: "They see “see ya there!”, and a Telegram message tells you the day, the time and their note.",
-    note: "the same second",
+    title: "You get their answer",
+    body: "They see a confirmation screen, and Telegram pings you with the day, time, and any note they left.",
+    note: "sent right away",
     src: "/landing/envelope-yes.png",
     position: "50% 35%",
   },
@@ -124,7 +124,7 @@ export function HowItGoes() {
       <div className="grid items-center gap-10 lg:grid-cols-[280px_1fr] lg:gap-16">
         <div>
           <h2 id="how-title" className="text-[15px] font-semibold tracking-[0.02em] text-ink uppercase">
-            How it goes
+            How it works
           </h2>
           <p className="mt-2 text-[15px] leading-relaxed text-ink">What they see, from your link to their answer.</p>
 

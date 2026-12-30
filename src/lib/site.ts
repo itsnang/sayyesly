@@ -13,7 +13,7 @@ export const SITE_HOME_TITLE = `${SITE_TITLE} · ${SITE_TAGLINE}`;
 
 /** About 155 characters, so search results show it whole. */
 export const SITE_DESCRIPTION =
-  "Ask someone out with one interactive date invite link: your question, the plan, a song and a time to pick. No account for them; answers land on Telegram.";
+  "Ask someone out with one link: your question, the plan, a song, and a time to pick. No account needed for them, and answers go to your Telegram.";
 
 // Next replaces a parent's openGraph/twitter wholesale when a page sets its own,
 // so pages spread these and change only what differs.

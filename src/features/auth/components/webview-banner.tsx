@@ -76,8 +76,8 @@ export function WebViewBanner({ draft = null }: { draft?: string | null | undefi
   return (
     <Note tone="warn" className="mt-6">
       <p>
-        <b className="font-semibold">Opening inside an app?</b> Open this link in Safari or Chrome so Telegram login doesn&apos;t expire
-        {hasDraft ? " — your draft stays saved in the link." : "."}
+        <b className="font-semibold">Using an in-app browser?</b> Open this link in Safari or Chrome so Telegram login doesn&apos;t expire.
+        {hasDraft ? " Your draft stays saved in the link." : ""}
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
@@ -85,7 +85,7 @@ export function WebViewBanner({ draft = null }: { draft?: string | null | undefi
           onClick={handleCopy}
           className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-[5px] border-[1.5px] border-amber-900/70 bg-amber-950 px-3 py-1.5 text-[13px] font-medium text-amber-50 transition hover:bg-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose"
         >
-          {copyState === CopyState.Copied ? "Link copied — paste in Safari/Chrome" : "Copy link for Safari/Chrome"}
+          {copyState === CopyState.Copied ? "Copied. Paste in Safari or Chrome" : "Copy link for Safari or Chrome"}
         </button>
         {androidIntentUrl && (
           <a
@@ -98,7 +98,7 @@ export function WebViewBanner({ draft = null }: { draft?: string | null | undefi
       </div>
       {copyState === CopyState.Failed && (
         <p className="mt-2 text-[12.5px] text-amber-900">
-          Tap <b className="font-semibold">··· → Open in Safari/Chrome</b> in the corner menu.
+          Tap <b className="font-semibold">···</b> in the corner menu and choose <b className="font-semibold">Open in Safari or Chrome</b>.
         </p>
       )}
     </Note>

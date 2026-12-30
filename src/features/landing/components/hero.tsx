@@ -142,7 +142,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             name: "Love Notes",
             edition: "valentine",
             src: "/themes/love-notes.png",
-            alt: "the Love Notes Theme: a burgundy wax-sealed Valentine love letter",
+            alt: "Love Notes theme: a burgundy wax-sealed Valentine letter",
             price: loveNotesPrice,
           },
         ]
@@ -154,7 +154,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             name: "Valentine Kitten",
             edition: "valentine",
             src: "/themes/valentine-kitten.png",
-            alt: "the Valentine Kitten Theme: a blush rose kitten Valentine invite",
+            alt: "Valentine Kitten theme: a rose-paper kitten invite",
             price: valentineKittenPrice,
           },
         ]
@@ -166,7 +166,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             name: "Lookbook",
             edition: "folder",
             src: "/themes/lookbook.png",
-            alt: "the Lookbook Theme: butter-yellow and slate-blue patisserie stationery folders",
+            alt: "Lookbook theme: stationery folders for a multi-stop date",
             price: lookbookPrice,
           },
         ]
@@ -178,7 +178,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             name: "Envelope",
             edition: "letter",
             src: "/landing/envelope-card.png",
-            alt: "the Envelope Theme: a sealed envelope that opens into a letter",
+            alt: "Envelope theme: a sealed envelope that opens into a letter",
             price: envelopePrice,
           },
         ]
@@ -190,7 +190,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             name: "Binder",
             edition: "chapters",
             src: "/landing/binder-card.png",
-            alt: "the Binder Theme: a tabbed notebook for a multi-stop day",
+            alt: "Binder theme: a tabbed notebook for a multi-stop date",
             price: binderPrice,
           },
         ]
@@ -200,7 +200,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
       name: "Kitten Soft",
       edition: "classic",
       src: "/landing/step-ask.png",
-      alt: "the Kitten Soft Theme",
+      alt: "Kitten Soft theme",
       price: "free",
     },
   ];
@@ -236,7 +236,7 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
                 Send an invite they&apos;ll say yes to.
               </span>
               <span data-hero-line="" className="mt-1 block text-muted max-sm:mt-2.5 max-sm:text-[20px] max-sm:leading-snug">
-                One link with your question and the plan. Their answer lands in your Telegram.
+                One link with your question and the plan. Their answer goes straight to Telegram.
               </span>
             </h1>
 
@@ -254,8 +254,8 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
             {/* What a visitor needs to know before clicking: it's free, you need Telegram, they don't need anything. */}
             <p data-hero-cta="" className="mt-3.5 text-[13px] leading-relaxed text-balance text-muted">
               <span className="whitespace-nowrap">Free to start ·</span>{" "}
-              <span className="whitespace-nowrap">you log in with Telegram ·</span>{" "}
-              <span className="whitespace-nowrap">they don&apos;t need an account</span>
+              <span className="whitespace-nowrap">Log in with Telegram ·</span>{" "}
+              <span className="whitespace-nowrap">No account needed for them</span>
             </p>
           </div>
 
@@ -309,8 +309,8 @@ export function Hero({ prices }: { prices: LandingThemePrices }) {
               })}
             </div>
             <p className="-mt-1 text-center font-mono text-[11px] text-muted">
-              <span className="sm:hidden">swipe the stack · </span>
-              tap any postcard to open a live demo
+              <span className="sm:hidden">Swipe to browse · </span>
+              Tap any card to preview
             </p>
           </div>
         </div>

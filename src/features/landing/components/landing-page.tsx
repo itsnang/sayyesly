@@ -47,7 +47,7 @@ export function LandingPage({ prices }: { prices: LandingThemePrices }) {
                 </span>
               ))}
             </h2>
-            <p className="mt-3 text-[15px] text-muted">It takes about a minute, and Kitten Soft is free. Add a song if you like.</p>
+            <p className="mt-3 text-[15px] text-muted">Takes about a minute, and Kitten Soft is free.</p>
             <div className="mt-7 flex justify-center">
               <span data-burst="">
                 <InkButton href="/dashboard/invites/new" {...trackClick("make_invite_clicked", { location: CtaLocation.Closing })}>
@@ -65,7 +65,7 @@ export function LandingPage({ prices }: { prices: LandingThemePrices }) {
           <p className="font-mono text-[12px] leading-relaxed text-muted">
             © 2026
             <br />
-            answers arrive on telegram
+            answers via Telegram
           </p>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 text-[14px] text-muted sm:ml-auto">
             <Link href="/valentine" className="py-2 hover:text-ink">Valentine&apos;s</Link>

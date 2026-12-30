@@ -9,7 +9,7 @@ export function SiteNav() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3.5 text-[14px] sm:px-8 sm:py-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
         <nav aria-label="Sections" className="hidden gap-6 whitespace-nowrap text-muted lg:flex">
           <a href="#how" className="hover:text-ink">
-            How it goes
+            How it works
           </a>
           <a href="#studio" className="hover:text-ink">
             Studio

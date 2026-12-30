@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { TermsContent } from "@/features/landing/components/legal-content";
 import { BASE_OPEN_GRAPH, BASE_TWITTER, SITE_TITLE } from "@/lib/site";
 
-const DESCRIPTION = "The rules for using sayyesly: your account, being kind, what you add, paid Themes and Songs.";
+const DESCRIPTION = "Terms for using sayyesly: your account, acceptable use, content, paid themes, and songs.";
 
 export const metadata: Metadata = {
   title: "Terms",

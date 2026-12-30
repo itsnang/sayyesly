@@ -35,7 +35,7 @@ function NowPlaying({ className }: { className: string }) {
           ))}
         </span>
       </div>
-      <p className="mt-2 text-[12px] leading-snug text-muted">Starts the moment they open it, looping the part you picked.</p>
+      <p className="mt-2 text-[12px] leading-snug text-muted">Plays when they open it, looping the clip you picked.</p>
     </div>
   );
 }
@@ -48,9 +48,9 @@ export function Scrapbook() {
 
         <div className="relative mx-auto max-w-6xl px-5 pt-14 pb-20 sm:px-8 sm:pt-16">
           <h2 id="scrapbook-title" className="mx-auto max-w-md text-center font-mono text-[13.5px] leading-relaxed text-ink">
-            What lands on their phone.
+            What shows up on their phone.
             <br />
-            And what lands on yours.
+            And what comes back to yours.
           </h2>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <PaperButton href="/dashboard/invites/new" className="whitespace-nowrap" {...trackClick("make_invite_clicked", { location: CtaLocation.Scrapbook })}>Make an invite</PaperButton>
@@ -68,7 +68,7 @@ export function Scrapbook() {
             />
             <PaperCard
               src="/landing/envelope-yes.png"
-              alt="their answer: see ya there!"
+              alt="their answer: see you there!"
               position="50% 30%"
               className="right-[calc(50%-240px)] bottom-2 h-[250px] w-[190px] rotate-[6deg] max-lg:hidden"
             />
@@ -92,11 +92,11 @@ export function Scrapbook() {
               💬 “can’t wait :)”
             </NotifCard>
             <NotifCard data-sb="notif" title="💌 Dara said maybe another time." time="2d ago" className="absolute top-[4%] right-0 rotate-2 max-lg:hidden">
-              Not a no, just not now. Be kind to yourself 🌷
+              No worries. You can reopen it anytime.
             </NotifCard>
             <NowPlaying className="absolute top-[31%] left-[3%] rotate-1 max-lg:hidden" />
-            <NotifCard data-sb="notif" title="Linked ✓" time="18:15" className="absolute top-[36%] right-[5%] -rotate-1 max-lg:hidden">
-              This group will hear the moment Sreyneang answers 💌
+            <NotifCard data-sb="notif" title="Group linked" time="18:15" className="absolute top-[36%] right-[5%] -rotate-1 max-lg:hidden">
+              This chat will get a message when Sreyneang answers.
             </NotifCard>
 
             {/* On phones: the Song and two messages under the phone instead of around it */}
@@ -106,7 +106,7 @@ export function Scrapbook() {
                 Saturday, September 26 · 7:30 PM
               </NotifCard>
               <NotifCard data-sb="notif" title="💌 Dara said maybe another time." time="2d ago" className="rotate-1">
-                Not a no, just not now. Be kind to yourself 🌷
+                No worries. You can reopen it anytime.
               </NotifCard>
             </div>
 
