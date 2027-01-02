@@ -1,6 +1,6 @@
 import "server-only";
 import { env } from "@/env";
-import { AnswerKind, type EnumValue, type TimeOfDay } from "@/lib/enums";
+import { AnswerKind, type EnumValue, type PurchaseStatus, type TimeOfDay } from "@/lib/enums";
 
 export type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
@@ -42,6 +42,19 @@ export class ApiClientError extends Error {
     this.type = problem.type;
   }
 }
+
+export type ApiCreatorProfile = {
+  id: string;
+  telegramId: number;
+  name: string;
+  username: string | null;
+  photoUrl: string | null;
+  canDm: boolean;
+  isTester: boolean;
+  testerSince: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
 
 export type ApiTheme = {
   id: string;
@@ -141,12 +154,166 @@ export type ApiInviteSummary = {
   createdAt: string;
 };
 
+export type ApiLinkedGroup = {
+  id: string;
+  title: string | null;
+};
+
+export type ApiEditableInvite = {
+  id: string;
+  slug: string;
+  linkCode: string;
+  themeId: string;
+  recipientName: string;
+  question: string;
+  message: string | null;
+  imageUrl: string | null;
+  planPlace: string | null;
+  planActivity: string | null;
+  planMapUrl: string | null;
+  planDressCode: string | null;
+  planNotes: string | null;
+  planPhotos: ApiPlanPhoto[];
+  planTitle: string | null;
+  planStops: ApiStop[];
+  songUrl: string | null;
+  songStart: number;
+  songLength: number;
+  timezone: string;
+  allowCustomTime: boolean;
+  timeOfDay: TimeOfDay;
+  timeSlots: ApiTimeSlot[];
+  answered: boolean;
+  answerKind: AnswerKind | null;
+  answerAt: string | null;
+  expired: boolean;
+  linkedGroups: ApiLinkedGroup[];
+  createdAt: string;
+};
+
+export type SaveInviteInput = {
+  recipientName?: string | undefined;
+  question: string;
+  message?: string | null | undefined;
+  imageUrl?: string | null | undefined;
+  planPlace?: string | null | undefined;
+  planActivity?: string | null | undefined;
+  planMapUrl?: string | null | undefined;
+  planDressCode?: string | null | undefined;
+  planNotes?: string | null | undefined;
+  planPhotos?: ApiPlanPhoto[] | undefined;
+  planTitle?: string | null | undefined;
+  planStops?: ApiStop[] | undefined;
+  songUrl?: string | null | undefined;
+  songStart?: number | undefined;
+  songLength?: number | undefined;
+  timezone?: string | undefined;
+  allowCustomTime?: boolean | undefined;
+  timeOfDay?: TimeOfDay | undefined;
+  timeSlots?: string[] | undefined;
+  themeId: string;
+};
+
+export type ApiCreatedInvite = {
+  id: string;
+  slug: string;
+  linkCode: string;
+};
+
+export type ApiUpdatedInvite = {
+  id: string;
+  slug: string;
+  answeredWhileEditing: boolean;
+};
+
+export type ApiDuplicatedInvite = {
+  id: string;
+  slug: string;
+  themeSwapped: boolean;
+};
+
+export type ApiReopenInviteResult = {
+  reopened: boolean;
+};
+
 export type SubmitInviteAnswerInput = {
   answer: AnswerKind;
   timeSlotId?: string | null | undefined;
   customStartsAt?: string | null | undefined;
   note?: string | null | undefined;
   noDodges?: number | undefined;
+};
+
+export type ApiShopTheme = {
+  id: string;
+  name: string;
+  priceCents: number;
+  regularPriceCents: number | null;
+  usable: boolean;
+};
+
+export type ApiShopBundle = {
+  id: string;
+  name: string;
+  priceCents: number;
+  themeIds: string[];
+  usable: boolean;
+  remainingThemeIds: string[];
+  seasonal: boolean;
+};
+
+export type ApiBillingShop = {
+  themes: ApiShopTheme[];
+  bundles: ApiShopBundle[];
+  isTester: boolean;
+};
+
+export type StartPurchaseInput =
+  | { themeId: string; bundleId?: undefined }
+  | { bundleId: string; themeId?: undefined };
+
+export const ApiStartPurchaseOutcome = {
+  Owned: "owned",
+  Pending: "pending",
+} as const;
+export type ApiStartPurchaseOutcome = EnumValue<typeof ApiStartPurchaseOutcome>;
+
+export type ApiPurchase = {
+  id: string;
+  themeId: string | null;
+  bundleId: string | null;
+  status: PurchaseStatus;
+  amountCents: number;
+  qrString: string | null;
+  qrImageUrl: string | null;
+  checkoutUrl: string | null;
+  expiresAt: string | null;
+  paidAt: string | null;
+  createdAt: string;
+};
+
+export type ApiStartPurchaseResult = {
+  outcome: ApiStartPurchaseOutcome;
+  purchase?: ApiPurchase | undefined;
+};
+
+export type PresignUploadInput = {
+  contentType: string;
+  size: number;
+};
+
+export type ApiPresignedUpload = {
+  uploadUrl: string;
+  publicUrl: string;
+  contentType: string;
+};
+
+export type CommitBoothStripInput = {
+  publicUrl: string;
+};
+
+export type ApiCommittedBoothStrip = {
+  boothStripUrl: string;
 };
 
 /** Returns true when the standalone Rust API bridge is enabled via `SAYYESLY_API_URL` (or an explicit override). */
@@ -185,11 +352,13 @@ async function parseProblemError(res: Response): Promise<ApiClientError> {
   });
 }
 
-async function requestJson<T>(
+type HttpMethod = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
+
+async function requestRaw(
   path: string,
-  init: { method: "GET" | "POST"; body?: unknown },
+  init: { method: HttpMethod; body?: unknown },
   options: ApiClientOptions = {},
-): Promise<T> {
+): Promise<Response> {
   const baseUrl = resolveBaseUrl(options.baseUrl);
   const fetchFn = options.fetch ?? fetch;
   const headers = new Headers({ Accept: "application/json" });
@@ -214,13 +383,46 @@ async function requestJson<T>(
   if (!res.ok) {
     throw await parseProblemError(res);
   }
+  return res;
+}
+
+async function requestJson<T>(
+  path: string,
+  init: { method: HttpMethod; body?: unknown },
+  options: ApiClientOptions = {},
+): Promise<T> {
+  const res = await requestRaw(path, init, options);
   return (await res.json()) as T;
 }
+
+async function requestVoid(
+  path: string,
+  init: { method: HttpMethod; body?: unknown },
+  options: ApiClientOptions = {},
+): Promise<void> {
+  await requestRaw(path, init, options);
+}
+
+// ---------------------------------------------------------------------------
+// Auth
+// ---------------------------------------------------------------------------
+
+export async function fetchCurrentCreator(options: AuthenticatedApiClientOptions): Promise<ApiCreatorProfile> {
+  return requestJson<ApiCreatorProfile>("/v1/auth/me", { method: "GET" }, options);
+}
+
+// ---------------------------------------------------------------------------
+// Themes
+// ---------------------------------------------------------------------------
 
 export async function fetchThemes(options: ApiClientOptions = {}): Promise<ApiTheme[]> {
   const data = await requestJson<{ themes: ApiTheme[] }>("/v1/themes", { method: "GET" }, options);
   return data.themes;
 }
+
+// ---------------------------------------------------------------------------
+// Invites (Public + Creator Dashboard CRUD)
+// ---------------------------------------------------------------------------
 
 export async function fetchPublicInvite(
   slug: string,
@@ -249,6 +451,77 @@ export async function fetchDashboardInvites(options: AuthenticatedApiClientOptio
   return data.invites;
 }
 
+export async function fetchEditableInvite(
+  id: string,
+  options: AuthenticatedApiClientOptions,
+): Promise<ApiEditableInvite | null> {
+  try {
+    return await requestJson<ApiEditableInvite>(
+      `/v1/dashboard/invites/${encodeURIComponent(id)}`,
+      { method: "GET" },
+      options,
+    );
+  } catch (error) {
+    if (error instanceof ApiClientError && error.status === 404 && error.code === "INVITE_NOT_FOUND") {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function createInvite(
+  input: SaveInviteInput,
+  options: AuthenticatedApiClientOptions,
+): Promise<ApiCreatedInvite> {
+  return requestJson<ApiCreatedInvite>(
+    "/v1/dashboard/invites",
+    { method: "POST", body: input },
+    options,
+  );
+}
+
+export async function updateInvite(
+  id: string,
+  input: SaveInviteInput,
+  options: AuthenticatedApiClientOptions,
+): Promise<ApiUpdatedInvite> {
+  return requestJson<ApiUpdatedInvite>(
+    `/v1/dashboard/invites/${encodeURIComponent(id)}`,
+    { method: "PATCH", body: input },
+    options,
+  );
+}
+
+export async function duplicateInvite(
+  id: string,
+  options: AuthenticatedApiClientOptions,
+): Promise<ApiDuplicatedInvite> {
+  return requestJson<ApiDuplicatedInvite>(
+    `/v1/dashboard/invites/${encodeURIComponent(id)}/duplicate`,
+    { method: "POST" },
+    options,
+  );
+}
+
+export async function reopenInvite(
+  id: string,
+  options: AuthenticatedApiClientOptions,
+): Promise<ApiReopenInviteResult> {
+  return requestJson<ApiReopenInviteResult>(
+    `/v1/dashboard/invites/${encodeURIComponent(id)}/reopen`,
+    { method: "POST" },
+    options,
+  );
+}
+
+export async function deleteInvite(id: string, options: AuthenticatedApiClientOptions): Promise<void> {
+  await requestVoid(
+    `/v1/dashboard/invites/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+    options,
+  );
+}
+
 export async function submitInviteAnswer(
   slug: string,
   input: SubmitInviteAnswerInput,
@@ -260,4 +533,73 @@ export async function submitInviteAnswer(
     options,
   );
   return data.answer;
+}
+
+// ---------------------------------------------------------------------------
+// Billing
+// ---------------------------------------------------------------------------
+
+export async function fetchBillingShop(options: AuthenticatedApiClientOptions): Promise<ApiBillingShop> {
+  return requestJson<ApiBillingShop>("/v1/billing/shop", { method: "GET" }, options);
+}
+
+export async function startPurchase(
+  input: StartPurchaseInput,
+  options: AuthenticatedApiClientOptions,
+): Promise<ApiStartPurchaseResult> {
+  return requestJson<ApiStartPurchaseResult>(
+    "/v1/billing/purchases",
+    { method: "POST", body: input },
+    options,
+  );
+}
+
+export async function fetchPurchaseStatus(
+  id: string,
+  options: AuthenticatedApiClientOptions,
+): Promise<ApiPurchase> {
+  return requestJson<ApiPurchase>(
+    `/v1/billing/purchases/${encodeURIComponent(id)}`,
+    { method: "GET" },
+    options,
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Uploads
+// ---------------------------------------------------------------------------
+
+export async function presignPlanPhoto(
+  input: PresignUploadInput,
+  options: AuthenticatedApiClientOptions,
+): Promise<ApiPresignedUpload> {
+  return requestJson<ApiPresignedUpload>(
+    "/v1/uploads/plan-photo",
+    { method: "POST", body: input },
+    options,
+  );
+}
+
+export async function presignBoothStrip(
+  slug: string,
+  input: PresignUploadInput,
+  options: ApiClientOptions = {},
+): Promise<ApiPresignedUpload> {
+  return requestJson<ApiPresignedUpload>(
+    `/v1/invites/${encodeURIComponent(slug)}/booth-strip`,
+    { method: "POST", body: { action: "presign", ...input } },
+    options,
+  );
+}
+
+export async function commitBoothStrip(
+  slug: string,
+  input: CommitBoothStripInput,
+  options: ApiClientOptions = {},
+): Promise<ApiCommittedBoothStrip> {
+  return requestJson<ApiCommittedBoothStrip>(
+    `/v1/invites/${encodeURIComponent(slug)}/booth-strip`,
+    { method: "POST", body: { action: "commit", ...input } },
+    options,
+  );
 }
